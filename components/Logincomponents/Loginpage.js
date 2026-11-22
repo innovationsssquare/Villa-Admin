@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Logo from "@/public/Asset/applogo.png";
+import LogoDark from "@/public/Asset/applogodark.png";
 import { AdminLoginForm } from "@/components/Logincomponents/responsive-auth-modal";
 import { Sparkles } from "lucide-react";
 
@@ -14,6 +15,19 @@ export default function SignInPage() {
 
       <div className="max-w-md w-full relative z-10">
         {/* Brand Header */}
+        <div className="flex flex-col items-center justify-center mb-6 text-center">
+          <Image
+            src={LogoDark}
+            alt="The Villa Camp Admin"
+            width={180}
+            height={42}
+            className="h-9 w-auto object-contain"
+            priority
+          />
+          <span className="text-[11px] font-semibold tracking-widest text-[#FF6900] uppercase mt-2">
+            Admin Portal
+          </span>
+        </div>
 
 
         {/* Card */}

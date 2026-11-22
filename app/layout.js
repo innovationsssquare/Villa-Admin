@@ -17,8 +17,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Dashboard",
-  description: "Thevillacamp-Dashboard & Financial Settlements",
+  title: "The Villa Camp | Dashboard",
+  description: "Thevillacamp - Dashboard & Financial Settlements",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({ children }) {

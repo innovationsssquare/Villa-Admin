@@ -140,25 +140,32 @@ const Sidenav = () => {
         {!isMinimized ? (
           <div className="w-auto flex items-center transition-all duration-300">
             <Image
-              className="object-contain block dark:hidden  "
+              className="object-contain block dark:hidden h-8 w-auto max-w-[155px]"
               src={Logo}
               alt="Villa Logo"
-              height={10}
-              width={140}
+              height={36}
+              width={155}
               priority
             />
             <Image
-              className="object-contain hidden dark:block h-10 w-auto max-w-[160px]"
+              className="object-contain hidden dark:block h-8 w-auto max-w-[155px]"
               src={LogoDark}
               alt="Villa Logo"
-              height={40}
-              width={160}
+              height={36}
+              width={155}
               priority
             />
           </div>
         ) : (
-          <div className="w-auto flex items-center hidden justify-center">
-
+          <div className="w-auto flex items-center justify-center">
+            <Image
+              className="object-contain h-8 w-8 rounded-lg"
+              src={Logo2}
+              alt="Villa Logo"
+              height={32}
+              width={32}
+              priority
+            />
           </div>
         )}
 
