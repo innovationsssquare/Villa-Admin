@@ -44,7 +44,7 @@ export default function OperationalActionCenter({ payoutStats, disputeStats }) {
         {/* Action 1: Host Settlements */}
         <Link
           href="/payouts"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/50 dark:hover:border-[#FF6900]/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-[#FFF1E6]/20 dark:hover:bg-neutral-850 transition-all flex items-start justify-between group"
+          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/50 dark:hover:border-[#FF6900]/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-[#FFF1E6]/20 dark:hover:bg-neutral-800/70 transition-all flex items-start justify-between group"
         >
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-[#FFF1E6] dark:bg-orange-950/50 text-[#FF6900] group-hover:scale-105 transition-transform shrink-0">
@@ -162,7 +162,7 @@ export default function OperationalActionCenter({ payoutStats, disputeStats }) {
         {/* Action 5: Property Approvals */}
         <Link
           href="/manage-property"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-[#FFF1E6]/20 dark:hover:bg-neutral-850 transition-all flex items-start justify-between group"
+          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-[#FFF1E6]/20 dark:hover:bg-neutral-800/70 transition-all flex items-start justify-between group"
         >
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-[#FFF1E6] dark:bg-orange-950/50 text-[#FF6900] group-hover:scale-105 transition-transform shrink-0">

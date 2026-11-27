@@ -419,7 +419,7 @@ export default function HeroBannerPage() {
                         className={`text-xs font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                           b.isActive
                             ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
-                            : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-750"
+                            : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700"
                         }`}
                       >
                         {b.isActive ? (
@@ -503,7 +503,7 @@ export default function HeroBannerPage() {
                           className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             form.seasonTheme === th
                               ? "bg-[#ff6900] text-white shadow-md shadow-orange-500/20"
-                              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-750"
+                              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700"
                           }`}
                         >
                           {th}
@@ -638,7 +638,7 @@ export default function HeroBannerPage() {
                 </div>
 
                 {/* Active Toggle */}
-                <div className="flex items-center justify-between p-3.5 bg-neutral-50 dark:bg-neutral-800/60 rounded-2xl border border-neutral-200 dark:border-neutral-750">
+                <div className="flex items-center justify-between p-3.5 bg-neutral-50 dark:bg-neutral-800/60 rounded-2xl border border-neutral-200 dark:border-neutral-700">
                   <div>
                     <div className="text-xs font-bold text-neutral-900 dark:text-white">Publish Immediately</div>
                     <div className="text-[11px] text-neutral-500 dark:text-neutral-400">

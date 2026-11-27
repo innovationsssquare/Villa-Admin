@@ -416,7 +416,7 @@ export default function Ordersmanagement() {
             </div>
             <div className="flex items-center gap-2 ml-4 shrink-0">
               <Select defaultValue="this-week">
-                <SelectTrigger className="w-[130px] border-gray-200 bg-white text-sm">
+                <SelectTrigger className="w-[130px] border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 text-sm">
                   <SelectValue placeholder="This Week" />
                 </SelectTrigger>
                 <SelectContent>
@@ -425,7 +425,7 @@ export default function Ordersmanagement() {
                   <SelectItem value="this-year">This Year</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="icon" className="border-gray-200">
+              <Button variant="outline" size="icon" className="border-gray-200 dark:border-neutral-800">
                 <Filter className="h-4 w-4" />
               </Button>
             </div>
@@ -447,7 +447,7 @@ export default function Ordersmanagement() {
               </div>
             ) : (
               <Table>
-                <TableHeader className="bg-gray-50 border border-gray-300 rounded-md">
+                <TableHeader className="bg-gray-50 dark:bg-neutral-900 border border-gray-300 dark:border-neutral-800 rounded-md">
                   <TableRow className="">
                     <TableHead className="text-xs font-medium text-gray-500 uppercase">
                       Order id.
@@ -629,7 +629,7 @@ export default function Ordersmanagement() {
             </div>
             <div className="flex items-center gap-2 ml-4 shrink-0">
               <Select defaultValue="this-week">
-                <SelectTrigger className="w-[130px] border-gray-200 bg-white text-sm">
+                <SelectTrigger className="w-[130px] border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 text-sm">
                   <SelectValue placeholder="This Week" />
                 </SelectTrigger>
                 <SelectContent>
@@ -638,7 +638,7 @@ export default function Ordersmanagement() {
                   <SelectItem value="this-year">This Year</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="icon" className="border-gray-200">
+              <Button variant="outline" size="icon" className="border-gray-200 dark:border-neutral-800">
                 <Filter className="h-4 w-4" />
               </Button>
             </div>
@@ -660,7 +660,7 @@ export default function Ordersmanagement() {
               </div>
             ) : (
               <Table>
-                <TableHeader className="bg-gray-50 border border-gray-300 rounded-md">
+                <TableHeader className="bg-gray-50 dark:bg-neutral-900 border border-gray-300 dark:border-neutral-800 rounded-md">
                   <TableRow className="">
                     <TableHead className="text-xs font-medium text-gray-500 uppercase">
                       Order id.

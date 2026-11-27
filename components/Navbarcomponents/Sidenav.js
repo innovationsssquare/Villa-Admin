@@ -24,6 +24,7 @@ import {
   Megaphone,
   Sparkles,
   Film,
+  Menu,
 } from "lucide-react";
 import User from "@/public/Asset/User.png";
 import { usePathname, useRouter } from "next/navigation";
@@ -33,9 +34,128 @@ import {
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Button } from "@heroui/react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+
+export const ADMIN_NAV_ITEMS = [
+  { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+  { label: "Property Owner", icon: PackageSearch, path: "/property-owner" },
+  { label: "Manage Property", icon: Heart, path: "/manage-property" },
+  { label: "Reels & Yield Engine", icon: Film, path: "/reels-promotion" },
+  { label: "Categories", icon: List, path: "/categories" },
+  { label: "All Booking", icon: PackageCheck, path: "/booking" },
+  { label: "Offline Bookings", icon: Users, path: "/offline-booking" },
+  { label: "Revenue & Commission", icon: ReceiptIndianRupee, path: "/revenue" },
+  { label: "Host Payouts", icon: WalletCards, path: "/payouts" },
+  { label: "Disputes", icon: Scale, path: "/disputes" },
+  { label: "Support & Helpdesk", icon: LifeBuoy, path: "/support" },
+  { label: "Announcements", icon: Megaphone, path: "/announcements" },
+  { label: "Festival & Hero Themes", icon: Sparkles, path: "/hero-banner" },
+];
+
+export function MobileSidenavDrawer() {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const navItems = ADMIN_NAV_ITEMS;
+
+  const isActive = (path) => {
+    if (path === "/" && pathname === "/") return true;
+    const basePathRegex = new RegExp(`^${path}(/|$)`);
+    return basePathRegex.test(pathname);
+  };
+
+  const handleSignOut = () => {
+    if (typeof window !== "undefined") {
+      localStorage.clear();
+      document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;";
+      setOpen(false);
+      router.push("/Signin");
+    }
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <button
+          type="button"
+          aria-label="Open navigation menu"
+          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:border-[#FF6900]/50 hover:text-[#FF6900] transition-colors cursor-pointer"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+      </SheetTrigger>
+      <SheetContent
+        side="left"
+        className="w-72 p-0 bg-white dark:bg-[#09090B] border-r border-neutral-200 dark:border-neutral-800 flex flex-col"
+      >
+        <SheetHeader className="h-16 px-4 border-b border-neutral-200 dark:border-neutral-800 flex flex-row items-center justify-start gap-2">
+          <SheetTitle className="sr-only">Admin Navigation</SheetTitle>
+          <Image
+            className="object-contain block dark:hidden h-8 w-auto max-w-[145px]"
+            src={Logo}
+            alt="Villa Logo"
+            height={34}
+            width={145}
+          />
+          <Image
+            className="object-contain hidden dark:block h-8 w-auto max-w-[145px]"
+            src={LogoDark}
+            alt="Villa Logo"
+            height={34}
+            width={145}
+          />
+        </SheetHeader>
+
+        <ScrollArea className="flex-1 min-h-0 px-2.5 py-3">
+          <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2">
+            Navigation
+          </p>
+          <div className="space-y-1">
+            {navItems.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  router.push(item.path);
+                  setOpen(false);
+                }}
+                className={cn(
+                  "w-full flex items-center px-3 py-2.5 text-[13px] rounded-xl transition-all cursor-pointer",
+                  isActive(item.path)
+                    ? "bg-gradient-to-r from-[#FF6900] to-[#FF8733] text-white shadow-sm font-semibold"
+                    : "text-neutral-700 dark:text-neutral-300 hover:bg-[#FFF1E6] dark:hover:bg-neutral-800/80 hover:text-[#FF6900] font-medium"
+                )}
+              >
+                <item.icon size={16} className="mr-2.5 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </ScrollArea>
+
+        <div className="p-3 border-t border-neutral-200 dark:border-neutral-800">
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-semibold cursor-pointer"
+          >
+            <LogOut size={15} />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
 
 const Sidenav = () => {
   const [isMinimized, setIsMinimized] = useState(false);
@@ -60,50 +180,7 @@ const Sidenav = () => {
     year: "numeric",
   });
 
-  const navItems = [
-    { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-    { label: "Property Owner", icon: PackageSearch, path: "/property-owner" },
-    { label: "Manage Property", icon: Heart, path: "/manage-property" },
-    { label: "Reels & Yield Engine", icon: Film, path: "/reels-promotion" },
-    // { label: "Add Property", icon: Heart, path: "/addproperty" },
-    { label: "Categories", icon: List, path: "/categories" },
-    { label: "All Booking", icon: PackageCheck, path: "/booking" },
-    {
-      label: "Offline Bookings",
-      icon: Users,
-      path: "/offline-booking",
-    },
-    {
-      label: "Revenue & Commission",
-      icon: ReceiptIndianRupee,
-      path: "/revenue",
-    },
-    {
-      label: "Host Payouts",
-      icon: WalletCards,
-      path: "/payouts",
-    },
-    {
-      label: "Disputes",
-      icon: Scale,
-      path: "/disputes",
-    },
-    {
-      label: "Support & Helpdesk",
-      icon: LifeBuoy,
-      path: "/support",
-    },
-    {
-      label: "Announcements",
-      icon: Megaphone,
-      path: "/announcements",
-    },
-    {
-      label: "Festival & Hero Themes",
-      icon: Sparkles,
-      path: "/hero-banner",
-    },
-  ];
+  const navItems = ADMIN_NAV_ITEMS;
 
   const isActive = (path) => {
     if (path === "/" && pathname === "/") {

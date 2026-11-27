@@ -19,16 +19,16 @@ export function NextuiProviderWrapper({ children }) {
       >
         <section className="bg-background text-foreground transition-colors duration-300">
           {pathname !== "/Signin" ? (
-            <main className="grid grid-cols-1 md:grid-cols-[auto_1fr] w-full h-screen overflow-hidden bg-background text-foreground">
-              {pathname !== "/Signin" && (
-                <div className="w-full">
-                  <Sidenav />
-                </div>
-              )}
+            <main className="grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] w-full h-screen overflow-hidden bg-background text-foreground">
+              <div className="hidden md:block shrink-0">
+                <Sidenav />
+              </div>
 
-              <section className="flex flex-col w-full h-screen overflow-hidden bg-background">
-                {pathname !== "/Signin" && <Nav />}
-                {children}
+              <section className="flex flex-col w-full min-w-0 h-screen overflow-hidden bg-[#FAFAFA] dark:bg-[#09090B] transition-colors duration-300">
+                <Nav />
+                <div className="flex-1 min-h-0 w-full min-w-0 overflow-y-auto overflow-x-hidden">
+                  {children}
+                </div>
               </section>
             </main>
           ) : (
