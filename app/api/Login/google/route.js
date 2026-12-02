@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/lib/utils";
 import connectDB from "@/lib/dbConnect";
 import Admin from "@/Model/Adminschema";
 import { verifyFirebaseIdToken } from "@/lib/firebaseAdmin";
@@ -54,7 +55,17 @@ export async function POST(req) {
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
 
-    if (allowedEmails.length > 0 && !allowedEmails.includes(email)) {
+    if (allowedEmails.length === 0) {
+      return Response.json(
+        {
+          success: false,
+          message: "Admin Google login is not configured on the server.",
+        },
+        { status: 403 }
+      );
+    }
+
+    if (!allowedEmails.includes(email)) {
       return Response.json(
         {
           success: false,
@@ -67,9 +78,10 @@ export async function POST(req) {
     // 4. Connect to MongoDB and find or sync Admin
     await connectDB();
 
+    const safeEmail = escapeRegex(email);
     let admin = await Admin.findOne({
       $or: [
-        { email: { $regex: new RegExp(`^${email}$`, "i") } },
+        { email: { $regex: new RegExp(`^${safeEmail}$`, "i") } },
         { firebaseUID: decoded.uid },
       ],
       deletedAt: null,

@@ -1,18 +1,24 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import { escapeRegex } from "@/lib/utils";
 import connectDB from "@/lib/dbConnect";
 import Admin from "@/Model/Adminschema";
 
 const verifyPassword = (password, storedPassword) => {
-  if (!storedPassword) return false;
+  if (!storedPassword || typeof password !== "string") return false;
   if (!storedPassword.includes(":")) {
-    return password === storedPassword;
+    const a = Buffer.from(password, "utf8");
+    const b = Buffer.from(storedPassword, "utf8");
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
   }
   const [salt, hash] = storedPassword.split(":");
+  if (!salt || !hash) return false;
   const testHash = crypto
     .pbkdf2Sync(password, salt, 1000, 64, "sha512")
     .toString("hex");
-  return hash === testHash;
+  const a = Buffer.from(hash, "utf8");
+  const b = Buffer.from(testHash, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
 export async function POST(req) {
@@ -30,10 +36,11 @@ export async function POST(req) {
 
     await connectDB();
 
+    const safeIdentifier = escapeRegex(identifier);
     const admin = await Admin.findOne({
       $or: [
-        { email: { $regex: new RegExp(`^${identifier}$`, "i") } },
-        { fullName: { $regex: new RegExp(`^${identifier}$`, "i") } },
+        { email: { $regex: new RegExp(`^${safeIdentifier}$`, "i") } },
+        { fullName: { $regex: new RegExp(`^${safeIdentifier}$`, "i") } },
       ],
       deletedAt: null,
     });
