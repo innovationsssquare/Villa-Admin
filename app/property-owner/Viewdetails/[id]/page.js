@@ -74,6 +74,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { getSafeDocumentUrl } from "@/lib/urlUtils";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useRouter } from "next/navigation";
 import { fetchownerbyid } from "@/lib/Redux/Slices/ownerSlice";
@@ -923,18 +924,22 @@ export default function OwnerDetailsClient() {
                                       </Button>
 
                                       {/* Download Link */}
-                                      {d.downloadUrl && (
-                                        <a href={d.downloadUrl} target="_blank" rel="noreferrer">
-                                          <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-8 px-2.5 rounded-lg border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white"
-                                            title="Download Document"
-                                          >
-                                            <Download className="h-3.5 w-3.5" />
-                                          </Button>
-                                        </a>
-                                      )}
+                                      {(() => {
+                                        const safeUrl = getSafeDocumentUrl(d.downloadUrl);
+                                        if (!safeUrl) return null;
+                                        return (
+                                          <a href={safeUrl} target="_blank" rel="noopener noreferrer">
+                                            <Button
+                                              variant="outline"
+                                              size="sm"
+                                              className="h-8 px-2.5 rounded-lg border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white"
+                                              title="Download Document"
+                                            >
+                                              <Download className="h-3.5 w-3.5" />
+                                            </Button>
+                                          </a>
+                                        );
+                                      })()}
 
                                       {/* Approve Button */}
                                       <Button
@@ -1304,14 +1309,18 @@ export default function OwnerDetailsClient() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Direct Download */}
-                    {previewDoc?.downloadUrl && (
-                      <a href={previewDoc.downloadUrl} target="_blank" rel="noreferrer">
-                        <Button variant="outline" size="sm" className="h-9 px-3 gap-1.5 rounded-xl border-neutral-200 dark:border-neutral-700">
-                          <Download className="h-3.5 w-3.5" />
-                          <span>Download</span>
-                        </Button>
-                      </a>
-                    )}
+                    {(() => {
+                      const safeUrl = getSafeDocumentUrl(previewDoc?.downloadUrl);
+                      if (!safeUrl) return null;
+                      return (
+                        <a href={safeUrl} target="_blank" rel="noopener noreferrer">
+                          <Button variant="outline" size="sm" className="h-9 px-3 gap-1.5 rounded-xl border-neutral-200 dark:border-neutral-700">
+                            <Download className="h-3.5 w-3.5" />
+                            <span>Download</span>
+                          </Button>
+                        </a>
+                      );
+                    })()}
 
                     {/* Quick In-Modal Reject */}
                     <Button

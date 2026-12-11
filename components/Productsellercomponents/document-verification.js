@@ -7,6 +7,7 @@ import { updateSellerDocumentStatus } from "@/lib/Redux/Slices/sellarSlice";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/ui/toast-provider";
+import { getSafeDocumentUrl } from "@/lib/urlUtils";
 
 const documentMeta = {
   AddressProof: {
@@ -156,13 +157,23 @@ export default function Documents({ document ,id}) {
                 </div>
 
                 <div className="flex-shrink-0">
-                  <Button
-                    variant="link"
-                    className="text-[#FF6900] hover:underline cursor-pointer font-medium p-0 h-auto"
-                    onClick={() => window.open(`/${filename}`, "_blank")}
-                  >
-                    View Document
-                  </Button>
+                  {(() => {
+                    const safeDocUrl = getSafeDocumentUrl(filename);
+                    return (
+                      <Button
+                        variant="link"
+                        disabled={!safeDocUrl}
+                        className="text-[#FF6900] hover:underline cursor-pointer font-medium p-0 h-auto disabled:opacity-50"
+                        onClick={() => {
+                          if (safeDocUrl) {
+                            window.open(safeDocUrl, "_blank", "noopener,noreferrer");
+                          }
+                        }}
+                      >
+                        View Document
+                      </Button>
+                    );
+                  })()}
                 </div>
               </div>
             </Card>

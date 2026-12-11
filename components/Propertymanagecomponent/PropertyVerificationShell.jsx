@@ -32,6 +32,7 @@ import {
   Building,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { sanitizeExternalHttpUrl } from "@/lib/urlUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -194,7 +195,9 @@ export default function PropertyVerificationShell({
     [data.location?.city, data.location?.state].filter(Boolean).join(", ") ||
     "Location on file";
 
-  const mapLink = data.location?.maplink || data.address?.maplink || null;
+  const mapLink = sanitizeExternalHttpUrl(
+    data.location?.maplink || data.address?.maplink
+  );
 
   return (
     <ScrollArea className="w-full bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-16 text-neutral-900 dark:text-neutral-100 transition-colors">
@@ -678,7 +681,7 @@ export default function PropertyVerificationShell({
                     <span>Owner Verification Required</span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-amber-700 dark:text-amber-300/90">
-                    Cannot approve property: Property owner is not verified. Please verify the owner's KYC and profile first.
+                    Cannot approve property: Property owner is not verified. Please verify the owner&apos;s KYC and profile first.
                   </p>
                   {ownerId && (
                     <button

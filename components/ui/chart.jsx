@@ -3,6 +3,7 @@ import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 
 import { cn } from "@/lib/utils"
+import { sanitizeCssColor, sanitizeCssIdentifier } from "@/lib/urlUtils"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = {
@@ -55,29 +56,38 @@ const ChartStyle = ({
   id,
   config
 }) => {
-  const colorConfig = Object.entries(config).filter(([, config]) => config.theme || config.color)
+  const colorConfig = Object.entries(config || {}).filter(([, itemConfig]) => itemConfig?.theme || itemConfig?.color)
+  const safeId = sanitizeCssIdentifier(id, "chart")
 
   if (!colorConfig.length) {
+    return null
+  }
+
+  const cssRules = Object.entries(THEMES)
+    .map(([theme, prefix]) => {
+      const declarations = colorConfig
+        .map(([key, itemConfig]) => {
+          const safeKey = sanitizeCssIdentifier(key, "")
+          const safeColor = sanitizeCssColor(itemConfig.theme?.[theme] || itemConfig.color)
+          return safeKey && safeColor ? `  --color-${safeKey}: ${safeColor};` : null
+        })
+        .filter(Boolean)
+        .join("\n")
+
+      if (!declarations) return ""
+      return `${prefix} [data-chart=${safeId}] {\n${declarations}\n}`
+    })
+    .filter(Boolean)
+    .join("\n")
+
+  if (!cssRules) {
     return null
   }
 
   return (
     (<style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-.map(([key, itemConfig]) => {
-const color =
-  itemConfig.theme?.[theme] ||
-  itemConfig.color
-return color ? `  --color-${key}: ${color};` : null
-})
-.join("\n")}
-}
-`)
-          .join("\n"),
+        __html: cssRules,
       }} />)
   );
 }

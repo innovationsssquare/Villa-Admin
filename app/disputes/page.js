@@ -760,7 +760,9 @@ export default function DisputesPage() {
                           <p className="font-medium">{n.note}</p>
                           <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
                             {n.addedBy || n.authorName || "Administrator"} •{" "}
-                            {new Date(n.timestamp || n.createdAt || Date.now()).toLocaleString("en-IN")}
+                            {n.timestamp || n.createdAt
+                              ? new Date(n.timestamp || n.createdAt).toLocaleString("en-IN")
+                              : "-"}
                           </span>
                         </div>
                       ))

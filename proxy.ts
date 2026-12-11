@@ -1,28 +1,38 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { verifyAdminAccessToken } from "@/lib/authEdgeToken";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
+  const verifiedPayload = token ? verifyAdminAccessToken(token) : null;
 
   const isAuthRoute = pathname === "/Signin" || pathname.startsWith("/Signin/");
 
-  // If visiting an auth route with an active session token, redirect to dashboard
+  // If visiting an auth route with a valid verified admin session token, redirect to dashboard
   if (isAuthRoute) {
-    if (token) {
+    if (verifiedPayload) {
       const dashboardUrl = new URL("/", request.url);
       return NextResponse.redirect(dashboardUrl);
     }
-    return NextResponse.next();
+    const response = NextResponse.next();
+    if (token) {
+      response.cookies.delete("token");
+    }
+    return response;
   }
 
-  // All other non-static, non-API routes are admin routes requiring authentication
-  if (!token) {
+  // All other non-static, non-API routes are admin routes requiring a verified admin/superadmin JWT
+  if (!verifiedPayload) {
     const loginUrl = new URL("/Signin", request.url);
     if (pathname !== "/") {
       loginUrl.searchParams.set("from", pathname);
     }
-    return NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(loginUrl);
+    if (token) {
+      response.cookies.delete("token");
+    }
+    return response;
   }
 
   return NextResponse.next();
@@ -32,13 +42,13 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except:
-     * - api routes (/api/*)
+     * - api routes (/api/*) and cron (/cron)
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * - Asset folder (/Asset/*)
+     * - Asset & Loginasset folders
      * - favicon.ico and metadata files
      * - static image formats (.svg, .png, .jpg, .jpeg, .gif, .webp, .ico)
      */
-    "/((?!api|_next/static|_next/image|Asset|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!api|cron|_next/static|_next/image|Asset|Loginasset|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

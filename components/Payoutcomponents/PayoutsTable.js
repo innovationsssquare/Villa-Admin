@@ -95,14 +95,14 @@ const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, isLoading = fals
               </TableCell>
             </TableRow>
           ) : (
-            safePayouts.map((payout) => {
+            safePayouts.map((payout, idx) => {
               const createdDate = payout?.createdAt ? new Date(payout.createdAt) : null;
               const checkInDate = payout?.checkIn ? new Date(payout.checkIn) : null;
               const checkOutDate = payout?.checkOut ? new Date(payout.checkOut) : null;
 
               return (
                 <TableRow
-                  key={payout?._id || Math.random()}
+                  key={payout?._id || `payout-${idx}`}
                   className="hover:bg-muted/30 dark:hover:bg-neutral-800/40 border-b border-border dark:border-neutral-800/60"
                 >
                   <TableCell>

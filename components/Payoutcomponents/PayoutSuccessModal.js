@@ -54,7 +54,7 @@ export default function PayoutSuccessModal({ isOpen, onClose, payoutResult }) {
             Payout Disbursed Successfully! 🎉
           </DialogTitle>
           <p className="text-xs text-muted-foreground mt-1">
-            Funds transferred in real-time via RazorpayX to vendor's registered account.
+            Funds transferred in real-time via RazorpayX to vendor&apos;s registered account.
           </p>
         </DialogHeader>
 

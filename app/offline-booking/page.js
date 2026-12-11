@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { escapeCsvCell } from "@/lib/urlUtils";
 import {
   CalendarDays,
   CreditCard,
@@ -201,50 +202,59 @@ export default function OfflineBookingsPage() {
     const list = activeTab === "bookings" ? filteredBookings : filteredAudience;
     if (list.length === 0) return;
 
-    let csvContent = "data:text/csv;charset=utf-8,";
+    const lines = [];
     if (activeTab === "bookings") {
-      csvContent += "Booking ID,Guest Name,Mobile,Email,City,Property,Property Type,Check-In,Check-Out,Total Amount,Payment Status,Status\n";
+      lines.push(
+        "Booking ID,Guest Name,Mobile,Email,City,Property,Property Type,Check-In,Check-Out,Total Amount,Payment Status,Status"
+      );
       list.forEach((b) => {
         const guest = b.customerDetails || {};
         const row = [
-          b._id,
-          `"${guest.firstName || ""} ${guest.lastName || ""}"`,
-          `"${guest.mobile || ""}"`,
-          `"${guest.email || ""}"`,
-          `"${guest.city || ""}"`,
-          `"${b.propertySnapshot?.name || "Direct Host"}"`,
-          b.propertyType || "Villa",
-          b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN") : "",
-          b.checkOut ? new Date(b.checkOut).toLocaleDateString("en-IN") : "",
-          b.pricing?.totalAmount || 0,
-          b.paymentStatus || "fully_paid",
-          b.status || "confirmed",
+          escapeCsvCell(b._id),
+          escapeCsvCell(`${guest.firstName || ""} ${guest.lastName || ""}`.trim()),
+          escapeCsvCell(guest.mobile || ""),
+          escapeCsvCell(guest.email || ""),
+          escapeCsvCell(guest.city || ""),
+          escapeCsvCell(b.propertySnapshot?.name || "Direct Host"),
+          escapeCsvCell(b.propertyType || "Villa"),
+          escapeCsvCell(b.checkIn ? new Date(b.checkIn).toLocaleDateString("en-IN") : ""),
+          escapeCsvCell(b.checkOut ? new Date(b.checkOut).toLocaleDateString("en-IN") : ""),
+          escapeCsvCell(b.pricing?.totalAmount || 0),
+          escapeCsvCell(b.paymentStatus || "fully_paid"),
+          escapeCsvCell(b.status || "confirmed"),
         ].join(",");
-        csvContent += row + "\n";
+        lines.push(row);
       });
     } else {
-      csvContent += "First Name,Last Name,Mobile,Email,City,Total Visits,Last Booking Date\n";
+      lines.push("First Name,Last Name,Mobile,Email,City,Total Visits,Last Booking Date");
       list.forEach((u) => {
         const row = [
-          `"${u.firstName || ""}"`,
-          `"${u.lastName || ""}"`,
-          `"${u.mobile || ""}"`,
-          `"${u.email || ""}"`,
-          `"${u.city || ""}"`,
-          u.bookingCount || 1,
-          u.lastBookingDate ? new Date(u.lastBookingDate).toLocaleDateString("en-IN") : "",
+          escapeCsvCell(u.firstName || ""),
+          escapeCsvCell(u.lastName || ""),
+          escapeCsvCell(u.mobile || ""),
+          escapeCsvCell(u.email || ""),
+          escapeCsvCell(u.city || ""),
+          escapeCsvCell(u.bookingCount || 1),
+          escapeCsvCell(
+            u.lastBookingDate ? new Date(u.lastBookingDate).toLocaleDateString("en-IN") : ""
+          ),
         ].join(",");
-        csvContent += row + "\n";
+        lines.push(row);
       });
     }
 
-    const encodedUri = encodeURI(csvContent);
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `offline_${activeTab}_export_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("href", objectUrl);
+    link.setAttribute(
+      "download",
+      `offline_${activeTab}_export_${new Date().toISOString().slice(0, 10)}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   };
 
   const handleOpenBookingDetails = (booking) => {
@@ -906,7 +916,11 @@ export default function OfflineBookingsPage() {
                       onClick={() => {
                         const clean = (selectedBooking.customerDetails?.mobile || "").replace(/\D/g, "");
                         const target = clean.startsWith("91") ? clean : `91${clean}`;
-                        window.open(`https://wa.me/${target}?text=Hello%20${encodeURIComponent(selectedBooking.customerDetails?.firstName || "Guest")},%20we%20are%20reaching%20out%20regarding%20your%20stay!`, "_blank");
+                        window.open(
+                          `https://wa.me/${target}?text=Hello%20${encodeURIComponent(selectedBooking.customerDetails?.firstName || "Guest")},%20we%20are%20reaching%20out%20regarding%20your%20stay!`,
+                          "_blank",
+                          "noopener,noreferrer"
+                        );
                       }}
                     >
                       <MessageSquare className="w-3.5 h-3.5 mr-1.5" />

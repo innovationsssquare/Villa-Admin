@@ -1,7 +1,7 @@
 // app/api/upload/route.js
 import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
 import cloudinary from "@/lib/cloudinary";
+import { getAdminJwtSecret, verifyAdminAccessToken } from "@/lib/authServer";
 
 export const dynamic = "force-dynamic";
 
@@ -11,12 +11,7 @@ const MAX_DATA_URL_LENGTH = 10_000_000;
 
 export async function POST(req) {
   try {
-    const secret =
-      process.env.JWT_SECRECT ||
-      process.env.JWT_SECRET ||
-      process.env.NEXTAUTH_SECRET;
-
-    if (!secret) {
+    if (!getAdminJwtSecret()) {
       console.error("JWT secret is not configured on the admin server");
       return Response.json(
         { error: "Server configuration error" },
@@ -35,21 +30,22 @@ export async function POST(req) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    let decoded;
-    try {
-      decoded = jwt.verify(token, secret);
-    } catch {
+    const decoded = verifyAdminAccessToken(token);
+    if (!decoded) {
       return Response.json(
         { error: "Invalid or expired token" },
         { status: 401 }
       );
     }
 
-    if (decoded?.role !== "admin" && decoded?.role !== "superadmin") {
-      return Response.json({ error: "Forbidden" }, { status: 403 });
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
     }
 
-    const { file } = await req.json(); // base64 string
+    const { file } = body || {};
     if (!file || typeof file !== "string") {
       return Response.json({ error: "No file provided" }, { status: 400 });
     }
@@ -70,7 +66,7 @@ export async function POST(req) {
     }
 
     const result = await cloudinary.uploader.upload(normalizedFile, {
-      folder: "xyz", // optional
+      folder: "xyz",
       resource_type: "image",
     });
 

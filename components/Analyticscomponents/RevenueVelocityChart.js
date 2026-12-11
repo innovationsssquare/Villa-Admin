@@ -12,6 +12,28 @@ import {
 } from "recharts";
 import { TrendingUp, Calendar, Layers } from "lucide-react";
 
+const RevenueCustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    const d = payload[0]?.payload;
+    return (
+      <div className="rounded-xl bg-[#171717] p-3 text-white shadow-xl border border-neutral-800 text-xs min-w-[140px]">
+        <p className="font-semibold text-neutral-300 mb-1 border-b border-neutral-800 pb-1">
+          {d?.name || label || ""}
+        </p>
+        <div className="flex items-center justify-between gap-3 my-1">
+          <span className="text-[#FF6900] font-medium">Revenue:</span>
+          <span className="font-bold">{d?.formattedRevenue || "₹0"}</span>
+        </div>
+        <div className="flex items-center justify-between gap-3 text-neutral-400">
+          <span>Bookings:</span>
+          <span className="font-semibold text-white">{d?.bookings || 0}</span>
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
 export default function RevenueVelocityChart({ data = [], onPeriodChange, period = "month", loading = false }) {
   const [activeMetric, setActiveMetric] = useState("revenue"); // "revenue" | "bookings"
 
@@ -64,28 +86,6 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
   const totalRev = chartData.reduce((acc, curr) => acc + (curr?.revenue || 0), 0);
   const totalBk = chartData.reduce((acc, curr) => acc + (curr?.bookings || 0), 0);
   const avgOrderValue = totalBk > 0 ? Math.round(totalRev / totalBk) : 0;
-
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      const d = payload[0]?.payload;
-      return (
-        <div className="rounded-xl bg-[#171717] p-3 text-white shadow-xl border border-neutral-800 text-xs min-w-[140px]">
-          <p className="font-semibold text-neutral-300 mb-1 border-b border-neutral-800 pb-1">
-            {d?.name || label || ""}
-          </p>
-          <div className="flex items-center justify-between gap-3 my-1">
-            <span className="text-[#FF6900] font-medium">Revenue:</span>
-            <span className="font-bold">{d?.formattedRevenue || "₹0"}</span>
-          </div>
-          <div className="flex items-center justify-between gap-3 text-neutral-400">
-            <span>Bookings:</span>
-            <span className="font-semibold text-white">{d?.bookings || 0}</span>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <div className="rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-6 shadow-sm">
@@ -189,7 +189,7 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
                 tick={{ fontSize: 11, fill: "#9CA3AF" }}
                 tickFormatter={activeMetric === "revenue" ? formatCurrency : (val) => val}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<RevenueCustomTooltip />} />
               {activeMetric === "revenue" ? (
                 <Area
                   type="monotone"

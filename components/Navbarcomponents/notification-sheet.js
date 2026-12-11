@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { sanitizeSafeInternalPath } from "@/lib/urlUtils";
 import { subscribeAdminEvents } from "@/lib/Socket/socketClient";
 import {
   fetchAdminNotifications,
@@ -271,9 +272,10 @@ export default function NotificationSheet() {
 
   const handleNotificationClick = (notification) => {
     handleMarkAsRead(notification.id);
-    if (notification.actionUrl) {
+    const safePath = sanitizeSafeInternalPath(notification.actionUrl);
+    if (safePath) {
       setOpen(false);
-      router.push(notification.actionUrl);
+      router.push(safePath);
     }
   };
 

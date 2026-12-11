@@ -141,7 +141,7 @@ const RequestPayoutModal = ({
                 </div>
               ) : (
                 <p className="text-xs text-warning">
-                  This action will trigger an automated RazorpayX payout directly to the vendor's
+                  This action will trigger an automated RazorpayX payout directly to the vendor&apos;s
                   registered account.
                 </p>
               )}

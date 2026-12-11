@@ -65,8 +65,6 @@ function SectionTitle({ children }) {
 }
 
 export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
-  if (!booking) return null;
-
   const [localBooking, setLocalBooking] = useState(booking);
   const [refundAmount, setRefundAmount] = useState(0);
   const [adminNotes, setAdminNotes] = useState("");
@@ -111,6 +109,8 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
       setProcessRazorpay(false);
     }
   }, [booking]);
+
+  if (!booking) return null;
 
   const activeBooking = localBooking || booking;
 
@@ -272,7 +272,7 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
                   <div>
                     <span className="text-muted-foreground">Guest Reason:</span>
                     <p className="font-semibold text-foreground text-sm mt-0.5">
-                      "{activeBooking?.cancellation?.reason || "No reason given"}"
+                      &ldquo;{activeBooking?.cancellation?.reason || "No reason given"}&rdquo;
                     </p>
                   </div>
                   <div>

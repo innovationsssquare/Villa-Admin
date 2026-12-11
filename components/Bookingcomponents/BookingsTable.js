@@ -74,7 +74,7 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {safeBookings.map((booking) => {
+            {safeBookings.map((booking, idx) => {
               const idStr = booking?._id ? String(booking._id).slice(-8).toUpperCase() : "N/A";
               const unitsCount = booking?.items?.length || 0;
               const checkInDate = booking?.checkIn ? new Date(booking.checkIn) : null;
@@ -82,7 +82,7 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
 
               return (
                 <TableRow
-                  key={booking?._id || Math.random()}
+                  key={booking?._id || `booking-${idx}`}
                   className="group hover:bg-muted/40 dark:hover:bg-neutral-800/40 border-b border-border dark:border-neutral-800/60"
                 >
                   <TableCell className="font-mono text-xs">

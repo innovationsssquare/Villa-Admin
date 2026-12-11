@@ -3,6 +3,10 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
+import {
+  refreshAdminSession,
+  setAdminTokenCookie,
+} from "@/lib/authClient";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -48,6 +52,25 @@ export const AdminLoginForm = ({ onSuccess }) => {
 
   const router = useRouter();
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (Cookies.get("admin_has_session") !== "1" || Cookies.get("token")) return;
+
+    let cancelled = false;
+    (async () => {
+      const refreshed = await refreshAdminSession();
+      if (!cancelled && refreshed) {
+        onSuccess?.();
+        router.push("/");
+        router.refresh();
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [onSuccess, router]);
+
   const handleGoogleSignIn = async () => {
     setError(null);
     setGoogleLoading(true);
@@ -60,7 +83,8 @@ export const AdminLoginForm = ({ onSuccess }) => {
       const res = await fetch("/api/Login/google", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        credentials: "include",
+        body: JSON.stringify({ idToken, rememberMe }),
       });
 
       const data = await res.json();
@@ -69,8 +93,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
         throw new Error(data.error || "Google authentication failed");
       }
 
-      // Store token in cookies
-      Cookies.set("token", data.token, { expires: rememberMe ? 30 : 7 });
+      setAdminTokenCookie(data.token);
 
       const { fullName, profilePic } = data.admin || {};
       if (fullName) localStorage.setItem("fullName", fullName);
@@ -108,10 +131,12 @@ export const AdminLoginForm = ({ onSuccess }) => {
       const res = await fetch("/api/Login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           email: identifier.trim(),
           username: identifier.trim(),
           password,
+          rememberMe,
         }),
       });
 
@@ -121,8 +146,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
         throw new Error(data.error || "Invalid username/email or password");
       }
 
-      // Store token in cookies
-      Cookies.set("token", data.token, { expires: rememberMe ? 30 : 7 });
+      setAdminTokenCookie(data.token);
 
       const { fullName, profilePic } = data.admin || {};
       if (fullName) localStorage.setItem("fullName", fullName);
@@ -266,6 +290,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
               onClick={() => setShowPassword((prev) => !prev)}
               className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-neutral-200 transition-colors cursor-pointer"
               aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -319,14 +344,9 @@ export const AdminLoginForm = ({ onSuccess }) => {
 };
 
 const ResponsiveAuthModal = ({ autoOpen = false, onOpenChange }) => {
-  const [open, setOpen] = useState(autoOpen);
+  const [open, setOpen] = useState(Boolean(autoOpen));
   const isMobile = useIsMobile();
-
-  useEffect(() => {
-    if (autoOpen) {
-      setOpen(true);
-    }
-  }, [autoOpen]);
+  const effectiveOpen = autoOpen || open;
 
   const handleOpenChange = (newOpen) => {
     setOpen(newOpen);
@@ -335,7 +355,7 @@ const ResponsiveAuthModal = ({ autoOpen = false, onOpenChange }) => {
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={handleOpenChange}>
+      <Drawer open={effectiveOpen} onOpenChange={handleOpenChange}>
         {!autoOpen && (
           <DrawerTrigger asChild>
             <Button
@@ -369,7 +389,7 @@ const ResponsiveAuthModal = ({ autoOpen = false, onOpenChange }) => {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={effectiveOpen} onOpenChange={handleOpenChange}>
       {!autoOpen && (
         <DialogTrigger asChild>
           <Button

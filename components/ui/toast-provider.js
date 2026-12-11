@@ -82,6 +82,10 @@ export function ToastProvider({ children }) {
     return () => setIsMounted(false)
   }, [])
 
+  const removeToast = React.useCallback((id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id))
+  }, [])
+
   const addToast = React.useCallback((toast) => {
     const id = Math.random().toString(36).substring(2, 9)
     const newToast = { ...toast, id }
@@ -92,11 +96,7 @@ export function ToastProvider({ children }) {
         removeToast(id)
       }, toast.duration || 5000)
     }
-  }, [])
-
-  const removeToast = React.useCallback((id) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id))
-  }, [])
+  }, [removeToast])
 
   const contextValue = React.useMemo(() => ({ toasts, addToast, removeToast }), [toasts, addToast, removeToast])
 

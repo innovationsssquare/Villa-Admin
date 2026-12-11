@@ -1,36 +1,65 @@
-import crypto from "crypto";
-import jwt from "jsonwebtoken";
+import { NextResponse } from "next/server";
 import { escapeRegex } from "@/lib/utils";
 import connectDB from "@/lib/dbConnect";
 import Admin from "@/Model/Adminschema";
-
-const verifyPassword = (password, storedPassword) => {
-  if (!storedPassword || typeof password !== "string") return false;
-  if (!storedPassword.includes(":")) {
-    const a = Buffer.from(password, "utf8");
-    const b = Buffer.from(storedPassword, "utf8");
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  }
-  const [salt, hash] = storedPassword.split(":");
-  if (!salt || !hash) return false;
-  const testHash = crypto
-    .pbkdf2Sync(password, salt, 1000, 64, "sha512")
-    .toString("hex");
-  const a = Buffer.from(hash, "utf8");
-  const b = Buffer.from(testHash, "utf8");
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-};
+import {
+  applySessionCookies,
+  checkAuthRateLimit,
+  clearAuthFailures,
+  extractClientIp,
+  getAdminJwtSecret,
+  hashAdminPassword,
+  issueAdminSession,
+  recordAuthFailure,
+  verifyAdminPassword,
+} from "@/lib/authServer";
 
 export async function POST(req) {
   try {
-    const body = await req.json();
-    const identifier = (body.identifier || body.email || body.username || "").trim();
-    const password = body.password;
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Invalid request payload" },
+        { status: 400 }
+      );
+    }
 
-    if (!identifier || !password) {
-      return Response.json(
+    const identifier = String(
+      body?.identifier || body?.email || body?.username || ""
+    ).trim();
+    const password = body?.password;
+    const rememberMe = body?.rememberMe !== false;
+
+    if (!identifier || typeof password !== "string" || !password) {
+      return NextResponse.json(
         { success: false, error: "Username or email and password are required" },
         { status: 400 }
+      );
+    }
+
+    if (!getAdminJwtSecret()) {
+      console.error("JWT_SECRET or NEXTAUTH_SECRET is not configured on the admin server");
+      return NextResponse.json(
+        { success: false, error: "Server authentication configuration error" },
+        { status: 500 }
+      );
+    }
+
+    const clientIp = extractClientIp(req);
+    const rateKey = `login:${clientIp}:${identifier.toLowerCase()}`;
+    const rateCheck = checkAuthRateLimit(rateKey);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Too many failed login attempts. Please try again later.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateCheck.retryAfterSeconds) },
+        }
       );
     }
 
@@ -45,59 +74,45 @@ export async function POST(req) {
       deletedAt: null,
     });
 
-    if (!admin) {
-      return Response.json(
+    const passwordResult = admin
+      ? verifyAdminPassword(password, admin.password)
+      : { valid: false, needsUpgrade: false };
+
+    if (!admin || !passwordResult.valid) {
+      recordAuthFailure(rateKey);
+      return NextResponse.json(
         { success: false, error: "Invalid username/email or password" },
         { status: 401 }
       );
     }
 
-    const isValid = verifyPassword(password, admin.password);
-    if (!isValid) {
-      return Response.json(
-        { success: false, error: "Invalid username/email or password" },
-        { status: 401 }
-      );
+    clearAuthFailures(rateKey);
+
+    if (passwordResult.needsUpgrade) {
+      admin.password = hashAdminPassword(password);
+      admin.updatedAt = new Date();
+      await admin.save();
     }
 
-    const secret =
-      process.env.JWT_SECRECT ||
-      process.env.JWT_SECRET ||
-      process.env.NEXTAUTH_SECRET;
+    const session = await issueAdminSession({
+      admin,
+      authProvider: "password",
+      rememberMe,
+    });
 
-    if (!secret) {
-      console.error("JWT_SECRET or NEXTAUTH_SECRET is not configured on the admin server");
-      return Response.json(
-        { success: false, error: "Server authentication configuration error" },
-        { status: 500 }
-      );
-    }
-
-    const token = jwt.sign(
-      {
-        id: admin._id,
-        _id: admin._id,
-        email: admin.email,
-        fullName: admin.fullName,
-        role: admin.isSuperAdmin ? "superadmin" : "admin",
-      },
-      secret,
-      { expiresIn: "7d" }
-    );
-
-    const adminData = admin.toObject ? admin.toObject() : { ...admin };
-    delete adminData.password;
-
-    return Response.json({
+    const response = NextResponse.json({
       success: true,
       message: "Admin login successful",
-      token,
-      admin: adminData,
+      token: session.accessToken,
+      expiresIn: session.expiresIn,
+      admin: session.admin,
     });
+
+    return applySessionCookies(response, session);
   } catch (error) {
     console.error("Login API error:", error);
-    return Response.json(
-      { success: false, error: error.message || "Internal server error" },
+    return NextResponse.json(
+      { success: false, error: "Internal server error" },
       { status: 500 }
     );
   }

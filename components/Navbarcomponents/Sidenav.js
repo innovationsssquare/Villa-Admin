@@ -44,6 +44,14 @@ import {
 import { Button } from "@heroui/react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { logoutAdminSession } from "@/lib/authClient";
+
+const isRouteActive = (pathname, path) => {
+  if (path === "/" && pathname === "/") return true;
+  if (path === "/") return false;
+  const basePathRegex = new RegExp(`^${path}(/|$)`);
+  return basePathRegex.test(pathname);
+};
 
 export const ADMIN_NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
@@ -67,19 +75,12 @@ export function MobileSidenavDrawer() {
   const pathname = usePathname();
   const navItems = ADMIN_NAV_ITEMS;
 
-  const isActive = (path) => {
-    if (path === "/" && pathname === "/") return true;
-    const basePathRegex = new RegExp(`^${path}(/|$)`);
-    return basePathRegex.test(pathname);
-  };
+  const isActive = (path) => isRouteActive(pathname, path);
 
-  const handleSignOut = () => {
-    if (typeof window !== "undefined") {
-      localStorage.clear();
-      document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;";
-      setOpen(false);
-      router.push("/Signin");
-    }
+  const handleSignOut = async () => {
+    await logoutAdminSession();
+    setOpen(false);
+    router.push("/Signin");
   };
 
   return (
@@ -182,29 +183,15 @@ const Sidenav = () => {
 
   const navItems = ADMIN_NAV_ITEMS;
 
-  const isActive = (path) => {
-    if (path === "/" && pathname === "/") {
-      return true;
-    }
-
-    const basePathRegex = new RegExp(`^${path}(/|$)`);
-    if (basePathRegex.test(pathname)) {
-      return true;
-    }
-
-    return false;
-  };
+  const isActive = (path) => isRouteActive(pathname, path);
 
   const toggleSidebar = () => {
     setIsMinimized(!isMinimized);
   };
 
-  const handleSignOut = () => {
-    if (typeof window !== "undefined") {
-      localStorage.clear();
-      document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;";
-      router.push("/Signin");
-    }
+  const handleSignOut = async () => {
+    await logoutAdminSession();
+    router.push("/Signin");
   };
 
   return (

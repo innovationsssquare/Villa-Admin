@@ -1,5 +1,5 @@
+import { NextResponse } from "next/server";
 
-export default function handler(req, res) {
-  // This endpoint will just respond with a success message to keep the server alive
-  res.status(200).json({ message: 'Server is alive!' });
+export async function GET() {
+  return NextResponse.json({ ok: true, message: "Server is alive!" });
 }

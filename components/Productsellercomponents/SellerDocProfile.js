@@ -28,6 +28,7 @@ import {
 import { Banknote, Landmark, Users } from "lucide-react";
 import Documents from "./document-verification";
 import { Skeleton } from "@/components/ui/skeleton";
+import { sanitizeExternalHttpUrl } from "@/lib/urlUtils";
 
 export default function SellerDocProfile() {
   const params = useParams();
@@ -44,14 +45,12 @@ export default function SellerDocProfile() {
   const dispatch = useDispatch();
 
   useEffect(() => {
+    if (!props) return;
     dispatch(fetchSellarprofile(props));
-  }, [dispatch]);
-
-  useEffect(() => {
     dispatch(fetchSellaranalytics(props));
-  }, [dispatch]);
+  }, [dispatch, props]);
 
-  console.log(profile);
+  const safeWebsiteUrl = sanitizeExternalHttpUrl(profile?.CompanyId?.BussinessWebsite);
 
   return (
     <>
@@ -75,13 +74,17 @@ export default function SellerDocProfile() {
                     </h1>
                   </div>
 
-                  <Link
-                    href={`${profile?.CompanyId?.BussinessWebsite}`}
-                    className="text-[#FF6900] text-sm flex items-center hover:underline mb-2"
-                  >
-                    {profile?.CompanyId?.BussinessWebsite}
-                    <ChevronRight className="h-3 w-3 ml-1" />
-                  </Link>
+                  {safeWebsiteUrl && (
+                    <a
+                      href={safeWebsiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#FF6900] text-sm flex items-center hover:underline mb-2"
+                    >
+                      {profile?.CompanyId?.BussinessWebsite}
+                      <ChevronRight className="h-3 w-3 ml-1" />
+                    </a>
+                  )}
 
                   <div className="space-y-3">
                     <div className="flex items-start text-sm">
