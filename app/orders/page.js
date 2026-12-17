@@ -5,7 +5,7 @@ import React from "react";
 
 const page = () => {
   return (
-    <ScrollArea className="p-4 bg-gray-50 dark:bg-[#09090B] h-[calc(100vh-64px)] pb-14 text-neutral-900 dark:text-neutral-100 transition-colors">
+    <ScrollArea className="p-4 bg-gray-50 dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-14 text-neutral-900 dark:text-neutral-100 transition-colors">
       {/* <Allorderstats /> */}
 
       <Ordersmanagement />

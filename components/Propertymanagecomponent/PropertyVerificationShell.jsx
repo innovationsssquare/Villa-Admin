@@ -81,9 +81,9 @@ export default function PropertyVerificationShell({
 
   if (loading) {
     return (
-      <div className="w-full flex flex-col justify-center items-center h-[calc(100vh-64px)] bg-[#FAFAFA] dark:bg-[#09090B]">
-        <div className="w-12 h-12 rounded-full border-3 border-[#FF6900]/20 border-t-[#FF6900] animate-spin mb-4"></div>
-        <p className="text-sm font-semibold text-neutral-500 dark:text-neutral-400 animate-pulse">
+      <div className="w-full flex flex-col justify-center items-center h-[calc(100vh-44px)] bg-[#F8FAFC] dark:bg-[#0F172A]">
+        <div className="w-10 h-10 rounded-full border-3 border-slate-300 dark:border-slate-700 border-t-[#1E293B] dark:border-t-slate-200 animate-spin mb-3"></div>
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 animate-pulse">
           Loading {propertyType} verification profile...
         </p>
       </div>
@@ -92,30 +92,30 @@ export default function PropertyVerificationShell({
 
   if (error || !data) {
     return (
-      <div className="w-full flex flex-col justify-center items-center h-[calc(100vh-64px)] bg-[#FAFAFA] dark:bg-[#09090B] p-6 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center mb-4">
-          <ShieldAlert className="w-7 h-7" />
+      <div className="w-full flex flex-col justify-center items-center h-[calc(100vh-44px)] bg-[#F8FAFC] dark:bg-[#0F172A] p-4 text-center">
+        <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center mb-3">
+          <ShieldAlert className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-white mb-1">
+        <h2 className="text-base font-bold text-slate-900 dark:text-white mb-1">
           Failed to Load {propertyType.toUpperCase()} Details
         </h2>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-sm mb-5">
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mb-4">
           {error?.message || "The requested property record could not be retrieved from the database."}
         </p>
-        <div className="flex gap-3">
+        <div className="flex gap-2.5">
           <Button
             variant="outline"
             onClick={() => router.back()}
-            className="border-neutral-200 dark:border-neutral-800"
+            className="border-slate-200 dark:border-slate-700 h-8 text-xs"
           >
             Go Back
           </Button>
           {onRefresh && (
             <Button
               onClick={onRefresh}
-              className="bg-[#FF6900] hover:bg-[#E05D00] text-white"
+              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white h-8 text-xs"
             >
-              <RefreshCw className="w-4 h-4 mr-2" />
+              <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
               Retry Fetch
             </Button>
           )}
@@ -200,23 +200,23 @@ export default function PropertyVerificationShell({
   );
 
   return (
-    <ScrollArea className="w-full bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-16 text-neutral-900 dark:text-neutral-100 transition-colors">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <ScrollArea className="w-full bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-3">
         {/* ========================================================================= */}
         {/* 1. TOP STICKY-STYLE NAVIGATION & AUDIT HEADER                             */}
         {/* ========================================================================= */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-700/80">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => router.back()}
-              className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-600 dark:text-neutral-300 hover:text-[#FF6900] dark:hover:text-[#FF6900] hover:border-[#FF6900]/40 shadow-xs transition-all cursor-pointer shrink-0"
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:border-slate-400 shadow-xs transition-all cursor-pointer shrink-0"
               title="Return to property management"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge className="bg-[#FFF1E6] dark:bg-[#FF6900]/10 text-[#FF6900] border-transparent font-bold capitalize text-xs px-2.5 py-0.5">
+                <Badge className="bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold capitalize text-xs px-2.5 py-0.5">
                   {propertyType} Verification
                 </Badge>
                 {/* Status Badge */}
@@ -249,9 +249,9 @@ export default function PropertyVerificationShell({
                 href={mapLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:border-[#FF6900]/40 hover:text-[#FF6900] shadow-xs transition-all"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-slate-400 hover:text-[#1E293B] dark:hover:text-white shadow-xs transition-all"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#FF6900]" />
+                <MapPin className="w-3.5 h-3.5 text-[#1E293B] dark:text-slate-200" />
                 <span>Open in Maps</span>
                 <ExternalLink className="w-3 h-3 opacity-60" />
               </a>
@@ -259,7 +259,7 @@ export default function PropertyVerificationShell({
             {onRefresh && (
               <button
                 onClick={onRefresh}
-                className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-500 hover:text-[#FF6900] transition-colors"
+                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-500 hover:text-[#1E293B] dark:hover:text-white transition-colors"
                 title="Refresh property data"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -277,7 +277,7 @@ export default function PropertyVerificationShell({
           {/* ======================================================================= */}
           <div className="lg:col-span-8 space-y-6">
             {/* --- Hero Media Gallery --- */}
-            <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-3 shadow-xs space-y-3">
+            <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] p-3 shadow-xs space-y-3">
               {/* Main Feature Image / Reel Viewport */}
               <div className="relative w-full h-72 sm:h-96 md:h-[420px] rounded-xl overflow-hidden bg-neutral-950 group">
                 <Image
@@ -294,7 +294,7 @@ export default function PropertyVerificationShell({
                 {/* Top Overlay Badges */}
                 <div className="absolute top-3 left-3 flex items-center gap-2">
                   <span className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-white text-[11px] font-bold tracking-wide flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#FF6900]" />
+                    <Sparkles className="w-3.5 h-3.5 text-slate-200" />
                     {selectedImageIndex + 1} / {images.length || 1} Photos
                   </span>
                 </div>
@@ -303,7 +303,7 @@ export default function PropertyVerificationShell({
                 {data.reelVideo && (
                   <button
                     onClick={() => setIsVideoModalOpen(true)}
-                    className="absolute bottom-3 right-3 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FF6900] hover:bg-[#E05D00] text-white text-xs font-bold shadow-lg transition-transform active:scale-95 cursor-pointer"
+                    className="absolute bottom-3 right-3 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] text-white text-xs font-bold shadow-lg transition-transform active:scale-95 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Watch Property Reel</span>
@@ -313,7 +313,7 @@ export default function PropertyVerificationShell({
                 {/* Bottom Left Title Overlay */}
                 <div className="absolute bottom-3 left-3 text-white max-w-md">
                   <div className="flex items-center gap-1.5 text-xs text-white/80 font-medium mb-0.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#FF6900]" />
+                    <MapPin className="w-3.5 h-3.5 text-slate-300" />
                     <span className="truncate">{locationStr}</span>
                   </div>
                   <h3 className="text-base sm:text-lg font-black tracking-tight drop-shadow-sm truncate">
@@ -330,7 +330,7 @@ export default function PropertyVerificationShell({
                     onClick={() => setSelectedImageIndex(idx)}
                     className={`relative w-20 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
                       idx === selectedImageIndex
-                        ? "border-[#FF6900] ring-2 ring-[#FF6900]/20 scale-102"
+                        ? "border-[#1E293B] dark:border-slate-200 ring-2 ring-[#1E293B]/20 dark:ring-slate-200/20 scale-102"
                         : "border-transparent opacity-70 hover:opacity-100"
                     }`}
                   >
@@ -346,7 +346,7 @@ export default function PropertyVerificationShell({
                 {data.reelVideo && (
                   <button
                     onClick={() => setIsVideoModalOpen(true)}
-                    className="relative w-20 h-16 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-[#FF6900]/40 flex flex-col items-center justify-center text-[#FF6900] hover:bg-[#FF6900]/10 transition-colors cursor-pointer group"
+                    className="relative w-20 h-16 rounded-xl overflow-hidden shrink-0 bg-slate-900 border border-slate-600 flex flex-col items-center justify-center text-white hover:bg-slate-800 transition-colors cursor-pointer group"
                     title="Play Video Reel"
                   >
                     <Play className="w-5 h-5 fill-current group-hover:scale-110 transition-transform" />
@@ -360,7 +360,7 @@ export default function PropertyVerificationShell({
 
             {/* --- Key Specifications & Pricing Strip --- */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs">
+              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs">
                 <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1">
                   Weekday Starting
                 </span>
@@ -372,11 +372,11 @@ export default function PropertyVerificationShell({
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs">
-                <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1">
+              <div className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] shadow-xs">
+                <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-400 uppercase tracking-wider block mb-1">
                   Weekend Starting
                 </span>
-                <span className="text-lg font-black text-[#FF6900] block tracking-tight">
+                <span className="text-lg font-black text-[#1E293B] dark:text-white block tracking-tight">
                   {formatCurrency(weekendPrice || basePrice)}
                 </span>
                 <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
@@ -384,7 +384,7 @@ export default function PropertyVerificationShell({
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs">
+              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs">
                 <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1">
                   Security Deposit
                 </span>
@@ -396,12 +396,12 @@ export default function PropertyVerificationShell({
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs">
+              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs">
                 <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1">
                   Check-in Time
                 </span>
                 <span className="text-lg font-black text-neutral-900 dark:text-white block tracking-tight flex items-center gap-1">
-                  <Clock className="w-4 h-4 text-[#FF6900]" />
+                  <Clock className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                   {data.checkInTime || "12:00 PM"}
                 </span>
                 <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 block">
@@ -409,7 +409,7 @@ export default function PropertyVerificationShell({
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs col-span-2 sm:col-span-1">
+              <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs col-span-2 sm:col-span-1">
                 <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block mb-1">
                   Check-out Time
                 </span>
@@ -425,22 +425,22 @@ export default function PropertyVerificationShell({
 
             {/* --- Category-Specific Unit Showcase (Tents / Rooms / Cottages / Villa BHK) --- */}
             {renderUnits && (
-              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-5 shadow-xs">
+              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] p-5 shadow-xs">
                 {renderUnits}
               </div>
             )}
 
             {/* --- Extra Details Slot (BHK pricing, kitchen charges, etc.) --- */}
             {extraDetails && (
-              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-5 shadow-xs">
+              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] p-5 shadow-xs">
                 {extraDetails}
               </div>
             )}
 
             {/* --- Property Description --- */}
-            <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-5 shadow-xs space-y-2">
+            <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] p-5 shadow-xs space-y-2">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#FF6900]" />
+                <FileText className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                   Property Overview & Description
                 </h3>
@@ -452,10 +452,10 @@ export default function PropertyVerificationShell({
 
             {/* --- Amenities & Features --- */}
             {Array.isArray(data.amenities) && data.amenities.length > 0 && (
-              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-5 shadow-xs space-y-3">
+              <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] p-5 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#FF6900]" />
+                    <Sparkles className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                     <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                       Verified Amenities & Offerings
                     </h3>
@@ -481,9 +481,9 @@ export default function PropertyVerificationShell({
             {/* --- Rules, Policies & Food Options --- */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* House / Camping Rules */}
-              <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs space-y-3">
+              <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs space-y-3">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#FF6900]" />
+                  <Shield className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                   <h4 className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                     House & Property Rules
                   </h4>
@@ -494,7 +494,7 @@ export default function PropertyVerificationShell({
                     {(data.rules || data.CampingRules || data.hotelRules || data.cottageRules).map(
                       (r, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#FF6900] mt-1.5 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1E293B] dark:bg-slate-200 mt-1.5 shrink-0" />
                           <span>{r}</span>
                         </li>
                       )
@@ -506,9 +506,9 @@ export default function PropertyVerificationShell({
               </div>
 
               {/* Policies & Food */}
-              <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs space-y-3">
+              <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs space-y-3">
                 <div className="flex items-center gap-2">
-                  <Utensils className="w-4 h-4 text-[#FF6900]" />
+                  <Utensils className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                   <h4 className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                     Food & Cancellation Policy
                   </h4>
@@ -577,15 +577,15 @@ export default function PropertyVerificationShell({
           {/* ======================================================================= */}
           <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
             {/* --- Card 1: Verification Action Center --- */}
-            <div className="p-5 rounded-2xl border-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-sm space-y-5">
+            <div className="p-5 rounded-2xl border-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-sm space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-[#FF6900]" />
-                  <h3 className="text-sm font-black text-neutral-900 dark:text-white tracking-tight">
+                  <ShieldCheck className="w-5 h-5 text-[#1E293B] dark:text-slate-200" />
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
                     Verification Review
                   </h3>
                 </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FFF1E6] dark:bg-[#FF6900]/10 text-[#FF6900] font-bold uppercase">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 font-bold uppercase">
                   Admin Action
                 </span>
               </div>
@@ -606,7 +606,7 @@ export default function PropertyVerificationShell({
                   <label className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
                     Platform Commission %
                   </label>
-                  <span className="text-xs font-black text-[#FF6900]">
+                  <span className="text-xs font-black text-[#1E293B] dark:text-slate-100">
                     {commissionPercent}%
                   </span>
                 </div>
@@ -633,8 +633,8 @@ export default function PropertyVerificationShell({
                       onClick={() => setCommission(rate)}
                       className={`flex-1 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
                         commissionPercent === rate
-                          ? "bg-[#FF6900] text-white shadow-xs"
-                          : "bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800"
+                          ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs"
+                          : "bg-slate-100 dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800"
                       }`}
                     >
                       {rate}%
@@ -645,24 +645,24 @@ export default function PropertyVerificationShell({
 
               {/* Live Earnings Projection Breakdown */}
               {basePrice > 0 && (
-                <div className="p-3.5 rounded-xl bg-[#FFF1E6]/40 dark:bg-[#FF6900]/5 border border-[#FF6900]/20 space-y-2">
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-neutral-500 dark:text-neutral-400 font-medium">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">
                       Base Rate Per Stay:
                     </span>
-                    <span className="font-bold text-neutral-900 dark:text-white">
+                    <span className="font-bold text-slate-900 dark:text-white">
                       {formatCurrency(basePrice)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[#FF6900] font-medium">
+                    <span className="text-[#1E293B] dark:text-slate-200 font-medium">
                       Platform Fee ({commissionPercent}%):
                     </span>
-                    <span className="font-black text-[#FF6900]">
+                    <span className="font-black text-[#1E293B] dark:text-white">
                       +{formatCurrency(platformEarnings)}
                     </span>
                   </div>
-                  <div className="border-t border-[#FF6900]/20 pt-1.5 flex items-center justify-between text-xs">
+                  <div className="border-t border-slate-200 dark:border-slate-700 pt-1.5 flex items-center justify-between text-xs">
                     <span className="font-bold text-neutral-700 dark:text-neutral-300">
                       Host Net Payout:
                     </span>
@@ -687,7 +687,7 @@ export default function PropertyVerificationShell({
                     <button
                       type="button"
                       onClick={() => router.push(`/property-owner/Viewdetails/${ownerId}`)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF6900] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E293B] dark:text-slate-200 hover:underline cursor-pointer"
                     >
                       <span>Open Owner Profile to Verify</span>
                       <ExternalLink className="w-3 h-3" />
@@ -704,7 +704,7 @@ export default function PropertyVerificationShell({
                   className={`w-full font-bold py-2.5 rounded-xl shadow-sm transition-all cursor-pointer ${
                     !isOwnerVerified
                       ? "bg-amber-600/90 hover:bg-amber-600 text-white"
-                      : "bg-[#FF6900] hover:bg-[#E05D00] text-white"
+                      : "bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white"
                   }`}
                 >
                   {loadingApprove ? (
@@ -741,10 +741,10 @@ export default function PropertyVerificationShell({
             </div>
 
             {/* --- Card 2: Property Host / Owner Details --- */}
-            <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs space-y-3.5">
+            <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs space-y-3.5">
               <div className="flex items-center justify-between pb-2 border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-center gap-2">
-                  <Building className="w-4 h-4 text-[#FF6900]" />
+                  <Building className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                   <h4 className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                     Host / Owner Profile
                   </h4>
@@ -773,7 +773,7 @@ export default function PropertyVerificationShell({
                     <span className="text-neutral-400 block mb-0.5">Contact Phone</span>
                     <a
                       href={`tel:${ownerPhone}`}
-                      className="font-medium text-neutral-800 dark:text-neutral-200 hover:text-[#FF6900] flex items-center gap-1.5"
+                      className="font-medium text-slate-800 dark:text-slate-200 hover:text-[#1E293B] dark:hover:text-white flex items-center gap-1.5"
                     >
                       <Phone className="w-3.5 h-3.5 text-neutral-400" />
                       {ownerPhone}
@@ -786,7 +786,7 @@ export default function PropertyVerificationShell({
                     <span className="text-neutral-400 block mb-0.5">Email</span>
                     <a
                       href={`mailto:${ownerEmail}`}
-                      className="font-medium text-neutral-800 dark:text-neutral-200 hover:text-[#FF6900] flex items-center gap-1.5 truncate"
+                      className="font-medium text-slate-800 dark:text-slate-200 hover:text-[#1E293B] dark:hover:text-white flex items-center gap-1.5 truncate"
                     >
                       <Mail className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                       <span className="truncate">{ownerEmail}</span>
@@ -816,7 +816,7 @@ export default function PropertyVerificationShell({
                       variant="outline"
                       size="sm"
                       onClick={() => router.push(`/property-owner/Viewdetails/${ownerId}`)}
-                      className="w-full text-xs font-bold border-neutral-200 dark:border-neutral-800 hover:text-[#FF6900] hover:border-[#FF6900]/40 flex items-center justify-center gap-1.5"
+                      className="w-full text-xs font-bold border-slate-200 dark:border-slate-700 hover:text-[#1E293B] dark:hover:text-white hover:border-slate-400 flex items-center justify-center gap-1.5"
                     >
                       <span>View Host Profile & KYC</span>
                       <ExternalLink className="w-3 h-3" />
@@ -827,7 +827,7 @@ export default function PropertyVerificationShell({
             </div>
 
             {/* --- Card 3: Property Platform Statistics --- */}
-            <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-xs space-y-3">
+            <div className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs space-y-3">
               <h4 className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                 Listing Health
               </h4>
@@ -854,7 +854,7 @@ export default function PropertyVerificationShell({
       {/* 3. REJECTION MODAL WITH REMARKS REASON                                     */}
       {/* ========================================================================= */}
       <Dialog open={isRejectModalOpen} onOpenChange={setIsRejectModalOpen}>
-        <DialogContent className="max-w-md bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white p-6 rounded-2xl">
+        <DialogContent className="max-w-md bg-white dark:bg-[#1E293B] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white p-6 rounded-2xl">
           <DialogHeader>
             <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center mb-2">
               <XCircle className="w-5 h-5" />

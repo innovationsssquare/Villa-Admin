@@ -104,7 +104,7 @@ export default function VillaDetailsPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-2">
-            <Home className="w-5 h-5 text-[#FF6900]" />
+            <Home className="w-5 h-5 text-[#1E293B] dark:text-slate-200" />
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                 Villa Layout & Pricing Structure
@@ -114,7 +114,7 @@ export default function VillaDetailsPage() {
               </p>
             </div>
           </div>
-          <Badge className="bg-[#FFF1E6] dark:bg-[#FF6900]/10 text-[#FF6900] border-none font-bold text-xs">
+          <Badge className="bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold text-xs">
             {data.bhkType || "Luxury Villa"}
           </Badge>
         </div>
@@ -123,10 +123,10 @@ export default function VillaDetailsPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
             <span className="text-[11px] text-neutral-400 block mb-0.5 font-medium flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-[#FF6900]" />
+              <Calendar className="w-3.5 h-3.5 text-[#1E293B] dark:text-slate-200" />
               Weekday Price
             </span>
-            <span className="text-lg font-black text-[#FF6900] block">
+            <span className="text-lg font-black text-[#1E293B] dark:text-white block">
               ₹{data.pricing?.weekdayPrice?.toLocaleString("en-IN") || 0}
             </span>
             <span className="text-[10px] text-neutral-400">Mon - Thu per night</span>
@@ -158,7 +158,7 @@ export default function VillaDetailsPage() {
 
           <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
             <span className="text-[11px] text-neutral-400 block mb-0.5 font-medium flex items-center gap-1">
-              <Users className="w-3.5 h-3.5 text-[#FF6900]" />
+              <Users className="w-3.5 h-3.5 text-[#1E293B] dark:text-slate-200" />
               Max Guest Capacity
             </span>
             <span className="text-lg font-black text-neutral-900 dark:text-white block">

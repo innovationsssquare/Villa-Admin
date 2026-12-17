@@ -14,17 +14,15 @@ export function NextuiProviderWrapper({ children }) {
     <HeroUIProvider>
       <NextThemesProvider
         attribute="class"
-        defaultTheme="dark"
+        defaultTheme="light"
         enableSystem={false}
       >
         <section className="bg-background text-foreground transition-colors duration-300">
           {pathname !== "/Signin" ? (
-            <main className="grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] w-full h-screen overflow-hidden bg-background text-foreground">
-              <div className="hidden md:block shrink-0">
-                <Sidenav />
-              </div>
+            <main className="grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] w-full h-screen overflow-hidden bg-[#F8FAFC] dark:bg-[#0F172A] text-foreground">
+              <Sidenav />
 
-              <section className="flex flex-col w-full min-w-0 h-screen overflow-hidden bg-[#FAFAFA] dark:bg-[#09090B] transition-colors duration-300">
+              <section className="flex flex-col w-full min-w-0 h-screen overflow-hidden bg-[#F8FAFC] dark:bg-[#0F172A] transition-colors duration-200">
                 <Nav />
                 <div className="flex-1 min-h-0 w-full min-w-0 overflow-y-auto overflow-x-hidden">
                   {children}

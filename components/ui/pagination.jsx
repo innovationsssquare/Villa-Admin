@@ -54,7 +54,7 @@ function PaginationLink({
       className={cn(buttonVariants({
         variant: isActive ? "outline" : "ghost",
         size,
-      }), className ,isActive?"bg-[#FF6900] text-white shadow-sm shadow-[#FF6900]/25 border-[#FF6900]":"")}
+      }), className ,isActive?"bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs border-[#1E293B] dark:border-slate-600":"")}
       {...props} />)
   );
 }

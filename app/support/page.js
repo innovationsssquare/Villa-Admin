@@ -206,7 +206,7 @@ export default function SupportHelpdeskPage() {
         );
       case "high":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-[#FF6900] border border-orange-200/80 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/70 shadow-sm">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200/80 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/70 shadow-sm">
             HIGH
           </span>
         );
@@ -283,112 +283,112 @@ export default function SupportHelpdeskPage() {
   );
 
   return (
-    <ScrollArea className="bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-16 text-neutral-900 dark:text-neutral-100">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/80">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-neutral-900 dark:text-white tracking-tight">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 Support & Helpdesk Console
               </h1>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#FFF1E6] dark:bg-orange-950/60 text-[#FF6900] font-bold border border-[#FF6900]/20">
+              <span className="text-[0.6875rem] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1E293B] text-[#1E293B] dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700">
                 Host & Guest Inquiries
               </span>
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Centralized issue tracking and live customer service for Owner App and Villa Web.
+            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+              Centralized issue tracking for Owner App and Villa Web
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={loadTickets}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-[#FF6900]/40 text-neutral-700 dark:text-neutral-300 hover:text-[#FF6900] shadow-sm transition-all text-xs font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] hover:border-slate-400 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer"
               title="Refresh Tickets"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#FF6900]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>Refresh</span>
             </button>
           </div>
         </div>
 
         {/* KPI Summary Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
           {/* Total Open */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700/80 shadow-sm transition-all">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Open Tickets
               </span>
-              <div className="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400">
+              <div className="p-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400">
                 <AlertCircle className="w-3.5 h-3.5" />
               </div>
             </div>
-            <span className="text-2xl font-black text-amber-600 dark:text-amber-400 tracking-tight block">
+            <span className="text-lg font-bold text-amber-600 dark:text-amber-400 tracking-tight block tabular-nums">
               {stats?.open || 0}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
-              Awaiting admin reply
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 block">
+              Awaiting reply
             </span>
           </div>
 
           {/* Owner App Issues */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700/80 shadow-sm transition-all">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Host Issues
               </span>
-              <div className="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400">
+              <div className="p-1 rounded-md bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200">
                 <Smartphone className="w-3.5 h-3.5" />
               </div>
             </div>
-            <span className="text-2xl font-black text-purple-700 dark:text-purple-400 tracking-tight block">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {stats?.ownerAppCount || 0}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
-              From Owner App
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 block">
+              Owner App
             </span>
           </div>
 
           {/* Website Inquiries */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700/80 shadow-sm transition-all">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Web Inquiries
               </span>
-              <div className="p-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400">
+              <div className="p-1 rounded-md bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200">
                 <Globe className="w-3.5 h-3.5" />
               </div>
             </div>
-            <span className="text-2xl font-black text-teal-700 dark:text-teal-400 tracking-tight block">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {stats?.websiteCount || 0}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
-              From Villa-Web Guest Form
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 block">
+              Villa Web
             </span>
           </div>
 
           {/* In Progress */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700/80 shadow-sm transition-all">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 In Progress
               </span>
-              <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-500 dark:text-blue-400">
+              <div className="p-1 rounded-md bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200">
                 <Clock className="w-3.5 h-3.5" />
               </div>
             </div>
-            <span className="text-2xl font-black text-blue-600 dark:text-blue-400 tracking-tight block">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {stats?.inProgress || 0}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
-              Under investigation
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 block">
+              Investigating
             </span>
           </div>
 
           {/* Resolved */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700/80 shadow-sm transition-all">
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200/90 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition-all">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
                 Resolved
@@ -415,8 +415,8 @@ export default function SupportHelpdeskPage() {
                 onClick={() => setSourceTab("all")}
                 className={`flex-1 sm:flex-none px-4 py-2 rounded-lg transition-all cursor-pointer ${
                   sourceTab === "all"
-                    ? "bg-[#FF6900] text-white shadow-sm font-bold shadow-orange-500/20"
-                    : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-sm font-bold shadow-slate-900/15"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50"
                 }`}
               >
                 All Tickets ({stats?.total || 0})
@@ -425,8 +425,8 @@ export default function SupportHelpdeskPage() {
                 onClick={() => setSourceTab("owner_app")}
                 className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg transition-all cursor-pointer ${
                   sourceTab === "owner_app"
-                    ? "bg-[#FF6900] text-white shadow-sm font-bold shadow-orange-500/20"
-                    : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-sm font-bold shadow-slate-900/15"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50"
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -436,8 +436,8 @@ export default function SupportHelpdeskPage() {
                 onClick={() => setSourceTab("villa_web")}
                 className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg transition-all cursor-pointer ${
                   sourceTab === "villa_web"
-                    ? "bg-[#FF6900] text-white shadow-sm font-bold shadow-orange-500/20"
-                    : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-sm font-bold shadow-slate-900/15"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50"
                 }`}
               >
                 <Globe className="w-3.5 h-3.5" />
@@ -450,7 +450,7 @@ export default function SupportHelpdeskPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-700 dark:text-neutral-200 font-medium outline-none cursor-pointer shadow-sm hover:border-neutral-300 dark:hover:border-neutral-700 focus:border-[#FF6900] dark:focus:border-[#FF6900] transition-colors"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-200 font-medium outline-none cursor-pointer shadow-sm hover:border-slate-300 dark:hover:border-slate-600 focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
               >
                 <option value="all" className="dark:bg-neutral-900">All Statuses</option>
                 <option value="open" className="dark:bg-neutral-900">Open</option>
@@ -462,7 +462,7 @@ export default function SupportHelpdeskPage() {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-700 dark:text-neutral-200 font-medium outline-none cursor-pointer shadow-sm hover:border-neutral-300 dark:hover:border-neutral-700 focus:border-[#FF6900] dark:focus:border-[#FF6900] transition-colors"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-200 font-medium outline-none cursor-pointer shadow-sm hover:border-slate-300 dark:hover:border-slate-600 focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
               >
                 <option value="all" className="dark:bg-neutral-900">All Priorities</option>
                 <option value="urgent" className="dark:bg-neutral-900">Urgent</option>
@@ -474,7 +474,7 @@ export default function SupportHelpdeskPage() {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-700 dark:text-neutral-200 font-medium outline-none cursor-pointer shadow-sm hover:border-neutral-300 dark:hover:border-neutral-700 focus:border-[#FF6900] dark:focus:border-[#FF6900] transition-colors"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-700 dark:text-slate-200 font-medium outline-none cursor-pointer shadow-sm hover:border-slate-300 dark:hover:border-slate-600 focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
               >
                 <option value="all" className="dark:bg-neutral-900">All Categories</option>
                 <option value="payment" className="dark:bg-neutral-900">Payment & Payouts</option>
@@ -495,7 +495,7 @@ export default function SupportHelpdeskPage() {
               placeholder="Search by Ticket ID, Subject, Name, Email, or Issue description..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 pr-9 bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-xs text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 rounded-xl h-10 shadow-sm focus-visible:ring-1 focus-visible:ring-[#FF6900] focus-visible:border-[#FF6900]"
+              className="pl-10 pr-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl h-10 shadow-sm focus-visible:ring-1 focus-visible:ring-[#1E293B] dark:focus-visible:ring-slate-400 focus-visible:border-[#1E293B] dark:focus-visible:border-slate-400"
             />
             {search && (
               <button
@@ -510,26 +510,26 @@ export default function SupportHelpdeskPage() {
         </div>
 
         {/* Tickets Table */}
-        <div className="bg-white dark:bg-[#121215] rounded-2xl border border-neutral-200 dark:border-neutral-800/80 overflow-hidden shadow-sm">
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50/90 dark:bg-neutral-900/80 border-b border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 font-semibold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 dark:bg-[#0F172A]/80 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[0.6875rem]">
                 <tr>
-                  <th className="py-3.5 px-4">Ticket ID</th>
-                  <th className="py-3.5 px-4">Origin / Channel</th>
-                  <th className="py-3.5 px-4">Sender Details</th>
-                  <th className="py-3.5 px-4">Subject & Category</th>
-                  <th className="py-3.5 px-4">Priority</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Created</th>
-                  <th className="py-3.5 px-4 text-right">Action</th>
+                  <th className="py-2 px-3">Ticket ID</th>
+                  <th className="py-2 px-3">Origin / Channel</th>
+                  <th className="py-2 px-3">Sender Details</th>
+                  <th className="py-2 px-3">Subject & Category</th>
+                  <th className="py-2 px-3">Priority</th>
+                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3">Created</th>
+                  <th className="py-2 px-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center text-neutral-500 dark:text-neutral-400">
-                      <RefreshCw className="w-6 h-6 animate-spin text-[#FF6900] mx-auto mb-2" />
+                      <RefreshCw className="w-6 h-6 animate-spin text-[#1E293B] dark:text-slate-200 mx-auto mb-2" />
                       Loading support tickets...
                     </td>
                   </tr>
@@ -565,11 +565,11 @@ export default function SupportHelpdeskPage() {
                       >
                         {/* Ticket ID */}
                         <td className="py-3.5 px-4">
-                          <div className="font-mono font-bold text-neutral-900 dark:text-white text-xs group-hover:text-[#FF6900] dark:group-hover:text-[#FF6900] transition-colors">
+                          <div className="font-mono font-bold text-slate-900 dark:text-white text-xs group-hover:text-[#1E293B] dark:group-hover:text-slate-200 transition-colors">
                             {ticket.ticketId || ticket._id.slice(-8).toUpperCase()}
                           </div>
                           {ticket.replies?.length > 0 && (
-                            <div className="inline-flex items-center gap-1 text-[10px] text-[#FF6900] dark:text-orange-400 font-semibold mt-1 bg-orange-50 dark:bg-orange-950/40 px-1.5 py-0.5 rounded border border-orange-200/60 dark:border-orange-900/40">
+                            <div className="inline-flex items-center gap-1 text-[10px] text-[#1E293B] dark:text-slate-200 font-semibold mt-1 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                               <MessageSquare className="w-2.5 h-2.5" />
                               {ticket.replies.length} repl{ticket.replies.length > 1 ? "ies" : "y"}
                             </div>
@@ -632,7 +632,7 @@ export default function SupportHelpdeskPage() {
                         <td className="py-3.5 px-4 text-right">
                           <Button
                             onClick={() => openTicketDrawer(ticket)}
-                            className="bg-neutral-900 hover:bg-[#FF6900] dark:bg-neutral-800 dark:hover:bg-[#FF6900] text-white text-xs font-semibold px-3.5 py-1.5 h-8 rounded-xl shadow-sm border border-neutral-800 dark:border-neutral-700 hover:border-transparent dark:hover:border-transparent transition-all cursor-pointer"
+                            className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-slate-800 dark:hover:bg-slate-100 dark:hover:text-[#0F172A] text-white text-xs font-semibold px-3.5 py-1.5 h-8 rounded-xl shadow-sm border border-slate-800 dark:border-slate-600 hover:border-transparent dark:hover:border-transparent transition-all cursor-pointer"
                           >
                             Review & Reply
                           </Button>
@@ -686,7 +686,7 @@ export default function SupportHelpdeskPage() {
 
         {/* TICKET DETAIL & REPLY DIALOG */}
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <DialogContent className="sm:max-w-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 max-h-[90vh] flex flex-col p-0 overflow-hidden text-neutral-900 dark:text-neutral-100 shadow-2xl">
+          <DialogContent className="sm:max-w-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 max-h-[90vh] flex flex-col p-0 overflow-hidden text-slate-900 dark:text-slate-100 shadow-2xl">
             {selectedTicket && (
               <>
                 <DialogHeader className="p-5 pb-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/80">
@@ -708,7 +708,7 @@ export default function SupportHelpdeskPage() {
                   {/* Sender Profile Bar */}
                   <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#FFF1E6] dark:bg-orange-950/60 text-[#FF6900] dark:text-orange-400 border border-[#FF6900]/25 dark:border-[#FF6900]/40 flex items-center justify-center font-black text-sm shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-black text-sm shrink-0">
                         {(
                           selectedTicket.owner?.name?.[0] ||
                           selectedTicket.user?.name?.[0] ||
@@ -739,7 +739,7 @@ export default function SupportHelpdeskPage() {
                       {selectedTicket.owner?.email && (
                         <a
                           href={`mailto:${selectedTicket.owner.email}?subject=Regarding Ticket #${selectedTicket.ticketId}`}
-                          className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:border-[#FF6900] text-neutral-700 dark:text-neutral-300 hover:text-[#FF6900] font-semibold text-[11px] flex items-center gap-1 transition-all"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1E293B] dark:hover:border-slate-400 text-slate-700 dark:text-slate-200 hover:text-[#1E293B] dark:hover:text-white font-semibold text-[11px] flex items-center gap-1 transition-all"
                         >
                           <Mail className="w-3 h-3" />
                           Email
@@ -748,7 +748,7 @@ export default function SupportHelpdeskPage() {
                       {(selectedTicket.owner?.phone || selectedTicket.guestDetails?.phone) && (
                         <a
                           href={`tel:${selectedTicket.owner?.phone || selectedTicket.guestDetails?.phone}`}
-                          className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:border-[#FF6900] text-neutral-700 dark:text-neutral-300 hover:text-[#FF6900] font-semibold text-[11px] flex items-center gap-1 transition-all"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1E293B] dark:hover:border-slate-400 text-slate-700 dark:text-slate-200 hover:text-[#1E293B] dark:hover:text-white font-semibold text-[11px] flex items-center gap-1 transition-all"
                         >
                           <Phone className="w-3 h-3" />
                           Call
@@ -830,7 +830,7 @@ export default function SupportHelpdeskPage() {
                         placeholder="Internal resolution note / audit remark..."
                         value={resolutionNotes}
                         onChange={(e) => setResolutionNotes(e.target.value)}
-                        className="text-xs bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 h-8 rounded-lg focus-visible:ring-1 focus-visible:ring-[#FF6900] focus-visible:border-[#FF6900]"
+                        className="text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 h-8 rounded-lg focus-visible:ring-1 focus-visible:ring-[#1E293B] dark:focus-visible:ring-slate-400 focus-visible:border-[#1E293B] dark:focus-visible:border-slate-400"
                       />
                     </div>
                   </div>
@@ -852,12 +852,12 @@ export default function SupportHelpdeskPage() {
                             key={idx}
                             className={`p-3.5 rounded-xl border text-xs leading-relaxed shadow-sm ${
                               reply.senderRole === "admin"
-                                ? "bg-[#FFF9F5] dark:bg-orange-950/20 border-[#FF6900]/25 dark:border-[#FF6900]/30 ml-6"
-                                : "bg-neutral-50 dark:bg-neutral-900/70 border-neutral-200 dark:border-neutral-800 mr-6"
+                                ? "bg-slate-100/90 dark:bg-slate-800/80 border-slate-300 dark:border-slate-600 ml-6"
+                                : "bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700 mr-6"
                             }`}
                           >
                             <div className="flex items-center justify-between font-semibold text-[11px] mb-1">
-                              <span className={reply.senderRole === "admin" ? "text-[#FF6900] font-black" : "text-neutral-900 dark:text-white"}>
+                              <span className={reply.senderRole === "admin" ? "text-[#1E293B] dark:text-white font-black" : "text-slate-900 dark:text-white"}>
                                 {reply.senderName || (reply.senderRole === "admin" ? "Support Admin" : "User")}
                               </span>
                               <span className="text-neutral-400 dark:text-neutral-500 font-normal text-[10px]">
@@ -878,20 +878,20 @@ export default function SupportHelpdeskPage() {
                 {/* Reply Composer Bar */}
                 <form
                   onSubmit={handleSendReply}
-                  className="p-3 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] flex items-center gap-2"
+                  className="p-3 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] flex items-center gap-2"
                 >
                   <Textarea
                     placeholder="Type your official reply to host / guest..."
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
-                    className="min-h-[44px] max-h-[100px] text-xs resize-none bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 rounded-xl focus-visible:ring-1 focus-visible:ring-[#FF6900] focus-visible:border-[#FF6900]"
+                    className="min-h-[44px] max-h-[100px] text-xs resize-none bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-xl focus-visible:ring-1 focus-visible:ring-[#1E293B] dark:focus-visible:ring-slate-400 focus-visible:border-[#1E293B] dark:focus-visible:border-slate-400"
                     rows={1}
                     required
                   />
                   <Button
                     type="submit"
                     disabled={submittingReply || !replyMessage.trim()}
-                    className="bg-[#FF6900] hover:bg-[#E05D00] text-white font-bold h-11 px-4 rounded-xl cursor-pointer disabled:opacity-40 shrink-0 shadow-sm shadow-[#FF6900]/25 transition-all"
+                    className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white font-bold h-11 px-4 rounded-xl cursor-pointer disabled:opacity-40 shrink-0 shadow-sm shadow-slate-900/15 transition-all"
                   >
                     <Send className="w-3.5 h-3.5 mr-1" />
                     {submittingReply ? "Sending..." : "Reply"}

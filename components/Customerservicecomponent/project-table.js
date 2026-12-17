@@ -85,7 +85,7 @@ export default function ProjectTable() {
   ];
 
   return (
-    <div className="w-full mx-auto p-4 bg-white dark:bg-[#121215] rounded-xl border border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-sm transition-colors">
+    <div className="w-full mx-auto p-4 bg-white dark:bg-[#1E293B] rounded-xl border border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-sm transition-colors">
       <div className="flex justify-between items-center mb-4 w-full">
         <Tabs
           defaultValue="all-works"
@@ -97,7 +97,7 @@ export default function ProjectTable() {
               value="all-works"
               className={`px-4 py-2 border-0 rounded-none cursor-pointer ${
                 activeTab === "all-works"
-                  ? "border-b-2 border-[#FF6900] font-semibold text-[#FF6900]"
+                  ? "border-b-2 border-[#1E293B] dark:border-slate-200 font-semibold text-[#1E293B] dark:text-white"
                   : "text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200"
               }`}
             >
@@ -107,7 +107,7 @@ export default function ProjectTable() {
               value="ongoing-projects"
               className={`px-4 py-2 border-0 rounded-none cursor-pointer ${
                 activeTab === "ongoing-projects"
-                  ? "border-b-2 border-[#FF6900] font-semibold text-[#FF6900]"
+                  ? "border-b-2 border-[#1E293B] dark:border-slate-200 font-semibold text-[#1E293B] dark:text-white"
                   : "text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200"
               }`}
             >
@@ -275,12 +275,12 @@ function ViewRequirementModal() {
       <DialogTrigger asChild>
         <Button
           variant="link"
-          className="text-[#FF6900] hover:text-[#FF6900] p-0 h-auto"
+          className="text-[#1E293B] dark:text-slate-200 hover:text-[#0F172A] dark:hover:text-white p-0 h-auto"
         >
           View Requirement
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] bg-white dark:bg-[#121215] border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
+      <DialogContent className="sm:max-w-[600px] bg-white dark:bg-[#1E293B] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
             Customer Requirements
@@ -341,7 +341,7 @@ function SendQuoteModal() {
           Send Quote
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] bg-white dark:bg-[#121215] border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
+      <DialogContent className="sm:max-w-[600px] bg-white dark:bg-[#1E293B] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-neutral-100">Send Quote</DialogTitle>
           <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
@@ -372,7 +372,7 @@ function SendQuoteModal() {
               <div className="relative">
                 <div className="flex">
                   <Input type="text" placeholder="Set Date" className="pr-10 border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900" />
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#FF6900]">
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#1E293B] dark:text-slate-200">
                     <Calendar className="h-5 w-5" />
                   </div>
                 </div>
@@ -389,7 +389,7 @@ function SendQuoteModal() {
             />
           </div>
 
-          <Button className="w-full bg-[#FF6900] hover:bg-[#E05D00] text-white shadow-sm shadow-[#FF6900]/25 cursor-pointer">
+          <Button className="w-full bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white shadow-sm shadow-slate-900/15 cursor-pointer">
             Send Quote
           </Button>
         </div>
@@ -404,13 +404,13 @@ function AssignProviderModal() {
       <DialogTrigger asChild>
         <Button
           variant="default"
-          className="bg-[#FF6900] hover:bg-[#FF6900] text-white w-32 cursor-pointer"
+          className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white w-32 cursor-pointer"
           size="sm"
         >
           Assign Provider
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[700px] bg-white dark:bg-[#121215] border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
+      <DialogContent className="sm:max-w-[700px] bg-white dark:bg-[#1E293B] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-neutral-100">
             Assign a Service Provider
@@ -458,7 +458,7 @@ function AssignProviderModal() {
 
                   <a
                     href="#"
-                    className="text-[#FF6900] text-sm flex items-center hover:underline"
+                    className="text-[#1E293B] dark:text-slate-200 text-sm flex items-center hover:underline"
                   >
                     www.providername.com
                     <ExternalLink className="h-3 w-3 ml-1" />
@@ -489,7 +489,7 @@ function AssignProviderModal() {
 
                   <Button
                     variant="outline"
-                    className="w-full border-[#FF6900] text-[#FF6900] hover:bg-[#FFF1E6] dark:hover:bg-orange-950/40 cursor-pointer"
+                    className="w-full border-[#1E293B] dark:border-slate-500 text-[#1E293B] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     View Profile
                   </Button>
@@ -498,7 +498,7 @@ function AssignProviderModal() {
             ))}
           </div>
 
-          <Button className="w-full bg-[#FF6900] hover:bg-[#E05D00] text-white shadow-sm shadow-[#FF6900]/25">
+          <Button className="w-full bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white shadow-sm shadow-slate-900/15">
             Assign Provider
           </Button>
         </div>

@@ -59,8 +59,8 @@ const STATUS_CONFIG = {
   new: {
     label: "New Lead",
     badgeClass:
-      "bg-orange-500/15 dark:bg-orange-500/20 text-[#FF6900] dark:text-orange-400 border-orange-500/30 dark:border-orange-500/40",
-    dotClass: "bg-[#FF6900] animate-pulse",
+      "bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 border-slate-300 dark:border-slate-600",
+    dotClass: "bg-[#1E293B] dark:bg-[#334155] animate-pulse",
   },
   contacted: {
     label: "Contacted",
@@ -282,102 +282,102 @@ export default function HostInquiriesPage() {
   );
 
   return (
-    <ScrollArea className="bg-gray-50/60 dark:bg-[#09090B] h-[calc(100vh-64px)] pb-14 text-neutral-900 dark:text-neutral-100 transition-colors">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-200 dark:border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/80">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-black text-neutral-900 dark:text-white tracking-tight">
+            <div className="flex items-center gap-2">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 Host Inquiries & Leads
               </h1>
               {stats.newCount > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FF6900] text-white text-xs font-bold animate-pulse shadow-sm shadow-orange-500/30">
+                <span className="px-2 py-0.5 rounded-full bg-[#1E293B] dark:bg-[#334155] text-white text-[0.6875rem] font-semibold">
                   {stats.newCount} New
                 </span>
               )}
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Prospective property owners who submitted their villa, campsite, or cottage via the Become a Host page.
+            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+              Prospective property owners submitting properties via Become a Host
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => {
                 setIsRefreshing(true);
                 loadInquiries();
               }}
               disabled={isRefreshing}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/40 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-2 shadow-xs hover:text-[#FF6900] dark:hover:text-[#FF6900] transition-all cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-[#FF6900]" : ""}`}
+                className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`}
               />
-              {isRefreshing ? "Refreshing..." : "Refresh Leads"}
+              {isRefreshing ? "Refreshing..." : "Refresh"}
             </button>
           </div>
         </div>
 
         {/* 4 Top KPI Stat Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 shadow-xs transition-all">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Total Leads</span>
-              <div className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300">
-                <Home className="w-4 h-4" />
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">Total Leads</span>
+              <div className="w-6 h-6 rounded-md bg-slate-100 dark:bg-[#0F172A]/80 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                <Home className="w-3.5 h-3.5" />
               </div>
             </div>
-            <p className="text-2xl font-black text-neutral-900 dark:text-white mt-2">
+            <p className="text-lg font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
               {stats.total}
             </p>
-            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">All prospective hosts</p>
+            <p className="text-[0.625rem] text-slate-400 dark:text-slate-500">All prospective hosts</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-orange-50/70 dark:bg-orange-950/20 border border-orange-200/80 dark:border-orange-900/40 shadow-xs transition-all">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#FF6900] dark:text-orange-400">New Uncontacted</span>
-              <div className="w-8 h-8 rounded-xl bg-[#FF6900]/15 dark:bg-[#FF6900]/25 flex items-center justify-center text-[#FF6900] dark:text-orange-400">
-                <Flame className="w-4 h-4 animate-pulse" />
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">New Uncontacted</span>
+              <div className="w-6 h-6 rounded-md bg-slate-100 dark:bg-[#0F172A]/80 flex items-center justify-center text-[#1E293B] dark:text-slate-200">
+                <Flame className="w-3.5 h-3.5" />
               </div>
             </div>
-            <p className="text-2xl font-black text-[#FF6900] dark:text-orange-400 mt-2">
+            <p className="text-lg font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
               {stats.newCount}
             </p>
-            <p className="text-[11px] text-orange-700/80 dark:text-orange-400/70 mt-0.5">Needs manager callback</p>
+            <p className="text-[0.625rem] text-slate-500 dark:text-slate-400">Needs callback</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 shadow-xs transition-all">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">In Discussion</span>
-              <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                <PhoneCall className="w-4 h-4" />
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">In Discussion</span>
+              <div className="w-6 h-6 rounded-md bg-slate-100 dark:bg-[#0F172A]/80 flex items-center justify-center text-[#1E293B] dark:text-slate-200">
+                <PhoneCall className="w-3.5 h-3.5" />
               </div>
             </div>
-            <p className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-2">
+            <p className="text-lg font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
               {(stats.contactedCount || 0) + (stats.inDiscussionCount || 0)}
             </p>
-            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Pipeline active leads</p>
+            <p className="text-[0.625rem] text-slate-400 dark:text-slate-500">Pipeline active leads</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 shadow-xs transition-all">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Onboarded</span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <UserCheck className="w-4 h-4" />
+              <span className="text-[0.6875rem] font-semibold text-emerald-600 dark:text-emerald-400">Onboarded</span>
+              <div className="w-6 h-6 rounded-md bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <UserCheck className="w-3.5 h-3.5" />
               </div>
             </div>
-            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2">
+            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
               {stats.onboardedCount || 0}
             </p>
-            <p className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Successfully registered</p>
+            <p className="text-[0.625rem] text-slate-400 dark:text-slate-500">Successfully registered</p>
           </div>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/90 dark:border-neutral-800/80 shadow-xs space-y-3 transition-all">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs space-y-2.5">
           {/* Status Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
             {[
               { id: "all", label: "All Leads", count: stats.total },
               { id: "new", label: "New", count: stats.newCount },
@@ -389,10 +389,10 @@ export default function HostInquiriesPage() {
               <button
                 key={tab.id}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-md font-semibold transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 ${
                   statusFilter === tab.id
-                    ? "bg-[#FF6900] text-white shadow-xs"
-                    : "bg-neutral-100 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700/60"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs"
+                    : "bg-slate-100 dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -420,7 +420,7 @@ export default function HostInquiriesPage() {
                 placeholder="Search by owner name, phone number, or location..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:bg-white dark:focus:bg-[#121215] focus:outline-none focus:ring-2 focus:ring-[#FF6900]/30 focus:border-[#FF6900] transition-all"
+                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#1E293B]/25 focus:border-[#1E293B] dark:focus:border-slate-400 transition-all"
               />
               {search && (
                 <button
@@ -437,7 +437,7 @@ export default function HostInquiriesPage() {
               <select
                 value={propertyTypeFilter}
                 onChange={(e) => setPropertyTypeFilter(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-[#FF6900]/30 cursor-pointer transition-colors"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1E293B]/25 cursor-pointer transition-colors"
               >
                 <option value="all" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">
                   All Stay Types
@@ -457,10 +457,10 @@ export default function HostInquiriesPage() {
         </div>
 
         {/* Inquiries Table Container */}
-        <div className="rounded-2xl overflow-hidden border border-neutral-200/90 dark:border-neutral-800/80 bg-white dark:bg-[#121215] shadow-xs transition-all">
+        <div className="rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] shadow-xs transition-all">
           {loading ? (
             <div className="py-16 text-center space-y-3">
-              <RefreshCw className="w-6 h-6 text-[#FF6900] animate-spin mx-auto" />
+              <RefreshCw className="w-6 h-6 text-[#1E293B] dark:text-slate-200 animate-spin mx-auto" />
               <p className="text-xs text-neutral-500 dark:text-neutral-400">Loading inquiries...</p>
             </div>
           ) : inquiries.length === 0 ? (
@@ -546,7 +546,7 @@ export default function HostInquiriesPage() {
                         <td className="py-3.5 px-4">
                           <div className="space-y-1">
                             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200/60 dark:border-neutral-700/50">
-                              <Home className="w-3 h-3 text-[#FF6900]" />
+                              <Home className="w-3 h-3 text-[#1E293B] dark:text-slate-200" />
                               <span>{item.propertyType}</span>
                             </div>
                             <div className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1">
@@ -559,7 +559,7 @@ export default function HostInquiriesPage() {
                         {/* Location */}
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-300 font-medium">
-                            <MapPin className="w-3.5 h-3.5 text-[#FF6900] shrink-0" />
+                            <MapPin className="w-3.5 h-3.5 text-[#1E293B] dark:text-slate-200 shrink-0" />
                             <span>{item.location}</span>
                           </div>
                         </td>
@@ -574,7 +574,7 @@ export default function HostInquiriesPage() {
                           <select
                             value={item.status}
                             onChange={(e) => handleStatusChange(item._id, e.target.value)}
-                            className={`text-xs font-bold px-2.5 py-1 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#FF6900]/30 cursor-pointer transition-all ${statusCfg.badgeClass}`}
+                            className={`text-xs font-bold px-2.5 py-1 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[#1E293B]/25 cursor-pointer transition-all ${statusCfg.badgeClass}`}
                           >
                             <option value="new" className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100">
                               New Lead
@@ -600,7 +600,7 @@ export default function HostInquiriesPage() {
                             {/* Notes button */}
                             <button
                               onClick={() => openNotesModal(item)}
-                              className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-[#FF6900] dark:hover:text-[#FF6900] transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white transition-all cursor-pointer"
                               title="Add / View Notes"
                             >
                               <Edit3 className="w-4 h-4" />
@@ -665,7 +665,7 @@ export default function HostInquiriesPage() {
 
       {/* Internal Admin Notes Dialog */}
       <Dialog open={isNotesModalOpen} onOpenChange={setIsNotesModalOpen}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white shadow-xl">
+        <DialogContent className="sm:max-w-md bg-white dark:bg-[#1E293B] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-neutral-900 dark:text-white">
               Host Notes: {selectedInquiry?.fullName}
@@ -681,7 +681,7 @@ export default function HostInquiriesPage() {
               value={adminNotes}
               onChange={(e) => setAdminNotes(e.target.value)}
               rows={4}
-              className="text-xs rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:bg-white dark:focus:bg-[#121215] focus:outline-none focus:ring-2 focus:ring-[#FF6900]/30"
+              className="text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#1E293B]/25"
             />
           </div>
 
@@ -690,7 +690,7 @@ export default function HostInquiriesPage() {
               variant="outline"
               size="sm"
               onClick={() => setIsNotesModalOpen(false)}
-              className="text-xs rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+              className="text-xs rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               Cancel
             </Button>
@@ -698,7 +698,7 @@ export default function HostInquiriesPage() {
               size="sm"
               disabled={updatingNotes}
               onClick={handleSaveNotes}
-              className="text-xs font-bold rounded-xl bg-[#FF6900] hover:bg-[#e05d00] text-white cursor-pointer shadow-sm shadow-orange-500/25"
+              className="text-xs font-bold rounded-xl bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white cursor-pointer shadow-sm shadow-slate-900/15"
             >
               {updatingNotes ? "Saving..." : "Save Notes"}
             </Button>

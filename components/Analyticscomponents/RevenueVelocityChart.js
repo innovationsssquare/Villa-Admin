@@ -16,12 +16,12 @@ const RevenueCustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     const d = payload[0]?.payload;
     return (
-      <div className="rounded-xl bg-[#171717] p-3 text-white shadow-xl border border-neutral-800 text-xs min-w-[140px]">
-        <p className="font-semibold text-neutral-300 mb-1 border-b border-neutral-800 pb-1">
+      <div className="rounded-xl bg-[#0F172A] p-3 text-white shadow-xl border border-slate-700 text-xs min-w-[140px]">
+        <p className="font-semibold text-slate-300 mb-1 border-b border-slate-800 pb-1">
           {d?.name || label || ""}
         </p>
         <div className="flex items-center justify-between gap-3 my-1">
-          <span className="text-[#FF6900] font-medium">Revenue:</span>
+          <span className="text-slate-300 font-medium">Revenue:</span>
           <span className="font-bold">{d?.formattedRevenue || "₹0"}</span>
         </div>
         <div className="flex items-center justify-between gap-3 text-neutral-400">
@@ -39,30 +39,30 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
 
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-6 shadow-sm animate-pulse">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div className="space-y-2">
-            <div className="h-5 w-48 bg-neutral-200 dark:bg-neutral-800 rounded-md" />
-            <div className="h-3.5 w-72 bg-neutral-100 dark:bg-neutral-800/60 rounded-md" />
+      <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-2xs animate-pulse h-full">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div className="space-y-1.5">
+            <div className="h-4 w-40 bg-slate-200 dark:bg-slate-700 rounded" />
+            <div className="h-3 w-56 bg-slate-100 dark:bg-slate-800 rounded" />
           </div>
           <div className="flex gap-2">
-            <div className="h-8 w-32 bg-neutral-200 dark:bg-neutral-800 rounded-xl" />
-            <div className="h-8 w-28 bg-neutral-200 dark:bg-neutral-800 rounded-xl" />
+            <div className="h-7 w-28 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+            <div className="h-7 w-24 bg-slate-200 dark:bg-slate-700 rounded-lg" />
           </div>
         </div>
-        <div className="h-[280px] w-full bg-neutral-100/70 dark:bg-neutral-900/40 rounded-xl mb-6" />
-        <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 grid grid-cols-3 gap-4">
-          <div className="space-y-1.5 flex flex-col items-center">
-            <div className="h-3 w-28 bg-neutral-100 dark:bg-neutral-800/60 rounded" />
-            <div className="h-5 w-20 bg-neutral-200 dark:bg-neutral-800 rounded" />
+        <div className="h-[205px] w-full bg-slate-100 dark:bg-[#0F172A]/50 rounded-lg mb-3" />
+        <div className="pt-2.5 border-t border-slate-200 dark:border-slate-700/80 grid grid-cols-3 gap-2">
+          <div className="space-y-1 flex flex-col items-center">
+            <div className="h-2.5 w-20 bg-slate-100 dark:bg-slate-800 rounded" />
+            <div className="h-4 w-16 bg-slate-200 dark:bg-slate-700 rounded" />
           </div>
-          <div className="space-y-1.5 flex flex-col items-center">
-            <div className="h-3 w-28 bg-neutral-100 dark:bg-neutral-800/60 rounded" />
-            <div className="h-5 w-16 bg-neutral-200 dark:bg-neutral-800 rounded" />
+          <div className="space-y-1 flex flex-col items-center">
+            <div className="h-2.5 w-20 bg-slate-100 dark:bg-slate-800 rounded" />
+            <div className="h-4 w-12 bg-slate-200 dark:bg-slate-700 rounded" />
           </div>
-          <div className="space-y-1.5 flex flex-col items-center">
-            <div className="h-3 w-28 bg-neutral-100 dark:bg-neutral-800/60 rounded" />
-            <div className="h-5 w-20 bg-neutral-200 dark:bg-neutral-800 rounded" />
+          <div className="space-y-1 flex flex-col items-center">
+            <div className="h-2.5 w-20 bg-slate-100 dark:bg-slate-800 rounded" />
+            <div className="h-4 w-16 bg-slate-200 dark:bg-slate-700 rounded" />
           </div>
         </div>
       </div>
@@ -88,42 +88,44 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
   const avgOrderValue = totalBk > 0 ? Math.round(totalRev / totalBk) : 0;
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-6 shadow-sm">
+    <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-2xs flex flex-col justify-between h-full">
       {/* Top Header Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
-              Revenue & Velocity Trajectory
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+              Revenue & Velocity
             </h3>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium border border-emerald-200 dark:border-emerald-800">
-              Live Stream
+            <span className="text-[0.625rem] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800">
+              Live
             </span>
           </div>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-            Gross transaction volume aggregated across verified properties
+          <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+            Verified property booking volume
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {/* Metric Selector */}
-          <div className="flex bg-neutral-100 dark:bg-neutral-900 p-1 rounded-xl text-xs font-medium">
+          <div className="flex bg-slate-100 dark:bg-[#0F172A]/80 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700 text-[0.6875rem] font-medium">
             <button
+              type="button"
               onClick={() => setActiveMetric("revenue")}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 activeMetric === "revenue"
-                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm font-semibold"
-                  : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-[#334155] text-slate-900 dark:text-white shadow-2xs font-semibold"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              Revenue (₹)
+              Revenue
             </button>
             <button
+              type="button"
               onClick={() => setActiveMetric("bookings")}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 activeMetric === "bookings"
-                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm font-semibold"
-                  : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-[#334155] text-slate-900 dark:text-white shadow-2xs font-semibold"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               Bookings
@@ -131,23 +133,25 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
           </div>
 
           {/* Timeframe Selector */}
-          <div className="flex bg-neutral-100 dark:bg-neutral-900 p-1 rounded-xl text-xs font-medium">
+          <div className="flex bg-slate-100 dark:bg-[#0F172A]/80 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700 text-[0.6875rem] font-medium">
             <button
+              type="button"
               onClick={() => onPeriodChange && onPeriodChange("month")}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 period === "month"
-                  ? "bg-[#FF6900] text-white shadow-sm font-semibold"
-                  : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white font-semibold"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               Monthly
             </button>
             <button
+              type="button"
               onClick={() => onPeriodChange && onPeriodChange("daily")}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
                 period === "daily"
-                  ? "bg-[#FF6900] text-white shadow-sm font-semibold"
-                  : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white font-semibold"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               Daily
@@ -157,36 +161,36 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
       </div>
 
       {/* Chart Canvas */}
-      <div className="h-[300px] w-full">
+      <div className="h-[205px] w-full">
         {chartData.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-neutral-400 text-sm">
+          <div className="h-full flex items-center justify-center text-slate-400 text-xs">
             No trajectory data found for selected period
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
               <defs>
                 <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#FF6900" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#FF6900" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="bookingGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563EB" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#64748B" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#64748B" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#888888" strokeOpacity={0.15} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94A3B8" strokeOpacity={0.16} />
               <XAxis
                 dataKey="name"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: "#9CA3AF" }}
-                dy={10}
+                tick={{ fontSize: 10, fill: "#94A3B8" }}
+                dy={6}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: "#9CA3AF" }}
+                tick={{ fontSize: 10, fill: "#94A3B8" }}
                 tickFormatter={activeMetric === "revenue" ? formatCurrency : (val) => val}
               />
               <Tooltip content={<RevenueCustomTooltip />} />
@@ -194,16 +198,16 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#FF6900"
-                  strokeWidth={2.5}
+                  stroke="var(--chart-1)"
+                  strokeWidth={2}
                   fill="url(#revenueGrad)"
                 />
               ) : (
                 <Area
                   type="monotone"
                   dataKey="bookings"
-                  stroke="#2563EB"
-                  strokeWidth={2.5}
+                  stroke="#64748B"
+                  strokeWidth={2}
                   fill="url(#bookingGrad)"
                 />
               )}
@@ -213,28 +217,28 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
       </div>
 
       {/* Trajectory Highlights Footer */}
-      <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-neutral-800 grid grid-cols-3 gap-4 text-center">
+      <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-700/80 grid grid-cols-3 gap-2 text-center">
         <div>
-          <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
-            Selected Horizon Total
+          <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            Horizon Total
           </span>
-          <span className="text-base font-bold text-neutral-900 dark:text-white">
+          <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
             ₹{totalRev.toLocaleString()}
           </span>
         </div>
         <div>
-          <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
-            Completed Reservations
+          <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            Reservations
           </span>
-          <span className="text-base font-bold text-neutral-900 dark:text-white">
+          <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
             {totalBk}
           </span>
         </div>
         <div>
-          <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
-            Average Booking Value (ABV)
+          <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+            Avg Booking (ABV)
           </span>
-          <span className="text-base font-bold text-[#FF6900]">
+          <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
             ₹{avgOrderValue.toLocaleString()}
           </span>
         </div>

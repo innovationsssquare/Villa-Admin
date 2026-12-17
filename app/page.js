@@ -96,43 +96,41 @@ export default function Dashboard() {
   };
 
   return (
-    <ScrollArea className="bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-4 text-neutral-900 dark:text-neutral-100">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* Executive Header Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200/80 dark:border-neutral-800">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-3 text-slate-900 dark:text-slate-100">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
+        {/* Compact Executive Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-700/80">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-neutral-900 dark:text-white tracking-tight">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 Executive Command Console
               </h1>
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                <Radio className="w-3 h-3 text-emerald-500 animate-pulse" />
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[0.6875rem] font-semibold">
+                <Radio className="w-2.5 h-2.5 text-emerald-500 animate-pulse" />
                 Live Node
               </div>
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Real-time portfolio revenue, guest disputes, host settlements, and booking velocity.
+            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+              Portfolio revenue, guest disputes, host settlements & booking velocity
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/40 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-2 shadow-sm hover:text-[#FF6900] transition-all cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-[#FF6900]" : ""}`}
+                className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`}
               />
-              {isRefreshing ? "Syncing..." : "Sync Live Metrics"}
+              {isRefreshing ? "Syncing..." : "Sync Metrics"}
             </button>
           </div>
         </div>
 
-        {/* 1. Business Financial Tally & Actual Revenue (Strictly Confirmed Bookings) */}
-        <BusinessFinancialTally refreshTrigger={tallyRefreshKey} />
-
-        {/* 2. Top Executive KPIs */}
+        {/* 1. Top Executive KPIs */}
         <ExecutiveKpiGrid
           summary={summary}
           bookingStatus={bookingStatus}
@@ -141,21 +139,28 @@ export default function Dashboard() {
           loading={loading}
         />
 
-        {/* 2. Revenue & Velocity Trajectory (Full-Width Row) */}
-        <RevenueVelocityChart
-          data={revenueTrends}
-          period={period}
-          onPeriodChange={(newPeriod) => {
-            setPeriod(newPeriod);
-          }}
-          loading={loading}
-        />
+        {/* 2. Business Financial Tally & Actual Revenue */}
+        <BusinessFinancialTally refreshTrigger={tallyRefreshKey} />
 
-        {/* 3. Category Distribution (Full-Width Row) */}
-        <CategoryBreakdownCard
-          data={categoryData}
-          loading={loading}
-        />
+        {/* 3. Analytics Split Row for 14-inch Screen Density */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+          <div className="lg:col-span-7 min-w-0">
+            <RevenueVelocityChart
+              data={revenueTrends}
+              period={period}
+              onPeriodChange={(newPeriod) => {
+                setPeriod(newPeriod);
+              }}
+              loading={loading}
+            />
+          </div>
+          <div className="lg:col-span-5 min-w-0">
+            <CategoryBreakdownCard
+              data={categoryData}
+              loading={loading}
+            />
+          </div>
+        </div>
 
         {/* 4. Operational Command Hub */}
         <OperationalActionCenter

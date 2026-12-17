@@ -167,7 +167,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
     <div className="space-y-5 w-full text-left">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="mx-auto w-12 h-12 bg-gradient-to-tr from-[#FF6900] to-[#FF8733] rounded-2xl flex items-center justify-center shadow-md shadow-[#FF6900]/25 mb-3">
+        <div className="mx-auto w-12 h-12 bg-[#1E293B] dark:bg-[#334155] border border-transparent dark:border-slate-600 rounded-2xl flex items-center justify-center shadow-md shadow-slate-900/20 mb-3">
           <KeyRound className="h-6 w-6 text-white" />
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-neutral-100">
@@ -196,7 +196,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
         >
           {googleLoading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin text-[#FF6900]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#1E293B] dark:text-slate-200" />
               <span>Connecting with Google...</span>
             </>
           ) : (
@@ -230,7 +230,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
         {/* Elegant Divider */}
         <div className="relative flex items-center justify-center">
           <div className="border-t border-gray-200 dark:border-neutral-800 w-full" />
-          <span className="bg-white dark:bg-[#121215] px-3 text-[11px] font-medium text-gray-400 dark:text-neutral-500 uppercase tracking-wider shrink-0">
+          <span className="bg-white dark:bg-[#1E293B] px-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider shrink-0">
             or sign in with password
           </span>
         </div>
@@ -256,7 +256,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
                 if (error) setError(null);
               }}
               placeholder="admin@thevillacamp.com or username"
-              className="w-full pl-10 pr-3.5 py-2.5 bg-gray-50/50 dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-900/80 focus:bg-white dark:focus:bg-neutral-900 border border-gray-200 dark:border-neutral-800 focus:border-[#FF6900] rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-[#FF6900]/20 text-gray-900 dark:text-neutral-100 placeholder:text-gray-400 dark:placeholder:text-neutral-500"
+              className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/50 dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-900/80 focus:bg-white dark:focus:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-[#1E293B] dark:focus:border-slate-400 rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-[#1E293B]/20 dark:focus:ring-slate-400/25 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               required
             />
           </div>
@@ -282,7 +282,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
                 if (error) setError(null);
               }}
               placeholder="••••••••••••"
-              className="w-full pl-10 pr-10 py-2.5 bg-gray-50/50 dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-900/80 focus:bg-white dark:focus:bg-neutral-900 border border-gray-200 dark:border-neutral-800 focus:border-[#FF6900] rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-[#FF6900]/20 text-gray-900 dark:text-neutral-100 placeholder:text-gray-400 dark:placeholder:text-neutral-500 font-mono"
+              className="w-full pl-10 pr-10 py-2.5 bg-slate-50/50 dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-900/80 focus:bg-white dark:focus:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-[#1E293B] dark:focus:border-slate-400 rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-[#1E293B]/20 dark:focus:ring-slate-400/25 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono"
               required
             />
             <button
@@ -308,7 +308,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="rounded border-gray-300 dark:border-neutral-700 text-[#FF6900] focus:ring-[#FF6900] h-3.5 w-3.5 accent-[#FF6900]"
+              className="rounded border-slate-300 dark:border-slate-600 text-[#1E293B] focus:ring-[#1E293B] h-3.5 w-3.5 accent-[#1E293B] dark:accent-slate-200"
             />
             <span>Remember this device</span>
           </label>
@@ -318,7 +318,7 @@ export const AdminLoginForm = ({ onSuccess }) => {
         <Button
           type="submit"
           disabled={loading || googleLoading}
-          className="w-full h-11 bg-[#FF6900] hover:bg-[#E05D00] text-white font-semibold rounded-xl shadow-md shadow-[#FF6900]/25 transition-all duration-200 text-sm mt-2 gap-2 cursor-pointer"
+          className="w-full h-11 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white font-semibold rounded-xl shadow-md shadow-slate-900/15 transition-all duration-200 text-sm mt-2 gap-2 cursor-pointer"
         >
           {loading ? (
             <>
@@ -360,7 +360,7 @@ const ResponsiveAuthModal = ({ autoOpen = false, onOpenChange }) => {
           <DrawerTrigger asChild>
             <Button
               variant="outline"
-              className="bg-[#FF6900] text-white hover:bg-[#E05D00] shadow-sm shadow-[#FF6900]/25"
+              className="bg-[#1E293B] text-white hover:bg-[#0F172A] dark:bg-[#334155] dark:text-white dark:hover:bg-slate-600 shadow-sm shadow-slate-900/15"
             >
               <LogIn className="mr-2 h-4 w-4" />
               Sign In
@@ -368,7 +368,7 @@ const ResponsiveAuthModal = ({ autoOpen = false, onOpenChange }) => {
           </DrawerTrigger>
         )}
 
-        <DrawerContent className="max-w-md mx-auto bg-white p-6">
+        <DrawerContent className="max-w-md mx-auto bg-white dark:bg-[#1E293B] p-6">
           <DrawerHeader className="sr-only">
             <DrawerTitle>Sign In</DrawerTitle>
             <DrawerDescription>Sign in with username and password</DrawerDescription>
@@ -394,7 +394,7 @@ const ResponsiveAuthModal = ({ autoOpen = false, onOpenChange }) => {
         <DialogTrigger asChild>
           <Button
             variant="outline"
-            className="bg-[#FF6900] text-white hover:bg-[#E05D00] shadow-sm shadow-[#FF6900]/25"
+            className="bg-[#1E293B] text-white hover:bg-[#0F172A] dark:bg-[#334155] dark:text-white dark:hover:bg-slate-600 shadow-sm shadow-slate-900/15"
           >
             <LogIn className="mr-2 h-4 w-4" />
             Sign In
@@ -402,7 +402,7 @@ const ResponsiveAuthModal = ({ autoOpen = false, onOpenChange }) => {
         </DialogTrigger>
       )}
 
-      <DialogContent className="sm:max-w-md bg-white p-6 rounded-2xl border border-gray-100 shadow-2xl">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-[#1E293B] p-6 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-2xl">
         <DialogHeader className="sr-only">
           <DialogTitle>Sign In</DialogTitle>
           <DialogDescription>Sign in with username and password</DialogDescription>

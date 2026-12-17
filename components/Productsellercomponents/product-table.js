@@ -84,7 +84,7 @@ export default function ProductTable() {
 
   return (
     <>
-      <Card className="w-full border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] transition-colors">
+      <Card className="w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] transition-colors">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="text-lg font-medium">
             <Tabs
@@ -96,13 +96,13 @@ export default function ProductTable() {
               <TabsList className="bg-transparent p-0">
                 <TabsTrigger
                   value="approved"
-                  className="px-0 py-2 cursor-pointer mr-6 data-[state=active]:bg-transparent data-[state=active]:border-b-2 border-0 data-[state=active]:border-[#FF6900] data-[state=active]:text-[#FF6900] data-[state=active]:rounded-none data-[state=active]:shadow-none font-medium text-gray-600 dark:text-neutral-400"
+                  className="px-0 py-2 cursor-pointer mr-6 data-[state=active]:bg-transparent data-[state=active]:border-b-2 border-0 data-[state=active]:border-[#1E293B] dark:data-[state=active]:border-slate-200 data-[state=active]:text-[#1E293B] dark:data-[state=active]:text-white data-[state=active]:rounded-none data-[state=active]:shadow-none font-medium text-slate-600 dark:text-slate-400"
                 >
                   Approved Products
                 </TabsTrigger>
                 <TabsTrigger
                   value="pending"
-                  className="px-0 py-2 cursor-pointer data-[state=active]:bg-transparent data-[state=active]:border-b-2 border-0 data-[state=active]:border-[#FF6900] data-[state=active]:text-[#FF6900] data-[state=active]:rounded-none data-[state=active]:shadow-none font-medium text-gray-600 dark:text-neutral-400"
+                  className="px-0 py-2 cursor-pointer data-[state=active]:bg-transparent data-[state=active]:border-b-2 border-0 data-[state=active]:border-[#1E293B] dark:data-[state=active]:border-slate-200 data-[state=active]:text-[#1E293B] dark:data-[state=active]:text-white data-[state=active]:rounded-none data-[state=active]:shadow-none font-medium text-slate-600 dark:text-slate-400"
                 >
                   Pending Products
                 </TabsTrigger>

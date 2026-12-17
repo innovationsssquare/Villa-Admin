@@ -234,7 +234,7 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] p-0 bg-card dark:bg-[#121215] border-border dark:border-neutral-800 text-foreground dark:text-neutral-100">
+      <DialogContent className="max-w-2xl max-h-[90vh] p-0 bg-card dark:bg-[#1E293B] border-border dark:border-slate-700 text-foreground dark:text-slate-100">
         <DialogHeader className="p-6 pb-0">
           <div className="flex items-start justify-between">
             <div>
@@ -347,7 +347,7 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
                           checked={processRazorpay}
                           disabled={!hasGatewayPayment}
                           onChange={(e) => setProcessRazorpay(e.target.checked)}
-                          className="rounded border-border text-primary focus:ring-primary h-4 w-4"
+                          className="rounded border-slate-300 dark:border-slate-600 text-[#1E293B] focus:ring-slate-500 h-4 w-4"
                         />
                         <label htmlFor="processRazorpay" className="text-xs font-medium cursor-pointer">
                           Trigger Real-time Razorpay Gateway Refund API
@@ -631,7 +631,7 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
                   <Separator className="my-2" />
                   <div className="flex justify-between font-semibold">
                     <span className="text-foreground">Total Amount</span>
-                    <span className="text-primary text-lg">
+                    <span className="text-slate-900 dark:text-white text-base font-bold tabular-nums">
                       {formatCurrency(activeBooking?.pricing?.totalAmount || 0)}
                     </span>
                   </div>
@@ -684,8 +684,8 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
                         className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="p-2 rounded-full bg-primary/10">
-                            <CreditCard className="h-4 w-4 text-primary" />
+                          <div className="p-2 rounded-full bg-slate-100 dark:bg-slate-800">
+                            <CreditCard className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />
                           </div>
                           <div>
                             <p className="font-medium text-foreground capitalize">

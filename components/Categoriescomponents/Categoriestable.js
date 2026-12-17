@@ -339,7 +339,7 @@ export function Categoriestable() {
 
   return (
     <div className="w-full space-y-4">
-      <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] transition-colors">
+      <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] transition-colors">
         <CardHeader>
           <div className="flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
             <div>
@@ -370,7 +370,7 @@ export function Categoriestable() {
               </div>
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="flex items-center gap-2 bg-[#FF6900] rounded-sm text-white cursor-pointer shrink-0">
+                  <Button className="flex items-center gap-2 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-sm text-white cursor-pointer shrink-0">
                     <Plus className="h-4 w-4" />
                     Add New
                   </Button>
@@ -484,7 +484,7 @@ export function Categoriestable() {
                               </SelectContent>
                             </Select>
                             <Button
-                              className="bg-[#FF6900] rounded-lg text-white h-9"
+                              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-lg text-white h-9"
                               type="button"
                               onPress={addSeasonalTrend} 
                               size="sm"
@@ -529,11 +529,11 @@ export function Categoriestable() {
                   </Card>
                 </ScrollArea>
 
-                <DialogFooter className="absolute bottom-0 w-full px-8 bg-white dark:bg-[#121215] border-t border-gray-200 dark:border-neutral-800">
+                <DialogFooter className="absolute bottom-0 w-full px-8 bg-white dark:bg-[#1E293B] border-t border-gray-200 dark:border-neutral-800">
                   <div className="flex justify-end gap-4 py-2">
                     <Button
                       onClick={handleSubmit} // Fixed to use onClick instead of onPress
-                      className="bg-[#FF6900] rounded-lg text-white h-9 w-44"
+                      className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-lg text-white h-9 w-44"
                     >
                       {isSubmitting ? <span className="loader"></span> : "Create Category"}
                     </Button>
@@ -617,7 +617,7 @@ export function Categoriestable() {
                                     Setupdatteid(subcategory._id)
                                     setIsDialogOpen2(true)
                                   }}
-                                  className="p-2 text-[#FF6900] cursor-pointer hover:text-[#FF6900] hover:bg-blue-50 rounded-md transition-colors"
+                                  className="p-2 text-[#1E293B] dark:text-slate-200 cursor-pointer hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
                                   title="Edit category"
                                 >
                                   <Edit className="h-4 w-4" />
@@ -685,7 +685,7 @@ export function Categoriestable() {
                                                 />
                                                 <div className="mt-2">
                                                   <Label htmlFor="image-upload" className="cursor-pointer">
-                                                    <span className="text-sm text-center font-medium bg-[#FF6900] p-2 rounded-full text-white hover:text-primary/80">
+                                                    <span className="text-sm text-center font-medium bg-[#1E293B] dark:bg-[#334155] p-2 rounded-full text-white hover:opacity-90">
                                                       Click to upload
                                                     </span>
                                                   </Label>
@@ -762,7 +762,7 @@ export function Categoriestable() {
                                               </SelectContent>
                                             </Select>
                                             <Button
-                                              className="bg-[#FF6900] rounded-lg text-white h-9"
+                                              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-lg text-white h-9"
                                               type="button"
                                               onPress={addSeasonalTrend}
                                               size="sm"
@@ -820,7 +820,7 @@ export function Categoriestable() {
                                         <Button
                                           type="submit"
                                           disabled={isSubmitting}
-                                          className="flex items-center gap-2 bg-[#FF6900] rounded-sm text-white cursor-pointer"
+                                          className="flex items-center gap-2 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-sm text-white cursor-pointer"
                                         >
                                           {isSubmitting ? (
                                             <>

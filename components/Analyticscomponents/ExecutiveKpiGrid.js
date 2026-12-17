@@ -26,19 +26,19 @@ export default function ExecutiveKpiGrid({ summary, bookingStatus, payoutStats, 
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="h-36 rounded-2xl bg-white/80 dark:bg-[#121215] border border-neutral-200/80 dark:border-neutral-800 p-5 animate-pulse shadow-sm flex flex-col justify-between"
+            className="h-24 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 animate-pulse shadow-2xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
-              <div className="h-4 w-28 bg-neutral-200 dark:bg-neutral-800 rounded-md" />
-              <div className="w-9 h-9 bg-neutral-200 dark:bg-neutral-800 rounded-xl" />
+              <div className="h-3 w-24 bg-slate-200 dark:bg-slate-700 rounded" />
+              <div className="w-7 h-7 bg-slate-200 dark:bg-slate-700 rounded-lg" />
             </div>
             <div>
-              <div className="h-7 w-36 bg-neutral-200 dark:bg-neutral-800 rounded-md mb-2" />
-              <div className="h-3.5 w-44 bg-neutral-100 dark:bg-neutral-800/60 rounded-md" />
+              <div className="h-5 w-28 bg-slate-200 dark:bg-slate-700 rounded mb-1.5" />
+              <div className="h-3 w-36 bg-slate-100 dark:bg-slate-800 rounded" />
             </div>
           </div>
         ))}
@@ -62,128 +62,124 @@ export default function ExecutiveKpiGrid({ summary, bookingStatus, payoutStats, 
   const urgentDisputes = disputeStats?.urgentCount || 0;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
       {/* 1. Gross Revenue Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md transition-all group">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-            Gross Platform Volume
+      <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+            Gross Volume
           </span>
-          <div className="p-2 rounded-xl bg-[#FFF1E6] dark:bg-orange-950/50 text-[#FF6900] group-hover:scale-110 transition-transform">
-            <ReceiptIndianRupee className="w-5 h-5" />
+          <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
+            <ReceiptIndianRupee className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1">
+        <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums leading-tight mb-1">
           {formatCurrency(totalRev)}
         </div>
-        <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center">
-            <CheckCircle2 className="w-3.5 h-3.5 mr-0.5" />
-            {collectionRate}% Collected
+        <div className="flex items-center gap-1.5 text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate">
+          <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center shrink-0">
+            <CheckCircle2 className="w-3 h-3 mr-0.5" />
+            {collectionRate}%
           </span>
-          <span className="text-neutral-300 dark:text-neutral-700">•</span>
-          <span className="text-neutral-500 dark:text-neutral-400 truncate">
-            {formatCurrency(pendingRev)} pending
+          <span className="text-slate-300 dark:text-slate-600">•</span>
+          <span className="truncate tabular-nums">
+            {formatCurrency(pendingRev)} due
           </span>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF6900] to-amber-400" />
       </div>
 
       {/* 2. Bookings Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md transition-all group">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-            Total Reservations
+      <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+            Reservations
           </span>
-          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
-            <CalendarCheck className="w-5 h-5" />
+          <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
+            <CalendarCheck className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1">
+        <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums leading-tight mb-1">
           {totalBookings}{" "}
-          <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">stays</span>
+          <span className="text-xs font-normal text-slate-500 dark:text-slate-400">stays</span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center gap-1.5 text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate">
           <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-            {confirmedCount} Confirmed
+            {confirmedCount} confirmed
           </span>
           {cancelledCount > 0 && (
             <>
-              <span className="text-neutral-300 dark:text-neutral-700">•</span>
-              <span className="text-rose-500 dark:text-rose-400 font-medium">
-                {cancelledCount} Cancelled
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="text-rose-600 dark:text-rose-400 font-medium">
+                {cancelledCount} cancelled
               </span>
             </>
           )}
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-400" />
       </div>
 
       {/* 3. Host Payouts Card */}
       <Link
         href="/payouts"
-        className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md hover:border-[#FF6900]/40 transition-all group block"
+        className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-400 dark:hover:border-slate-500 transition-colors group block"
       >
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider flex items-center gap-1">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1 truncate">
             Host Settlements
-            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-[#FF6900] transition-colors" />
+            <ArrowUpRight className="w-3 h-3 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
           </span>
-          <div className="p-2 rounded-xl bg-[#FFF1E6] dark:bg-orange-950/50 text-[#FF6900] group-hover:scale-110 transition-transform">
-            <WalletCards className="w-5 h-5" />
+          <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
+            <WalletCards className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1">
+        <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums leading-tight mb-1">
           {formatCurrency(totalPendingPayout)}
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="font-semibold text-[#FF6900]">
-            {readyHosts} Hosts Ready
+        <div className="flex items-center gap-1.5 text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate">
+          <span className="font-semibold text-slate-700 dark:text-slate-200">
+            {readyHosts} hosts ready
           </span>
-          <span className="text-neutral-300 dark:text-neutral-700">•</span>
-          <span className="text-neutral-500 dark:text-neutral-400">1-Click RazorpayX</span>
+          <span className="text-slate-300 dark:text-slate-600">•</span>
+          <span className="truncate">RazorpayX</span>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF6900] to-emerald-500" />
       </Link>
 
       {/* 4. Disputes & Resolution Card */}
       <Link
         href="/disputes"
-        className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md hover:border-rose-400 transition-all group block"
+        className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-400 dark:hover:border-slate-500 transition-colors group block"
       >
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider flex items-center gap-1">
-            Dispute Resolution
-            <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover:text-rose-500 transition-colors" />
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1 truncate">
+            Disputes
+            <ArrowUpRight className="w-3 h-3 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
           </span>
           <div
-            className={`p-2 rounded-xl transition-transform group-hover:scale-110 ${
+            className={`p-1.5 rounded-lg border shrink-0 ${
               urgentDisputes > 0
-                ? "bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 animate-pulse"
-                : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
+                ? "bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-600 dark:text-rose-400"
+                : "bg-slate-100 dark:bg-[#0F172A]/80 border-slate-200/70 dark:border-slate-700/70 text-[#1E293B] dark:text-slate-200"
             }`}
           >
-            <Scale className="w-5 h-5" />
+            <Scale className="w-3.5 h-3.5" />
           </div>
         </div>
-        <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1 flex items-center gap-2">
+        <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums leading-tight mb-1 flex items-center gap-1.5">
           <span>{openDisputes}</span>
-          <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">active cases</span>
+          <span className="text-xs font-normal text-slate-500 dark:text-slate-400">open</span>
         </div>
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-1.5 text-[0.6875rem] truncate">
           {urgentDisputes > 0 ? (
             <span className="font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">
-              <AlertCircle className="w-3.5 h-3.5" />
-              {urgentDisputes} Urgent Action Needed
+              <AlertCircle className="w-3 h-3" />
+              {urgentDisputes} urgent action
             </span>
           ) : (
             <span className="font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              Platform in Good Health
+              <CheckCircle2 className="w-3 h-3" />
+              Healthy queue
             </span>
           )}
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-500 to-amber-500" />
       </Link>
     </div>
   );

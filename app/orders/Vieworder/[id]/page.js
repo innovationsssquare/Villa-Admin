@@ -43,7 +43,7 @@ const Page = () => {
 
   if (orderloading) {
     return (
-      <div className="flex justify-center items-center h-[calc(100vh-64px)] bg-gray-50 dark:bg-[#09090B]">
+      <div className="flex justify-center items-center h-[calc(100vh-44px)] bg-gray-50 dark:bg-[#0F172A]">
         <span className="loader2"></span>
       </div>
     );
@@ -51,7 +51,7 @@ const Page = () => {
 
   if (ordererror || !orderdata) {
     return (
-      <div className="flex flex-col justify-center items-center gap-3 h-[calc(100vh-64px)] bg-gray-50 dark:bg-[#09090B] text-neutral-600 dark:text-neutral-400 p-6">
+      <div className="flex flex-col justify-center items-center gap-3 h-[calc(100vh-44px)] bg-gray-50 dark:bg-[#0F172A] text-neutral-600 dark:text-neutral-400 p-6">
         <PackageOpen className="h-10 w-10 text-neutral-400" />
         <p className="text-sm font-medium">
           {typeof ordererror === "string" && ordererror
@@ -61,7 +61,7 @@ const Page = () => {
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex items-center gap-1 text-sm font-medium text-[#FF6900] hover:underline cursor-pointer"
+          className="flex items-center gap-1 text-sm font-medium text-[#1E293B] dark:text-slate-200 hover:underline cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Orders
@@ -94,12 +94,12 @@ const Page = () => {
   const orderRef = orderdata?.orderId || orderdata?._id || id;
 
   return (
-    <ScrollArea className="h-[calc(100vh-64px)] pb-14 bg-gray-50 dark:bg-[#09090B] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <ScrollArea className="h-[calc(100vh-44px)] pb-14 bg-slate-50 dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto p-4 w-full space-y-4">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex items-center gap-1 text-sm font-medium text-gray-600 dark:text-neutral-400 hover:text-[#FF6900] dark:hover:text-[#FF6900] transition-colors cursor-pointer"
+          className="flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Orders
@@ -108,15 +108,15 @@ const Page = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Left Column */}
           <div className="md:col-span-2 space-y-4">
-            <div className="bg-white dark:bg-[#121215] rounded-xl p-4 border border-gray-200 dark:border-neutral-800 shadow-sm">
+            <div className="bg-white dark:bg-[#1E293B] rounded-xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm">
               <div className="flex flex-wrap justify-between items-center gap-4">
                 <div className="space-y-1.5">
-                  <h2 className="font-bold text-gray-900 dark:text-neutral-100 text-lg">
+                  <h2 className="font-bold text-slate-900 dark:text-slate-100 text-lg">
                     #{orderRef}
                   </h2>
-                  <p className="text-xs text-gray-500 dark:text-neutral-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Placed: {formatOrderDate(orderdata?.createdAt)} • Status:{" "}
-                    <span className="font-semibold capitalize text-[#FF6900]">
+                    <span className="font-semibold capitalize text-[#1E293B] dark:text-slate-100">
                       {orderdata?.status || "pending"}
                     </span>
                   </p>
@@ -124,7 +124,7 @@ const Page = () => {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#121215] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
+            <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
               <h3 className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider mb-4">
                 ORDER ITEMS
               </h3>
@@ -160,7 +160,7 @@ const Page = () => {
 
           {/* Right Column */}
           <div className="space-y-4">
-            <div className="bg-white dark:bg-[#121215] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
+            <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
               <h3 className="text-base font-semibold mb-1 text-gray-900 dark:text-neutral-100">
                 Customer Contact
               </h3>
@@ -170,13 +170,13 @@ const Page = () => {
 
               <div className="space-y-3 text-sm">
                 <div className="flex items-center gap-2">
-                  <Mail className="text-[#FF6900]" size={18} />
-                  <span className="text-gray-700 dark:text-neutral-300">
+                  <Mail className="text-[#1E293B] dark:text-slate-200" size={18} />
+                  <span className="text-slate-700 dark:text-slate-300">
                     {customerEmail || "Not provided"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Phone className="text-[#FF6900]" size={18} />
+                  <Phone className="text-[#1E293B] dark:text-slate-200" size={18} />
                   <span className="text-gray-700 dark:text-neutral-300">
                     {customerPhone || "Not provided"}
                   </span>
@@ -184,7 +184,7 @@ const Page = () => {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#121215] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
+            <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
               <p className="text-xs font-mono text-gray-500 dark:text-neutral-400 mb-4">
                 {orderdata?.transactionId || orderdata?.paymentId || orderRef}
               </p>
@@ -209,9 +209,9 @@ const Page = () => {
                     {formatMoney(orderdata?.subtotal ?? orderdata?.amount ?? 0)}
                   </span>
                 </div>
-                <div className="border-t border-gray-200 dark:border-neutral-800 pt-3 mt-3 flex justify-between font-bold text-base">
-                  <span className="text-[#FF6900]">Total</span>
-                  <span className="text-[#FF6900]">
+                <div className="border-t border-slate-200 dark:border-slate-700 pt-3 mt-3 flex justify-between font-bold text-base">
+                  <span className="text-[#1E293B] dark:text-white">Total</span>
+                  <span className="text-[#1E293B] dark:text-white">
                     {formatMoney(orderdata?.totalAmount ?? orderdata?.total ?? 0)}
                   </span>
                 </div>
@@ -219,13 +219,13 @@ const Page = () => {
             </div>
 
             {address && (
-              <div className="bg-white dark:bg-[#121215] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
+              <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-200 dark:border-neutral-800 shadow-sm">
                 <h3 className="text-base font-semibold mb-4 text-gray-900 dark:text-neutral-100">
                   Address
                 </h3>
                 <div className="flex gap-3">
                   <MapPin
-                    className="text-[#FF6900] flex-shrink-0 mt-0.5"
+                    className="text-[#1E293B] dark:text-slate-200 flex-shrink-0 mt-0.5"
                     size={20}
                   />
                   <div className="text-sm text-gray-600 dark:text-neutral-300">

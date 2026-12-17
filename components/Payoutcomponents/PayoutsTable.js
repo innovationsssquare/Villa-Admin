@@ -39,10 +39,10 @@ const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, isLoading = fals
   const safePayouts = Array.isArray(payouts) ? payouts : [];
 
   return (
-    <div className="rounded-lg border border-border dark:border-neutral-800 bg-card dark:bg-[#121215] overflow-hidden shadow-sm">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] overflow-hidden shadow-2xs">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50 dark:bg-neutral-900/60 hover:bg-muted/50 dark:hover:bg-neutral-900/60 border-b border-border dark:border-neutral-800">
+          <TableRow className="bg-slate-50 dark:bg-[#0F172A]/70 hover:bg-slate-50 dark:hover:bg-[#0F172A]/70 border-b border-slate-200 dark:border-slate-700/80">
             <TableHead className="font-semibold text-foreground">
               Reference
             </TableHead>
@@ -80,7 +80,7 @@ const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, isLoading = fals
                 className="text-center py-12 text-muted-foreground"
               >
                 <div className="flex flex-col items-center justify-center gap-2">
-                  <Loader2 className="h-6 w-6 animate-spin text-[#ff6900]" />
+                  <Loader2 className="h-6 w-6 animate-spin text-[#1E293B] dark:text-slate-200" />
                   <span className="text-xs">Loading payouts...</span>
                 </div>
               </TableCell>

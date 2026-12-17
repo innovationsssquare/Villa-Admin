@@ -39,21 +39,21 @@ export default function PendingTransactionPage() {
   ];
 
   return (
-    <ScrollArea className="h-[calc(100vh-64px)] pb-14 bg-gray-50 dark:bg-[#09090B] p-4 text-neutral-900 dark:text-neutral-100 transition-colors">
+    <ScrollArea className="h-[calc(100vh-44px)] pb-14 bg-slate-50 dark:bg-[#0F172A] p-4 text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <Link href="/revenue" className="flex items-center gap-2 group cursor-pointer">
-            <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-neutral-400 group-hover:text-[#FF6900] transition-colors" />
-            <h1 className="text-lg font-medium text-gray-900 dark:text-neutral-100 group-hover:text-[#FF6900] transition-colors">Pending Transaction</h1>
+            <ChevronLeft className="w-5 h-5 text-slate-600 dark:text-slate-400 group-hover:text-[#1E293B] dark:group-hover:text-white transition-colors" />
+            <h1 className="text-lg font-medium text-slate-900 dark:text-slate-100 group-hover:text-[#1E293B] dark:group-hover:text-white transition-colors">Pending Transaction</h1>
           </Link>
-          <button className="bg-[#FF6900] hover:bg-[#E05D00] text-white px-6 py-2 rounded-md font-medium shadow-sm shadow-[#FF6900]/25 transition-colors cursor-pointer">
+          <button className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white px-6 py-2 rounded-md font-medium shadow-sm shadow-slate-900/15 transition-colors cursor-pointer">
             Pay All
           </button>
         </div>
 
         {/* Content Section */}
-        <div className="bg-white dark:bg-[#121215] rounded-xl shadow-sm border border-gray-200 dark:border-neutral-800 overflow-hidden">
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
           {/* Section Header */}
           <div className="flex justify-between items-center p-6 border-b border-gray-200 dark:border-neutral-800">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-neutral-100">Product Wise Breakdown</h2>
@@ -88,7 +88,7 @@ export default function PendingTransactionPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-[#121215] divide-y divide-gray-200 dark:divide-neutral-800/60">
+              <tbody className="bg-white dark:bg-[#1E293B] divide-y divide-slate-200 dark:divide-slate-700/60">
                 {transactionData.map((row, index) => (
                   <tr key={index} className="hover:bg-gray-50 dark:hover:bg-neutral-800/40 transition-colors">
                     <td className="py-4 px-6 text-sm font-mono font-medium text-gray-900 dark:text-neutral-100">{row.orderId}</td>

@@ -9,10 +9,15 @@ function Table({
   ...props
 }) {
   return (
-    (<div data-slot="table-container" className="relative w-full overflow-x-auto">
+    (<div
+      data-slot="table-container"
+      tabIndex={0}
+      role="region"
+      aria-label="Data table"
+      className="relative w-full overflow-x-auto focus:outline-none">
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom text-xs", className)}
         {...props} />
     </div>)
   );
@@ -77,7 +82,7 @@ function TableHead({
     (<th
       data-slot="table-head"
       className={cn(
-        "text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "text-slate-600 dark:text-slate-300 h-8 px-2.5 text-left align-middle text-[0.6875rem] uppercase tracking-wider font-semibold whitespace-nowrap bg-slate-50/95 dark:bg-slate-800/90 sticky top-0 z-10 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props} />)
@@ -92,7 +97,7 @@ function TableCell({
     (<td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "py-1.5 px-2.5 text-xs align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props} />)

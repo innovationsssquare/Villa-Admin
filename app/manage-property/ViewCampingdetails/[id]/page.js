@@ -129,7 +129,7 @@ export default function CampingDetailsPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-2">
-            <Tent className="w-5 h-5 text-[#FF6900]" />
+            <Tent className="w-5 h-5 text-[#1E293B] dark:text-slate-200" />
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
                 Available Tent Accommodations
@@ -153,7 +153,7 @@ export default function CampingDetailsPage() {
               <TabsTrigger
                 key={idx}
                 value={idx.toString()}
-                className="px-3.5 py-2 rounded-lg text-xs font-bold transition-all data-[state=active]:bg-white dark:data-[state=active]:bg-[#121215] data-[state=active]:text-[#FF6900] data-[state=active]:shadow-xs shrink-0"
+                className="px-3 py-1.5 rounded-md text-xs font-semibold transition-colors data-[state=active]:bg-[#1E293B] data-[state=active]:text-white dark:data-[state=active]:bg-[#334155] dark:data-[state=active]:text-white shrink-0"
               >
                 <span className="mr-1.5">{getTentIcon(tent.tentType)}</span>
                 <span>{tent.tentType || `Tent #${idx + 1}`}</span>
@@ -194,7 +194,7 @@ export default function CampingDetailsPage() {
 
                 <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
                   <span className="text-[11px] text-neutral-400 block mb-0.5 font-medium">Weekend Rate</span>
-                  <span className="text-base font-black text-[#FF6900] block">
+                  <span className="text-base font-black text-[#1E293B] dark:text-white block">
                     ₹{(tent.pricing?.weekendPrice ?? tent.pricing?.weekdayPrice ?? tent.pricePerNight ?? 0).toLocaleString("en-IN")}
                   </span>
                   <span className="text-[10px] text-neutral-400">Fri - Sun / night</span>
@@ -213,7 +213,7 @@ export default function CampingDetailsPage() {
                 <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">
                   <span className="text-[11px] text-neutral-400 block mb-0.5 font-medium">Guest Capacity</span>
                   <span className="text-base font-black text-neutral-900 dark:text-white block flex items-center gap-1">
-                    <Users className="w-4 h-4 text-[#FF6900]" />
+                    <Users className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                     {tent.minCapacity || 1} - {tent.maxCapacity || 2}
                   </span>
                   <span className="text-[10px] text-neutral-400">guests per tent</span>

@@ -27,7 +27,7 @@ const Revenuecard = () => {
     <div className="overflow-auto">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 rounded-xl p-4 flex items-start gap-3 shadow-sm">
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-start gap-3 shadow-sm">
           <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
             {loading ? (
               <Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />
@@ -50,7 +50,7 @@ const Revenuecard = () => {
                 <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">
                   Total Earnings
                 </p>
-                <p className="text-2xl font-bold text-[#FF6900]">
+                <p className="text-2xl font-bold text-[#1E293B] dark:text-white">
                   {revenue?.totalVendorAmount}
                 </p>
               </>
@@ -58,7 +58,7 @@ const Revenuecard = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 rounded-xl p-4 flex items-start gap-3 shadow-sm">
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-start gap-3 shadow-sm">
           <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
             {loading ? (
               <Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />
@@ -79,7 +79,7 @@ const Revenuecard = () => {
             ) : (
               <>
                 <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">Commission</p>
-                <p className="text-2xl font-bold text-[#FF6900]">
+                <p className="text-2xl font-bold text-[#1E293B] dark:text-white">
                   {revenue?.totalCommission}
                 </p>
               </>
@@ -87,7 +87,7 @@ const Revenuecard = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 rounded-xl p-4 flex items-start gap-3 shadow-sm">
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-start gap-3 shadow-sm">
           <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
             {loading ? (
               <Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />
@@ -110,7 +110,7 @@ const Revenuecard = () => {
                 <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">
                   Pending Payout
                 </p>
-                <p className="text-2xl font-bold text-[#FF6900]">
+                <p className="text-2xl font-bold text-[#1E293B] dark:text-white">
                   {revenue?.totalPendingPayout}
                 </p>
               </>
@@ -118,7 +118,7 @@ const Revenuecard = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 rounded-xl p-4 flex items-start gap-3 shadow-sm">
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-start gap-3 shadow-sm">
           <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
             {loading ? (
               <Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />
@@ -139,7 +139,7 @@ const Revenuecard = () => {
             ) : (
               <>
                 <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">Withdrawn</p>
-                <p className="text-2xl font-bold text-[#FF6900]">
+                <p className="text-2xl font-bold text-[#1E293B] dark:text-white">
                   {revenue?.totalWithdrawn}
                 </p>
               </>

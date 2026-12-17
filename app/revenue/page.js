@@ -171,10 +171,10 @@ const AdminPayouts = () => {
   };
 
   return (
-    <ScrollArea className="pb-14 bg-gray-50 dark:bg-[#09090B] h-[calc(100vh-64px)] p-4 text-neutral-900 dark:text-neutral-100 transition-colors">
-      <div className="w-full mx-auto space-y-3">
+    <ScrollArea className="pb-4 bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           <StatsCard
             title="Pending Payouts"
             value={stats.totalPending.toString()}

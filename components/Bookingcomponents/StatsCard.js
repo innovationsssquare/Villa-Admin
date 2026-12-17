@@ -5,19 +5,23 @@ export function StatsCard({ title, value, icon: Icon, trend, className }) {
   return (
     <div
       className={cn(
-        "bg-card dark:bg-[#121215] rounded-xl border border-border dark:border-neutral-800 p-5 shadow-sm transition-all hover:shadow-md dark:hover:border-neutral-700",
+        "bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs transition-colors hover:border-slate-300 dark:hover:border-slate-600",
         className
       )}
     >
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground dark:text-neutral-400">{title}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-foreground dark:text-white">{value}</p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+            {title}
+          </p>
+          <p className="mt-1 text-lg font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
+            {value}
+          </p>
           {trend && (
             <p
               className={cn(
-                "mt-1 text-xs font-medium",
-                trend.isPositive ? "text-success" : "text-destructive"
+                "mt-0.5 text-[0.6875rem] font-medium",
+                trend.isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
               )}
             >
               {trend.isPositive ? "+" : ""}
@@ -25,8 +29,8 @@ export function StatsCard({ title, value, icon: Icon, trend, className }) {
             </p>
           )}
         </div>
-        <div className="p-2.5 rounded-lg bg-primary/10">
-          <Icon className="h-5 w-5 text-primary" />
+        <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
+          <Icon className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />
         </div>
       </div>
     </div>

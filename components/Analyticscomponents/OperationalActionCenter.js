@@ -30,77 +30,85 @@ export default function OperationalActionCenter({ payoutStats, disputeStats }) {
   const urgentDisputes = disputeStats?.urgentCount || 0;
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-6 shadow-sm">
-      <div className="mb-4">
-        <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
-          Operational Command Center
-        </h3>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-          High-priority administrative workflows requiring operator review
-        </p>
+    <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-2xs">
+      <div className="mb-2.5 flex items-center justify-between">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+            Operational Command Center
+          </h3>
+          <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+            Administrative workflows & priority queues
+          </p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {/* Action 1: Host Settlements */}
         <Link
           href="/payouts"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/50 dark:hover:border-[#FF6900]/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-[#FFF1E6]/20 dark:hover:bg-neutral-800/70 transition-all flex items-start justify-between group"
+          className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/70 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors flex items-start justify-between gap-2 group"
         >
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-[#FFF1E6] dark:bg-orange-950/50 text-[#FF6900] group-hover:scale-105 transition-transform shrink-0">
-              <WalletCards className="w-5 h-5" />
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="p-1.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200 shrink-0 mt-0.5">
+              <WalletCards className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-neutral-900 dark:text-white">
-                  RazorpayX Host Payouts
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                  Host Payouts
                 </span>
                 {readyHosts > 0 && (
-                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#FF6900] text-white">
+                  <span className="px-1.5 py-0.5 text-[0.625rem] font-semibold rounded bg-[#1E293B] dark:bg-slate-700 text-white">
                     {readyHosts} Ready
                   </span>
                 )}
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Disburse pending host balances via IMPS / NEFT directly into verified bank accounts.
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                IMPS / NEFT payouts to verified bank accounts
               </p>
-              <div className="mt-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                Pending Settlement:{" "}
-                <span className="text-[#FF6900]">{formatCurrency(pendingPayout)}</span>
+              <div className="mt-1 text-[0.6875rem] font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                Pending:{" "}
+                <span className="text-slate-900 dark:text-white">{formatCurrency(pendingPayout)}</span>
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-[#FF6900] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0 mt-0.5" />
         </Link>
 
         {/* Action 2: Disputes & Claims */}
         <Link
           href="/disputes"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-rose-300 dark:hover:border-rose-700/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 transition-all flex items-start justify-between group"
+          className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/70 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors flex items-start justify-between gap-2 group"
         >
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 group-hover:scale-105 transition-transform shrink-0">
-              <Scale className="w-5 h-5" />
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div
+              className={`p-1.5 rounded-md shrink-0 mt-0.5 ${
+                urgentDisputes > 0
+                  ? "bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400"
+                  : "bg-slate-200/70 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200"
+              }`}
+            >
+              <Scale className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-neutral-900 dark:text-white">
-                  Dispute Resolution Hub
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                  Dispute Resolution
                 </span>
                 {urgentDisputes > 0 ? (
-                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-600 text-white animate-pulse">
+                  <span className="px-1.5 py-0.5 text-[0.625rem] font-semibold rounded bg-rose-600 text-white">
                     {urgentDisputes} Urgent
                   </span>
                 ) : openDisputes > 0 ? (
-                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">
+                  <span className="px-1.5 py-0.5 text-[0.625rem] font-semibold rounded bg-amber-500 text-white">
                     {openDisputes} Active
                   </span>
                 ) : null}
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Review guest and host claims, inspect photographic evidence, and issue 1-click settlements.
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                Inspect guest & host claims and issue settlements
               </p>
-              <div className="mt-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+              <div className="mt-1 text-[0.6875rem] font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                 Active Cases:{" "}
                 <span className={openDisputes > 0 ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}>
                   {openDisputes} case{openDisputes === 1 ? "" : "s"}
@@ -108,113 +116,113 @@ export default function OperationalActionCenter({ payoutStats, disputeStats }) {
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-rose-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0 mt-0.5" />
         </Link>
 
         {/* Action 3: Owner Verification */}
         <Link
           href="/property-owner"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-blue-300 dark:hover:border-blue-700/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-blue-50/20 dark:hover:bg-blue-950/20 transition-all flex items-start justify-between group"
+          className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/70 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors flex items-start justify-between gap-2 group"
         >
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform shrink-0">
-              <UserCheck className="w-5 h-5" />
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="p-1.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200 shrink-0 mt-0.5">
+              <UserCheck className="w-4 h-4" />
             </div>
-            <div>
-              <span className="font-bold text-sm text-neutral-900 dark:text-white">
+            <div className="min-w-0">
+              <span className="font-semibold text-xs text-slate-900 dark:text-white block">
                 Host Onboarding & KYC
               </span>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Review uploaded KYC documents (Aadhaar, PAN, GST) and verify host bank accounts.
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                Verify Aadhaar, PAN, GST & host bank details
               </p>
-              <div className="mt-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
-                View Verification Pipeline
+              <div className="mt-1 text-[0.6875rem] font-semibold text-slate-700 dark:text-slate-300">
+                Verification pipeline →
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0 mt-0.5" />
         </Link>
 
         {/* Action 4: All Bookings */}
         <Link
           href="/booking"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-emerald-300 dark:hover:border-emerald-700/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 transition-all flex items-start justify-between group"
+          className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/70 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors flex items-start justify-between gap-2 group"
         >
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform shrink-0">
-              <PackageCheck className="w-5 h-5" />
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="p-1.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200 shrink-0 mt-0.5">
+              <PackageCheck className="w-4 h-4" />
             </div>
-            <div>
-              <span className="font-bold text-sm text-neutral-900 dark:text-white">
-                All Reservations & Check-ins
+            <div className="min-w-0">
+              <span className="font-semibold text-xs text-slate-900 dark:text-white block">
+                Reservations & Check-ins
               </span>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Monitor incoming check-ins, guest arrival schedules, and booking fulfillment across all properties.
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                Guest arrival schedules & booking fulfillment ledger
               </p>
-              <div className="mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                Inspect Booking Ledger
+              <div className="mt-1 text-[0.6875rem] font-semibold text-slate-700 dark:text-slate-300">
+                Booking ledger →
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0 mt-0.5" />
         </Link>
 
         {/* Action 5: Property Approvals */}
         <Link
           href="/manage-property"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-[#FFF1E6]/20 dark:hover:bg-neutral-800/70 transition-all flex items-start justify-between group"
+          className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/70 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors flex items-start justify-between gap-2 group"
         >
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-[#FFF1E6] dark:bg-orange-950/50 text-[#FF6900] group-hover:scale-105 transition-transform shrink-0">
-              <Building2 className="w-5 h-5" />
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="p-1.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200 shrink-0 mt-0.5">
+              <Building2 className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-neutral-900 dark:text-white">
-                  Property Submissions & Review
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                  Property Submissions
                 </span>
-                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#FF6900] text-white">
-                  Owner Listings
+                <span className="px-1.5 py-0.5 text-[0.625rem] font-semibold rounded bg-[#1E293B] dark:bg-slate-700 text-white">
+                  Listings
                 </span>
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Inspect newly added villas, campsites, cottages, and hotels submitted by hosts for live publishing.
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                Review submitted villas, camps, cottages & hotels
               </p>
-              <div className="mt-2 text-xs font-semibold text-[#FF6900]">
-                Review Pending Properties →
+              <div className="mt-1 text-[0.6875rem] font-semibold text-slate-700 dark:text-slate-300">
+                Pending review →
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-[#FF6900] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0 mt-0.5" />
         </Link>
 
         {/* Action 6: Host Inquiries / Leads */}
         <Link
           href="/host-inquiries"
-          className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-blue-300 dark:hover:border-blue-700/50 bg-neutral-50/50 dark:bg-neutral-900/50 hover:bg-blue-50/20 dark:hover:bg-blue-950/20 transition-all flex items-start justify-between group"
+          className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50/70 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors flex items-start justify-between gap-2 group"
         >
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform shrink-0">
-              <PhoneCall className="w-5 h-5" />
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="p-1.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200 shrink-0 mt-0.5">
+              <PhoneCall className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-neutral-900 dark:text-white">
-                  Host Inquiries & Onboarding Leads
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                  Host Inquiries
                 </span>
-                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-600 text-white">
+                <span className="px-1.5 py-0.5 text-[0.625rem] font-semibold rounded bg-[#1E293B] dark:bg-slate-700 text-white">
                   Leads
                 </span>
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                Track prospective property owners who submitted their property for platform onboarding.
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">
+                Prospective owner leads requesting onboarding
               </p>
-              <div className="mt-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
-                Open Host Inquiries Hub →
+              <div className="mt-1 text-[0.6875rem] font-semibold text-slate-700 dark:text-slate-300">
+                Open inquiries hub →
               </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-neutral-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0 mt-0.5" />
         </Link>
       </div>
     </div>

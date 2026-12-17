@@ -155,10 +155,10 @@ export default function MessagingInterface() {
   };
 
   return (
-    <ScrollArea className="p-4 w-full h-[calc(100vh-64px)] pb-14 bg-gray-50 dark:bg-[#09090B] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <ScrollArea className="p-4 w-full h-[calc(100vh-44px)] pb-14 bg-gray-50 dark:bg-[#0F172A] text-neutral-900 dark:text-neutral-100 transition-colors">
       {/* Top Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <Card className="p-4 flex shadow-sm rounded-xl flex-row items-center bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
+        <Card className="p-4 flex shadow-sm rounded-xl flex-row items-center bg-white dark:bg-[#1E293B] border border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
           <div className="bg-gray-50 dark:bg-neutral-900 p-3 rounded-xl mr-4 border border-gray-200 dark:border-neutral-800">
             <Image
               src={messagesIcon}
@@ -170,25 +170,25 @@ export default function MessagingInterface() {
             <p className="text-gray-600 dark:text-neutral-400 font-medium text-sm">
               Total Support Threads
             </p>
-            <p className="text-xl font-bold text-[#FF6900]">
+            <p className="text-xl font-bold text-[#1E293B] dark:text-white">
               {totalMessagesCount}
             </p>
           </div>
         </Card>
 
-        <Card className="p-4 flex shadow-sm rounded-xl flex-row items-center bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
-          <div className="bg-gray-50 dark:bg-neutral-900 p-3 rounded-xl mr-4 border border-gray-200 dark:border-neutral-800">
+        <Card className="p-4 flex shadow-sm rounded-xl flex-row items-center bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+          <div className="bg-slate-50 dark:bg-slate-900 p-3 rounded-xl mr-4 border border-slate-200 dark:border-slate-700">
             <Image
               src={accountpending}
               alt="Pending response icon"
-              className="h-6 w-6 text-gray-700 dark:text-neutral-300"
+              className="h-6 w-6 text-slate-700 dark:text-slate-300"
             />
           </div>
           <div className="flex-grow">
-            <p className="text-gray-600 dark:text-neutral-400 font-medium text-sm">
+            <p className="text-slate-600 dark:text-slate-400 font-medium text-sm">
               Open / In Progress
             </p>
-            <p className="text-xl font-bold text-[#FF6900]">
+            <p className="text-xl font-bold text-[#1E293B] dark:text-white">
               {pendingResponseCount}
             </p>
           </div>
@@ -196,16 +196,16 @@ export default function MessagingInterface() {
       </div>
 
       {/* Messaging Interface */}
-      <Card className="overflow-hidden shadow-sm rounded-xl mb-4 p-0 w-full bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
+      <Card className="overflow-hidden shadow-sm rounded-xl mb-4 p-0 w-full bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
         <div className="flex flex-col h-[560px]">
           {/* Messages Header */}
-          <div className="flex justify-between items-center p-3 px-4 border-b border-gray-200 dark:border-neutral-800">
-            <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-[#FF6900]" />
+          <div className="flex justify-between items-center p-3 px-4 border-b border-slate-200 dark:border-slate-700">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <MessageSquare className="h-5 w-5 text-[#1E293B] dark:text-slate-200" />
               <span>Messages</span>
             </h2>
             {selectedContact?.ticketId && (
-              <span className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                 #{selectedContact.ticketId}
               </span>
             )}
@@ -213,15 +213,15 @@ export default function MessagingInterface() {
 
           <div className="flex h-full w-full min-h-0">
             {/* Left Sidebar */}
-            <div className="w-1/3 border-r border-gray-200 dark:border-neutral-800 flex flex-col h-full min-h-0">
+            <div className="w-1/3 border-r border-slate-200 dark:border-slate-700 flex flex-col h-full min-h-0">
               <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="grid grid-cols-2 h-auto p-0 w-full bg-gray-50 dark:bg-neutral-900/60 border-b border-gray-200 dark:border-neutral-800">
+                <TabsList className="grid grid-cols-2 h-auto p-0 w-full bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700">
                   <TabsTrigger
                     value="User"
                     className={`rounded-none py-2.5 cursor-pointer font-medium ${
                       activeTab === "User"
-                        ? "text-[#FF6900] border-b-2 border-[#FF6900] bg-white dark:bg-[#121215]"
-                        : "text-gray-600 dark:text-neutral-400 bg-transparent"
+                        ? "text-[#1E293B] dark:text-white border-b-2 border-[#1E293B] dark:border-slate-200 bg-white dark:bg-[#1E293B]"
+                        : "text-slate-600 dark:text-slate-400 bg-transparent"
                     }`}
                   >
                     Website Guests
@@ -230,8 +230,8 @@ export default function MessagingInterface() {
                     value="Vendor"
                     className={`rounded-none py-2.5 cursor-pointer font-medium ${
                       activeTab === "Vendor"
-                        ? "text-[#FF6900] border-b-2 border-[#FF6900] bg-white dark:bg-[#121215]"
-                        : "text-gray-600 dark:text-neutral-400 bg-transparent"
+                        ? "text-[#1E293B] dark:text-white border-b-2 border-[#1E293B] dark:border-slate-200 bg-white dark:bg-[#1E293B]"
+                        : "text-slate-600 dark:text-slate-400 bg-transparent"
                     }`}
                   >
                     Property Hosts
@@ -258,13 +258,13 @@ export default function MessagingInterface() {
                           key={contact.id}
                           className={`w-full text-left flex items-center p-3 px-4 cursor-pointer transition-colors ${
                             isSelected
-                              ? "bg-[#FF6900] text-white"
-                              : "hover:bg-gray-100 dark:hover:bg-neutral-800/60 text-neutral-900 dark:text-neutral-100"
+                              ? "bg-[#1E293B] dark:bg-slate-700 text-white"
+                              : "hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-900 dark:text-slate-100"
                           }`}
                           onClick={() => setSelectedContactId(contact.id)}
                         >
-                          <div className="w-10 h-10 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center overflow-hidden mr-3 shrink-0">
-                            <span className="text-sm font-bold text-[#FF6900]">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center overflow-hidden mr-3 shrink-0 ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200"}`}>
+                            <span className="text-sm font-bold">
                               {contact.name?.charAt(0)?.toUpperCase() || "U"}
                             </span>
                           </div>
@@ -310,8 +310,8 @@ export default function MessagingInterface() {
             <div className="w-2/3 flex flex-col min-h-0">
               <div className="p-3 px-4 border-b border-gray-200 dark:border-neutral-800 flex items-center justify-between">
                 <div className="flex items-center min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center overflow-hidden mr-3 shrink-0">
-                    <span className="text-sm font-bold text-[#FF6900]">
+                  <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center overflow-hidden mr-3 shrink-0">
+                    <span className="text-sm font-bold text-[#1E293B] dark:text-slate-200">
                       {selectedContact?.name?.charAt(0)?.toUpperCase() || "U"}
                     </span>
                   </div>
@@ -345,8 +345,8 @@ export default function MessagingInterface() {
                       key={message.id}
                       className={`p-3 rounded-2xl max-w-[65%] my-1.5 shadow-sm text-sm ${
                         message.sender === "agent"
-                          ? "bg-[#FF6900] text-white self-end ml-auto rounded-tr-none"
-                          : "bg-gray-100 dark:bg-neutral-800 text-gray-900 dark:text-neutral-100 self-start rounded-tl-none border border-gray-200/50 dark:border-neutral-700/50"
+                          ? "bg-[#1E293B] dark:bg-slate-700 text-white self-end ml-auto rounded-tr-none"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 self-start rounded-tl-none border border-slate-200/50 dark:border-slate-700/50"
                       }`}
                     >
                       <p className="text-[10px] font-semibold opacity-80 mb-0.5">
@@ -379,7 +379,7 @@ export default function MessagingInterface() {
                 </div>
               )}
 
-              <div className="p-3 border-t border-gray-200 dark:border-neutral-800 flex items-center bg-white dark:bg-[#121215]">
+              <div className="p-3 border-t border-gray-200 dark:border-neutral-800 flex items-center bg-white dark:bg-[#1E293B]">
                 <Input
                   aria-label="Reply message"
                   placeholder={
@@ -404,7 +404,7 @@ export default function MessagingInterface() {
                 <Button
                   type="button"
                   disabled={!selectedContact || !newMessage.trim() || sending}
-                  className="ml-2 bg-[#FF6900] hover:bg-[#E05D00] text-white shadow-sm shadow-[#FF6900]/25 transition-colors cursor-pointer disabled:opacity-50"
+                  className="ml-2 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white shadow-sm shadow-slate-900/15 transition-colors cursor-pointer disabled:opacity-50"
                   onClick={handleSendMessage}
                   aria-label="Send reply"
                 >

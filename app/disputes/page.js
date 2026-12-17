@@ -319,130 +319,130 @@ export default function DisputesPage() {
   };
 
   return (
-    <ScrollArea className="bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-16 text-neutral-900 dark:text-neutral-100 transition-colors">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/80">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-neutral-900 dark:text-white tracking-tight">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 Dispute Resolution Center
               </h1>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-bold border border-rose-200 dark:border-rose-900/60">
-                Arbitration Console
+              <span className="text-[0.6875rem] px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-semibold border border-rose-200 dark:border-rose-900/60">
+                Arbitration
               </span>
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Arbitrate guest & host claims, inspect photographic evidence, and execute 1-click settlements.
+            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+              Arbitrate guest & host claims, inspect evidence, and execute settlements
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Button
               onClick={() => setCreateModalOpen(true)}
-              className="bg-[#FF6900] hover:bg-[#E05D00] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm shadow-[#FF6900]/25 transition-all"
+              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 border border-transparent dark:border-slate-600 text-white text-xs font-semibold px-3 py-1.5 h-8 rounded-lg shadow-2xs transition-colors"
             >
-              <Plus className="w-4 h-4 mr-1.5" />
-              Log Incident / Claim
+              <Plus className="w-3.5 h-3.5 mr-1" />
+              Log Claim
             </Button>
             <button
               onClick={loadDisputes}
-              className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] hover:border-[#FF6900]/40 text-neutral-600 dark:text-neutral-400 hover:text-[#FF6900] dark:hover:text-[#FF6900] shadow-sm transition-all"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] hover:border-slate-400 text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white transition-colors cursor-pointer"
               title="Refresh Disputes"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#FF6900]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
 
         {/* KPI Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
               Total Disputes
             </span>
-            <span className="text-2xl font-black text-neutral-900 dark:text-white block">
+            <span className="text-lg font-bold text-slate-900 dark:text-white block tabular-nums">
               {stats?.totalDisputes || 0}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">Lifetime cases</span>
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 block">Lifetime cases</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
               Open & New
             </span>
-            <span className="text-2xl font-black text-amber-500 dark:text-amber-400 block">
+            <span className="text-lg font-bold text-amber-500 dark:text-amber-400 block tabular-nums">
               {stats?.openCount || 0}
             </span>
-            <span className="text-[11px] text-amber-600 dark:text-amber-400 mt-1 block font-medium">
+            <span className="text-[0.625rem] text-amber-600 dark:text-amber-400 block font-medium">
               Awaiting review
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
-              Under Investigation
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
+              Under Review
             </span>
-            <span className="text-2xl font-black text-blue-600 dark:text-blue-400 block">
+            <span className="text-lg font-bold text-slate-900 dark:text-white block tabular-nums">
               {stats?.investigatingCount || 0}
             </span>
-            <span className="text-[11px] text-blue-600 dark:text-blue-400 mt-1 block font-medium">
-              Evidence in review
+            <span className="text-[0.625rem] text-slate-500 dark:text-slate-400 block font-medium">
+              Evidence active
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
-              Urgent Escalations
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
+              Urgent
             </span>
-            <span className="text-2xl font-black text-rose-600 dark:text-rose-400 block">
+            <span className="text-lg font-bold text-rose-600 dark:text-rose-400 block tabular-nums">
               {stats?.urgentCount || 0}
             </span>
-            <span className="text-[11px] text-rose-600 dark:text-rose-400 mt-1 block font-medium flex items-center gap-1">
+            <span className="text-[0.625rem] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1">
               <ShieldAlert className="w-3 h-3" />
               Immediate action
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-0.5">
               Disputed Volume
             </span>
-            <span className="text-2xl font-black text-[#FF6900] block truncate">
+            <span className="text-lg font-bold text-slate-900 dark:text-white block truncate tabular-nums">
               {formatCurrency(stats?.totalDisputedAmount)}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">Value under arbitration</span>
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 block">Under arbitration</span>
           </div>
         </div>
 
         {/* Filter Toolbar */}
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white dark:bg-[#121215] p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+        <div className="flex flex-col sm:flex-row gap-2 items-center justify-between bg-white dark:bg-[#1E293B] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Search by Dispute ID, User, or Property..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-8 bg-neutral-50 dark:bg-neutral-900/80 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white text-xs rounded-xl"
+              className="pl-8 pr-8 h-8 bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Status:</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Status:</span>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 font-medium outline-none cursor-pointer"
+                className="h-8 bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-700 dark:text-slate-200 font-medium outline-none cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="OPEN">Open</option>
@@ -454,11 +454,11 @@ export default function DisputesPage() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Priority:</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Priority:</span>
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 font-medium outline-none cursor-pointer"
+                className="h-8 bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-700 dark:text-slate-200 font-medium outline-none cursor-pointer"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="URGENT">Urgent</option>
@@ -471,25 +471,25 @@ export default function DisputesPage() {
         </div>
 
         {/* Disputes Table */}
-        <div className="bg-white dark:bg-[#121215] rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm">
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-neutral-50/80 dark:bg-neutral-900/80 border-b border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-[#0F172A]/80 border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-[0.6875rem] font-semibold uppercase tracking-wider">
                 <tr>
-                  <th className="py-3.5 px-4">Dispute ID & Case</th>
-                  <th className="py-3.5 px-4">Raised By</th>
-                  <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Claimed Amount</th>
-                  <th className="py-3.5 px-4">Priority</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Arbitration</th>
+                  <th className="py-2 px-3">Dispute ID & Case</th>
+                  <th className="py-2 px-3">Raised By</th>
+                  <th className="py-2 px-3">Category</th>
+                  <th className="py-2 px-3">Claimed Amount</th>
+                  <th className="py-2 px-3">Priority</th>
+                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3 text-right">Arbitration</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
                 {loading ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-neutral-400">
-                      <RefreshCw className="w-6 h-6 animate-spin text-[#FF6900] mx-auto mb-2" />
+                      <RefreshCw className="w-6 h-6 animate-spin text-[#1E293B] dark:text-slate-200 mx-auto mb-2" />
                       Loading dispute claims...
                     </td>
                   </tr>
@@ -503,7 +503,7 @@ export default function DisputesPage() {
                   disputes.map((dsp) => (
                     <tr key={dsp._id} className="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/30 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-mono font-bold text-[#FF6900] text-xs">
+                        <div className="font-mono font-bold text-[#1E293B] dark:text-slate-200 text-xs">
                           {dsp.disputeId}
                         </div>
                         <div className="font-semibold text-neutral-900 dark:text-white text-sm mt-0.5 line-clamp-1">
@@ -573,7 +573,7 @@ export default function DisputesPage() {
 
           {/* Disputes Pagination */}
           {pagination.total > 0 && (
-            <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-[#121215] border-t border-neutral-200 dark:border-neutral-800 rounded-b-2xl">
+            <div className="flex items-center justify-between px-3 py-2 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-700/80 rounded-b-xl">
               <span className="text-xs text-neutral-500 dark:text-neutral-400">
                 Showing {(page - 1) * pagination.limit + 1} to{" "}
                 {Math.min(page * pagination.limit, pagination.total)} of {pagination.total} disputes
@@ -611,11 +611,11 @@ export default function DisputesPage() {
 
         {/* DISPUTE INVESTIGATION & RESOLUTION MODAL */}
         <Dialog open={detailModalOpen} onOpenChange={setDetailModalOpen}>
-          <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
-            <DialogHeader className="border-b border-neutral-100 dark:border-neutral-800/80 pb-3">
+          <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+            <DialogHeader className="border-b border-slate-100 dark:border-slate-700/80 pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-mono font-bold text-[#FF6900]">
+                  <span className="text-xs font-mono font-bold text-[#1E293B] dark:text-slate-200">
                     {selectedDispute?.disputeId}
                   </span>
                   <DialogTitle className="text-lg font-bold text-neutral-900 dark:text-white mt-0.5">
@@ -648,7 +648,7 @@ export default function DisputesPage() {
                     <span className="text-[10px] uppercase font-semibold text-neutral-400 dark:text-neutral-500 block">
                       Disputed Value
                     </span>
-                    <span className="text-base font-black text-[#FF6900] block mt-0.5">
+                    <span className="text-base font-black text-[#1E293B] dark:text-white block mt-0.5">
                       {formatCurrency(selectedDispute.disputedAmount)}
                     </span>
                   </div>
@@ -790,11 +790,11 @@ export default function DisputesPage() {
                 {!["RESOLVED_REFUND_CUSTOMER", "RESOLVED_PAYOUT_OWNER", "RESOLVED_SPLIT", "DISMISSED"].includes(selectedDispute.status) ? (
                   <form
                     onSubmit={handleResolveDispute}
-                    className="p-4 rounded-xl border-2 border-[#FF6900]/30 bg-[#FFF1E6]/20 dark:bg-[#FF6900]/5 space-y-3"
+                    className="p-4 rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-800/50 space-y-3"
                   >
                     <div className="flex items-center gap-2">
-                      <Scale className="w-4 h-4 text-[#FF6900]" />
-                      <span className="font-bold text-neutral-900 dark:text-white text-sm">
+                      <Scale className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
+                      <span className="font-bold text-slate-900 dark:text-white text-sm">
                         Execute 1-Click Resolution
                       </span>
                     </div>
@@ -824,8 +824,8 @@ export default function DisputesPage() {
                           }}
                           className={`p-2.5 rounded-xl font-bold text-center text-xs transition-all cursor-pointer ${
                             resolutionAction === act.id
-                              ? "bg-[#FF6900] text-white shadow-sm"
-                              : "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-[#FF6900]/40"
+                              ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-sm"
+                              : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400"
                           }`}
                         >
                           {act.label}
@@ -880,7 +880,7 @@ export default function DisputesPage() {
                     <Button
                       type="submit"
                       disabled={resolving}
-                      className="w-full bg-[#FF6900] hover:bg-[#E05D00] text-white font-bold h-10 shadow-sm"
+                      className="w-full bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white font-bold h-10 shadow-sm"
                     >
                       {resolving ? "Executing Ruling..." : `Confirm Settlement Ruling [${resolutionAction}]`}
                     </Button>
@@ -907,10 +907,10 @@ export default function DisputesPage() {
 
         {/* CREATE DISPUTE MODAL */}
         <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
-          <DialogContent className="sm:max-w-lg bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
+          <DialogContent className="sm:max-w-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                <Plus className="w-5 h-5 text-[#FF6900]" />
+              <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Plus className="w-5 h-5 text-[#1E293B] dark:text-slate-200" />
                 Log Dispute / Platform Incident
               </DialogTitle>
             </DialogHeader>
@@ -1075,7 +1075,7 @@ export default function DisputesPage() {
                 <Button
                   type="submit"
                   disabled={creating}
-                  className="bg-[#FF6900] hover:bg-[#E05D00] text-white font-bold"
+                  className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white font-bold"
                 >
                   {creating ? "Submitting..." : "Log Dispute"}
                 </Button>

@@ -235,25 +235,25 @@ export default function ReelsYieldEnginePage() {
   }, [weekendRange]);
 
   return (
-    <ScrollArea className="w-full h-[calc(100vh-64px)] bg-[#FAFAFA] dark:bg-[#09090B] text-neutral-900 dark:text-neutral-100 transition-colors">
-      <div className="w-full max-w-[1600px] mx-auto p-3.5 sm:p-6 lg:p-8 pb-16 space-y-5 sm:space-y-6">
+    <ScrollArea className="w-full h-[calc(100vh-44px)] bg-[#F8FAFC] dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 pb-6 space-y-2.5">
       {/* 1. Header & Yield Title */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-3 border-b border-neutral-200 dark:border-neutral-800">
         <div className="min-w-0">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-[#ff6900] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[#1E293B] dark:text-slate-100 shrink-0">
               <Film className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                   Reels &amp; Yield Engine
                 </h1>
-                <Badge className="bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 text-[11px] font-semibold px-2 py-0.5 whitespace-normal text-left">
+                <Badge className="bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold px-2 py-0.5 whitespace-normal text-left">
                   Airbnb &amp; Booking.com Algorithmic Yield
                 </Badge>
               </div>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Unified Property &amp; Reel Promotion with Weekend Vacancy Intelligence. Unsold inventory is automatically boosted to maximize revenue.
               </p>
             </div>
@@ -265,17 +265,17 @@ export default function ReelsYieldEnginePage() {
           <button
             type="button"
             onClick={() => setBoostDialogOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold shadow-md shadow-orange-500/20 transition-all cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
           >
-            <Zap className="w-4 h-4 fill-white shrink-0" />
-            <span>1-Click Weekend Boost</span>
+            <Zap className="w-3.5 h-3.5 fill-current shrink-0" />
+            <span>1-Click Boost</span>
           </button>
 
           <button
             type="button"
             onClick={loadReels}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-xs font-semibold transition-all cursor-pointer disabled:opacity-60"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -285,124 +285,124 @@ export default function ReelsYieldEnginePage() {
             type="button"
             onClick={handleSaveChanges}
             disabled={saving || !hasUnsavedChanges}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shadow-2xs cursor-pointer ${
               hasUnsavedChanges
-                ? "bg-[#ff6900] hover:bg-[#e05d00] text-white shadow-orange-500/25 animate-pulse"
-                : "bg-neutral-200 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 cursor-not-allowed"
+                ? "bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white"
+                : "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"
             }`}
           >
-            <Save className="w-4 h-4 shrink-0" />
-            <span>{saving ? "Saving..." : hasUnsavedChanges ? "Save Reel Order*" : "Order Saved"}</span>
+            <Save className="w-3.5 h-3.5 shrink-0" />
+            <span>{saving ? "Saving..." : hasUnsavedChanges ? "Save Order*" : "Saved"}</span>
           </button>
         </div>
       </div>
 
       {/* 2. Yield KPI Analytics Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-3.5">
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/80 dark:border-neutral-800 shadow-2xs min-w-0">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 truncate">Active Reels</span>
-            <Film className="w-4 h-4 text-neutral-400 shrink-0" />
+            <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">Active Reels</span>
+            <Film className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-black text-neutral-900 dark:text-white">
+          <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tabular-nums">
               {stats.total}
             </span>
-            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">stays with video</span>
+            <span className="text-[0.625rem] text-slate-500 dark:text-slate-400">with video</span>
           </div>
         </div>
 
         {/* Weekend Vacant */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-red-50/70 dark:bg-red-950/20 border border-red-200/60 dark:border-red-900/40 shadow-2xs min-w-0">
+        <div className="p-2.5 rounded-xl bg-red-50/70 dark:bg-red-950/20 border border-red-200/60 dark:border-red-900/40 shadow-2xs min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5 truncate">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping inline-block shrink-0" />
-              <span className="truncate">Vacant This Weekend</span>
+            <span className="text-[0.6875rem] font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5 truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping inline-block shrink-0" />
+              <span className="truncate">Vacant Weekend</span>
             </span>
-            <Calendar className="w-4 h-4 text-red-500 shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-red-500 shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-black text-red-600 dark:text-red-400">
+          <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-lg font-bold text-red-600 dark:text-red-400 tabular-nums">
               {stats.vacant}
             </span>
-            <span className="text-[10px] text-red-600/80 dark:text-red-400/80 font-medium">unreserved stays</span>
+            <span className="text-[0.625rem] text-red-600/80 dark:text-red-400/80 font-medium">unreserved</span>
           </div>
-          <div className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
+          <div className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">
             {formattedWeekendDates}
           </div>
         </div>
 
         {/* Weekend Booked */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 shadow-2xs min-w-0">
+        <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 shadow-2xs min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 truncate">
-              Booked This Weekend
+            <span className="text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400 truncate">
+              Booked Weekend
             </span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+          <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {stats.booked}
             </span>
-            <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-medium">sold out</span>
+            <span className="text-[0.625rem] text-emerald-600/80 dark:text-emerald-400/80 font-medium">sold out</span>
           </div>
-          <div className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
-            High occupancy verified
+          <div className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">
+            Verified occupancy
           </div>
         </div>
 
         {/* Pinned Overrides */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200/80 dark:border-neutral-800 shadow-2xs min-w-0">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 truncate">Pinned to Top</span>
-            <Pin className="w-4 h-4 text-blue-500 shrink-0" />
+            <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">Pinned to Top</span>
+            <Pin className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300 shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-black text-neutral-900 dark:text-white">
+          <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tabular-nums">
               {stats.pinned}
             </span>
-            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">top override</span>
+            <span className="text-[0.625rem] text-slate-500 dark:text-slate-400">top override</span>
           </div>
-          <div className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400 truncate">Guaranteed #1 slots</div>
+          <div className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">Priority #1 slots</div>
         </div>
 
         {/* Promoted Stays */}
-        <div className="col-span-2 sm:col-span-1 p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 shadow-2xs min-w-0">
+        <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-amber-600 dark:text-amber-400 truncate">
-              Property Spotlight
+            <span className="text-[0.6875rem] font-bold text-slate-700 dark:text-slate-200 truncate">
+              Spotlight
             </span>
-            <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl font-black text-amber-600 dark:text-amber-400">
+          <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-lg font-bold text-slate-900 dark:text-white tabular-nums">
               {stats.promoted}
             </span>
-            <span className="text-[11px] text-amber-600/80 dark:text-amber-400/80 font-medium">promoted stays</span>
+            <span className="text-[0.625rem] text-slate-500 dark:text-slate-400 font-medium">promoted</span>
           </div>
-          <div className="mt-1 text-[10px] text-neutral-500 dark:text-neutral-400 truncate">Inherited into reels</div>
+          <div className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">Inherited into reels</div>
         </div>
       </div>
 
       {/* 3. Search and Status Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <ScrollArea className="w-full min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 pb-2.5 md:pb-2 w-max">
+          <div className="flex items-center gap-1 pb-1.5 w-max">
             {[
               { id: "all", label: `All (${reels.length})` },
-              { id: "vacant", label: `🔴 Vacant Weekend (${stats.vacant})` },
-              { id: "booked", label: `🟢 Booked Weekend (${stats.booked})` },
-              { id: "pinned", label: `📌 Pinned (${stats.pinned})` },
-              { id: "promoted", label: `⭐ Promoted (${stats.promoted})` },
+              { id: "vacant", label: `Vacant Weekend (${stats.vacant})` },
+              { id: "booked", label: `Booked Weekend (${stats.booked})` },
+              { id: "pinned", label: `Pinned (${stats.pinned})` },
+              { id: "promoted", label: `Promoted (${stats.promoted})` },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
                   statusFilter === tab.id
-                    ? "bg-[#ff6900] text-white shadow-xs"
-                    : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs"
+                    : "bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800"
                 }`}
               >
                 {tab.label}
@@ -412,22 +412,22 @@ export default function ReelsYieldEnginePage() {
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
 
-        <div className="relative w-full md:w-64 lg:w-72 shrink-0">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+        <div className="relative w-full md:w-64 shrink-0">
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search stay by name, location, or type..."
-            className="pl-8 text-xs rounded-xl border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400"
+            placeholder="Search stay..."
+            className="pl-8 h-8 text-xs rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
           />
         </div>
       </div>
 
       {/* 4. Main Interactive Reel Ranking Section (Responsive Cards on Mobile + Scrollable Table on Desktop) */}
-      <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] overflow-hidden shadow-sm w-full">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] overflow-hidden shadow-sm w-full">
         {loading ? (
           <div className="p-16 flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 rounded-full border-2 border-neutral-300 dark:border-neutral-700 border-t-[#ff6900] animate-spin" />
+            <div className="w-8 h-8 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-[#1E293B] dark:border-t-slate-100 animate-spin" />
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium text-center">
               Loading dynamic reels &amp; weekend yield occupancy...
             </span>
@@ -453,7 +453,7 @@ export default function ReelsYieldEnginePage() {
                       reel.isReelPinned
                         ? "bg-blue-50/40 dark:bg-blue-950/20"
                         : reel.isWeekendVacant
-                        ? "bg-orange-50/25 dark:bg-orange-950/10"
+                        ? "bg-slate-100/70 dark:bg-slate-800/40"
                         : ""
                     }`}
                   >
@@ -463,7 +463,7 @@ export default function ReelsYieldEnginePage() {
                           reel.isReelPinned
                             ? "bg-blue-600 text-white shadow-xs"
                             : isTopRanked
-                            ? "bg-gradient-to-tr from-amber-500 to-[#ff6900] text-white shadow-xs"
+                            ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-xs"
                             : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
                         }`}
                       >
@@ -499,7 +499,7 @@ export default function ReelsYieldEnginePage() {
                           <span className="font-bold text-neutral-900 dark:text-white text-sm leading-tight truncate">
                             {reel.name}
                           </span>
-                          <Badge className="bg-neutral-900 text-white dark:bg-neutral-800 dark:text-amber-300 border border-transparent dark:border-neutral-700 font-mono font-bold text-[10px] px-2 py-0.5 shrink-0">
+                          <Badge className="bg-[#1E293B] text-white dark:bg-slate-900 dark:text-slate-100 border border-transparent dark:border-slate-700 font-mono font-bold text-[10px] px-2 py-0.5 shrink-0">
                             {reel.effectiveScore} pts
                           </Badge>
                         </div>
@@ -626,7 +626,7 @@ export default function ReelsYieldEnginePage() {
                           reel.isReelPinned
                             ? "bg-blue-50/30 dark:bg-blue-950/20"
                             : reel.isWeekendVacant
-                            ? "bg-orange-50/20 dark:bg-orange-950/10"
+                            ? "bg-slate-100/60 dark:bg-slate-800/40"
                             : ""
                         }`}
                       >
@@ -637,7 +637,7 @@ export default function ReelsYieldEnginePage() {
                               reel.isReelPinned
                                 ? "bg-blue-600 text-white shadow-xs"
                                 : isTopRanked
-                                ? "bg-gradient-to-tr from-amber-500 to-[#ff6900] text-white shadow-xs"
+                                ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-xs"
                                 : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
                             }`}
                           >
@@ -675,7 +675,7 @@ export default function ReelsYieldEnginePage() {
                         {/* Stay & Category */}
                         <td className="py-3.5 px-3.5">
                           <div className="flex flex-col gap-1 max-w-[210px]">
-                            <span className="font-bold text-neutral-900 dark:text-white line-clamp-1 leading-tight text-xs hover:text-[#ff6900] transition-colors">
+                            <span className="font-bold text-slate-900 dark:text-white line-clamp-1 leading-tight text-xs hover:text-[#1E293B] dark:hover:text-slate-200 transition-colors">
                               {reel.name}
                             </span>
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -722,7 +722,7 @@ export default function ReelsYieldEnginePage() {
                                 {reel.totalBookingsCount} bookings
                               </span>
                               {reel.totalBookingsCount >= 3 && (
-                                <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                                <Flame className="w-3.5 h-3.5 text-[#1E293B] dark:text-slate-200 fill-current" />
                               )}
                             </div>
                             <span className="text-[10px] text-neutral-500 dark:text-neutral-400">
@@ -734,7 +734,7 @@ export default function ReelsYieldEnginePage() {
                         {/* Yield Score */}
                         <td className="py-3.5 px-3.5">
                           <div className="flex flex-col gap-0.5">
-                            <Badge className="bg-neutral-900 text-white dark:bg-neutral-800 dark:text-amber-300 border border-transparent dark:border-neutral-700 font-mono font-bold text-xs px-2 py-0.5 w-fit shadow-2xs">
+                            <Badge className="bg-[#1E293B] text-white dark:bg-slate-900 dark:text-slate-100 border border-transparent dark:border-slate-700 font-mono font-bold text-xs px-2 py-0.5 w-fit shadow-2xs">
                               {reel.effectiveScore} pts
                             </Badge>
                             <span className="text-[9px] text-neutral-500 dark:text-neutral-400">
@@ -828,16 +828,16 @@ export default function ReelsYieldEnginePage() {
         <DialogContent className="sm:max-w-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-neutral-900 dark:text-white">
-              <Zap className="w-5 h-5 text-orange-500 fill-orange-500" />
+              <Zap className="w-5 h-5 text-[#1E293B] dark:text-slate-200 fill-current" />
               1-Click Weekend Vacancy Boost
             </DialogTitle>
-            <DialogDescription className="text-xs text-neutral-500 dark:text-neutral-400">
+            <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
               Apply a dynamic priority surge to all properties with reels that currently have zero confirmed reservations for the upcoming weekend ({formattedWeekendDates}).
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2 text-xs">
-            <div className="p-3 rounded-xl bg-orange-50/70 dark:bg-orange-950/20 border border-orange-200/60 dark:border-orange-900/40 text-orange-800 dark:text-orange-300">
+            <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
               <span className="font-bold">Yield Management Principle:</span> Every unsold weekend night is perishable revenue. Boosting vacant stays ensures potential travelers scrolling reels discover and book them first.
             </div>
 
@@ -880,9 +880,9 @@ export default function ReelsYieldEnginePage() {
               type="button"
               onClick={handleExecuteBoost}
               disabled={boosting}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#ff6900] hover:bg-[#e05d00] text-white shadow-md shadow-orange-500/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white shadow-md shadow-slate-900/15 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
-              <Zap className="w-3.5 h-3.5 fill-white" />
+              <Zap className="w-3.5 h-3.5 fill-current" />
               <span>{boosting ? "Applying Boost..." : "Apply Boost to Vacant Stays"}</span>
             </button>
           </DialogFooter>

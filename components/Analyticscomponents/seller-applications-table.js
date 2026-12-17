@@ -28,7 +28,7 @@ export default function SellerApplicationsTable() {
   }, [dispatch]);
 
   return (
-    <div className="w-full rounded-lg border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-3 mt-4 relative transition-colors">
+    <div className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] p-3 mt-4 relative transition-colors">
       <div className="flex w-full items-center justify-between ">
         <Tabs
           defaultValue="seller"
@@ -38,8 +38,8 @@ export default function SellerApplicationsTable() {
           <TabsList className="grid w-[600px] grid-cols-2 mb-4 bg-transparent">
             <TabsTrigger
               value="seller"
-              className={`text-sm border-0 rounded-none font-medium text-gray-900 dark:text-white ${
-                activeTab === "seller" ? "border-b-2 border-[#FF6900]" : ""
+              className={`text-sm border-0 rounded-none font-medium text-slate-900 dark:text-white ${
+                activeTab === "seller" ? "border-b-2 border-[#1E293B] dark:border-slate-200" : ""
               }`}
             >
               Latest Seller Applications
@@ -50,7 +50,7 @@ export default function SellerApplicationsTable() {
             <Button
               onClick={() => router.push("/product-seller")}
               variant="default"
-              className="bg-[#FF6900] hover:bg-[#FF6900] cursor-pointer text-white"
+              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 cursor-pointer text-white"
             >
               View all
             </Button>
@@ -138,7 +138,7 @@ export default function SellerApplicationsTable() {
                                 `/product-seller/profile/${application?._id}`
                               )
                             }
-                            className="text-[#FF6900] hover:underline cursor-pointer font-medium"
+                            className="text-[#1E293B] dark:text-slate-200 hover:underline cursor-pointer font-medium"
                           >
                             View Profile
                           </span>

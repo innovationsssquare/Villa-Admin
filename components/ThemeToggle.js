@@ -15,7 +15,7 @@ export default function ThemeToggle({ className = "", compact = false }) {
   if (!mounted) {
     return (
       <div
-        className={`w-9 h-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/50 flex items-center justify-center opacity-60 ${className}`}
+        className={`h-7 w-7 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/60 flex items-center justify-center opacity-60 ${className}`}
       />
     );
   }
@@ -26,24 +26,24 @@ export default function ThemeToggle({ className = "", compact = false }) {
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
       type="button"
-      className={`relative group flex items-center justify-center p-2 rounded-xl border transition-all duration-300 cursor-pointer ${
+      className={`relative group flex items-center justify-center h-7 px-2 rounded-md border transition-colors duration-200 cursor-pointer ${
         isDark
-          ? "bg-neutral-900/90 hover:bg-neutral-800 border-neutral-800 text-amber-400 hover:text-amber-300 hover:border-amber-400/40 shadow-sm"
-          : "bg-white hover:bg-neutral-50 border-neutral-200 text-neutral-700 hover:text-[#FF6900] hover:border-[#FF6900]/40 shadow-sm"
+          ? "bg-[#0F172A]/80 hover:bg-slate-800 border-slate-700 text-slate-200 hover:text-white hover:border-slate-600"
+          : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700 hover:text-[#1E293B] hover:border-slate-300"
       } ${className}`}
       title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
-      <div className="relative w-5 h-5 flex items-center justify-center">
+      <div className="relative w-3.5 h-3.5 flex items-center justify-center">
         {isDark ? (
-          <Moon className="w-4 h-4 text-amber-400 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+          <Moon className="w-3.5 h-3.5 text-slate-200" />
         ) : (
-          <Sun className="w-4 h-4 text-[#FF6900] transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110" />
+          <Sun className="w-3.5 h-3.5 text-[#1E293B]" />
         )}
       </div>
 
       {!compact && (
-        <span className="hidden lg:inline-block ml-2 text-xs font-semibold tracking-wide capitalize select-none text-neutral-700 dark:text-neutral-300">
+        <span className="hidden lg:inline-block ml-1.5 text-xs font-medium select-none text-slate-700 dark:text-slate-300">
           {isDark ? "Dark" : "Light"}
         </span>
       )}

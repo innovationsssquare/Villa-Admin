@@ -35,8 +35,8 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
 
   if (isLoading) {
     return (
-      <div className="bg-card dark:bg-[#121215] rounded-xl border border-border dark:border-neutral-800 overflow-hidden h-[50vh] flex justify-center items-center">
-        <div className="p-8 text-center text-muted-foreground dark:text-neutral-400">
+      <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden h-[45vh] flex justify-center items-center">
+        <div className="p-6 text-center text-slate-500 dark:text-slate-400">
           <span className="loader2"></span>
         </div>
       </div>
@@ -45,8 +45,8 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
 
   if (safeBookings.length === 0) {
     return (
-      <div className="bg-card dark:bg-[#121215] rounded-xl border border-border dark:border-neutral-800 overflow-hidden">
-        <div className="p-8 text-center text-muted-foreground dark:text-neutral-400">
+      <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden">
+        <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
           No bookings found matching your filters.
         </div>
       </div>
@@ -54,11 +54,11 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
   }
 
   return (
-    <div className="bg-card dark:bg-[#121215] rounded-xl border border-border dark:border-neutral-800 overflow-hidden shadow-sm">
+    <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-2xs">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/50 dark:bg-neutral-900/60 hover:bg-muted/50 dark:hover:bg-neutral-900/60 border-b border-border dark:border-neutral-800">
+            <TableRow className="bg-slate-50 dark:bg-[#0F172A]/70 hover:bg-slate-50 dark:hover:bg-[#0F172A]/70 border-b border-slate-200 dark:border-slate-700/80">
               <TableHead className="font-semibold">Booking ID</TableHead>
               <TableHead className="font-semibold">Property</TableHead>
               <TableHead className="font-semibold">Customer</TableHead>
@@ -83,23 +83,23 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
               return (
                 <TableRow
                   key={booking?._id || `booking-${idx}`}
-                  className="group hover:bg-muted/40 dark:hover:bg-neutral-800/40 border-b border-border dark:border-neutral-800/60"
+                  className="group hover:bg-slate-50/80 dark:hover:bg-slate-800/60 border-b border-slate-100 dark:border-slate-700/60"
                 >
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="font-mono text-xs text-slate-700 dark:text-slate-300">
                     {idStr}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-md bg-primary/10 text-primary">
+                      <div className="p-1.5 rounded-md bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70">
                         {propertyIcons[booking?.propertyType] || (
-                          <Building2 className="h-4 w-4" />
+                          <Building2 className="h-3.5 w-3.5" />
                         )}
                       </div>
                       <div>
-                        <div className="font-medium text-sm">
+                        <div className="font-semibold text-xs text-slate-900 dark:text-white leading-tight">
                           {booking?.propertyType || "Property"}
                         </div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                           {unitsCount} {unitsCount === 1 ? "unit" : "units"}
                         </div>
                       </div>
@@ -107,29 +107,29 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
                   </TableCell>
                   <TableCell>
                     <div>
-                      <div className="font-medium text-sm">
+                      <div className="font-medium text-xs text-slate-900 dark:text-white leading-tight">
                         {booking?.customerDetails?.firstName || ""}{" "}
                         {booking?.customerDetails?.lastName || "Guest"}
                       </div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                         {booking?.customerDetails?.email || ""}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm">
-                      <div>
+                    <div className="text-xs leading-tight tabular-nums">
+                      <div className="text-slate-800 dark:text-slate-200">
                         {checkInDate && !isNaN(checkInDate) ? format(checkInDate, "MMM dd, yyyy") : "-"}
                       </div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                         to {checkOutDate && !isNaN(checkOutDate) ? format(checkOutDate, "MMM dd, yyyy") : "-"}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-sm">
+                    <div className="flex items-center gap-1 text-xs">
+                      <Users className="h-3 w-3 text-slate-400" />
+                      <span className="tabular-nums">
                         {booking?.guests?.adults || 0}A
                         {(booking?.guests?.children || 0) > 0 &&
                           `, ${booking.guests.children}C`}
@@ -137,15 +137,15 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div>
-                      <div className="font-semibold text-sm">
+                    <div className="tabular-nums">
+                      <div className="font-semibold text-xs text-slate-900 dark:text-white">
                         {formatCurrency(
                           booking?.pricing?.totalAmount || 0,
                           booking?.pricing?.currency || "INR"
                         )}
                       </div>
                       {booking?.coupon?.applied && (
-                        <div className="text-xs text-success">
+                        <div className="text-[0.6875rem] text-emerald-600 dark:text-emerald-400">
                           -{formatCurrency(booking?.coupon?.discountAmount || 0)}
                         </div>
                       )}
@@ -162,8 +162,8 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
                       variant="outline"
                       className={
                         booking?.bookingMode === "online"
-                          ? "bg-primary/10 text-primary border-primary/30"
-                          : "bg-secondary text-secondary-foreground"
+                          ? "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-600 text-[0.6875rem]"
+                          : "bg-slate-50 dark:bg-[#0F172A] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 text-[0.6875rem]"
                       }
                     >
                       {booking?.bookingMode || "standard"}
@@ -174,9 +174,9 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
                       onClick={() => onViewBooking && onViewBooking(booking)}
                       variant="ghost"
                       size="sm"
-                      className="h-8 w-8 p-0"
+                      className="h-7 w-7 p-0 cursor-pointer"
                     >
-                      <Eye className="h-4 w-4" />
+                      <Eye className="h-3.5 w-3.5" />
                     </Button>
                   </TableCell>
                 </TableRow>

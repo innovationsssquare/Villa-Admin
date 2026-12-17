@@ -8,10 +8,10 @@ import { Sparkles } from "lucide-react";
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-neutral-950 via-[#14110E] to-black flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen w-full bg-gradient-to-br from-slate-950 via-[#0F172A] to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Subtle Background Lighting */}
-      <div className="absolute top-1/4 -left-20 w-96 h-96 bg-[#FF6900]/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-[#EA580C]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 -left-20 w-96 h-96 bg-slate-400/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-slate-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-md w-full relative z-10">
         {/* Brand Header */}
@@ -24,14 +24,14 @@ export default function SignInPage() {
             className="h-9 w-auto object-contain"
             priority
           />
-          <span className="text-[11px] font-semibold tracking-widest text-[#FF6900] uppercase mt-2">
+          <span className="text-[11px] font-semibold tracking-widest text-slate-300 uppercase mt-2">
             Admin Portal
           </span>
         </div>
 
 
         {/* Card */}
-        <div className="bg-white/95 dark:bg-[#121215]/95 backdrop-blur-xl rounded-3xl p-7 shadow-2xl border border-white/20 dark:border-neutral-800">
+        <div className="bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-xl rounded-3xl p-7 shadow-2xl border border-white/20 dark:border-slate-700">
           <AdminLoginForm />
         </div>
 

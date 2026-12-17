@@ -417,37 +417,37 @@ export default function OwnerDetailsClient() {
   return (
     <>
       {singleloading ? (
-        <div className="flex flex-col w-full h-[calc(100vh-64px)] justify-center items-center gap-3 bg-neutral-50 dark:bg-[#09090B]">
-          <Loader2 className="w-8 h-8 animate-spin text-[#FF6900]" />
-          <p className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
+        <div className="flex flex-col w-full h-[calc(100vh-44px)] justify-center items-center gap-3 bg-slate-50 dark:bg-[#0F172A]">
+          <Loader2 className="w-8 h-8 animate-spin text-[#1E293B] dark:text-slate-200" />
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             Loading Owner Details...
           </p>
         </div>
       ) : (
-        <ScrollArea className="w-full h-[calc(100vh-64px)] bg-neutral-50/70 dark:bg-[#09090B] transition-colors">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <ScrollArea className="w-full h-[calc(100vh-44px)] bg-[#F8FAFC] dark:bg-[#0F172A] transition-colors">
+          <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
 
             {/* Top Navigation & Breadcrumbs */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => router.back()}
-                  className="h-8 px-2.5 gap-1.5 rounded-lg border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
+                  className="h-7 px-2 gap-1 rounded-md border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Back</span>
                 </Button>
-                <ChevronRight className="h-4 w-4 text-neutral-400" />
+                <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
                 <span
                   onClick={() => router.push("/property-owner")}
                   className="hover:underline cursor-pointer"
                 >
                   Property Owners
                 </span>
-                <ChevronRight className="h-4 w-4 text-neutral-400" />
-                <span className="font-semibold text-neutral-900 dark:text-white truncate max-w-[200px]">
+                <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                <span className="font-semibold text-slate-900 dark:text-white truncate max-w-[200px]">
                   {singleowner?.name || "Owner Profile"}
                 </span>
               </div>
@@ -457,29 +457,26 @@ export default function OwnerDetailsClient() {
                 variant="outline"
                 size="sm"
                 onClick={() => dispatch(fetchownerbyid(id))}
-                className="h-8 px-3 gap-1.5 rounded-lg border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-700 dark:text-neutral-300 hover:text-[#FF6900] transition-colors"
+                className="h-7 px-2.5 gap-1 rounded-md border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs transition-colors"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Refresh Data</span>
+                <RefreshCw className="h-3 w-3" />
+                <span className="hidden sm:inline">Refresh</span>
               </Button>
             </div>
 
-            {/* Profile Hero Header Card */}
-            <div className="relative rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] p-6 shadow-sm overflow-hidden">
-              {/* Subtle Ambient Glow */}
-              <div className="absolute top-0 right-0 w-80 h-40 bg-gradient-to-bl from-[#FF6900]/10 via-transparent to-transparent pointer-events-none" />
-
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+            {/* Compact Profile Header Card */}
+            <div className="relative rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-3.5 shadow-2xs overflow-hidden">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                 {/* Left Profile Info */}
-                <div className="flex items-start sm:items-center gap-4">
+                <div className="flex items-start sm:items-center gap-3 min-w-0">
                   <div className="relative shrink-0">
-                    <Avatar className="h-20 w-20 rounded-2xl ring-2 ring-neutral-200 dark:ring-neutral-700 shadow-md">
+                    <Avatar className="h-12 w-12 rounded-xl ring-1 ring-slate-200 dark:ring-slate-700">
                       <AvatarImage
                         src={singleowner?.profilePic || "/placeholder.svg"}
                         alt={singleowner?.name || "Owner"}
                         className="object-cover"
                       />
-                      <AvatarFallback className="rounded-2xl text-lg font-bold bg-[#FF6900]/10 text-[#FF6900]">
+                      <AvatarFallback className="rounded-xl text-sm font-bold bg-slate-100 dark:bg-[#0F172A] text-[#1E293B] dark:text-slate-100">
                         {singleowner?.name?.slice(0, 2)?.toUpperCase() || "OW"}
                       </AvatarFallback>
                     </Avatar>
@@ -487,7 +484,7 @@ export default function OwnerDetailsClient() {
                     {/* Status Dot */}
                     <div
                       className={cn(
-                        "absolute -bottom-1 -right-1 p-1 rounded-full border-2 border-white dark:border-[#121215]",
+                        "absolute -bottom-1 -right-1 p-0.5 rounded-full border-2 border-white dark:border-[#1E293B]",
                         singleowner?.isVerified
                           ? "bg-emerald-500 text-white"
                           : "bg-amber-500 text-white"
@@ -495,52 +492,52 @@ export default function OwnerDetailsClient() {
                       title={singleowner?.isVerified ? "Verified" : "Pending Verification"}
                     >
                       {singleowner?.isVerified ? (
-                        <Check className="h-3 w-3 stroke-[3]" />
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
                       ) : (
-                        <Clock className="h-3 w-3 stroke-[3]" />
+                        <Clock className="h-2.5 w-2.5 stroke-[3]" />
                       )}
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
                         {singleowner?.name || "Unnamed Host"}
                       </h1>
                       <Badge
                         variant="outline"
-                        className="capitalize border-neutral-300 dark:border-neutral-700 font-semibold text-xs text-neutral-700 dark:text-neutral-300"
+                        className="capitalize border-slate-300 dark:border-slate-600 font-semibold text-[0.6875rem] px-1.5 py-0 text-slate-700 dark:text-slate-300"
                       >
                         {singleowner?.role || "Property Owner"}
                       </Badge>
                       {singleowner?.isVerified ? (
-                        <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-transparent gap-1 font-semibold text-xs">
-                          <ShieldCheck className="h-3.5 w-3.5" />
+                        <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white border-transparent gap-1 font-semibold text-[0.6875rem] px-1.5 py-0">
+                          <ShieldCheck className="h-3 w-3" />
                           Verified Host
                         </Badge>
                       ) : (
-                        <Badge className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60 gap-1 font-semibold text-xs">
-                          <ShieldOff className="h-3.5 w-3.5" />
+                        <Badge className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60 gap-1 font-semibold text-[0.6875rem] px-1.5 py-0">
+                          <ShieldOff className="h-3 w-3" />
                           Unverified
                         </Badge>
                       )}
                     </div>
 
                     {/* Contact details row */}
-                    <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Mail className="h-3.5 w-3.5 text-neutral-400" />
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                      <div className="inline-flex items-center gap-1">
+                        <Mail className="h-3 w-3 text-slate-400" />
                         <span>{singleowner?.email || "No email"}</span>
                         {singleowner?.email && (
                           <CopyBtn value={singleowner?.email} label="Copy email" />
                         )}
                       </div>
 
-                      <span className="hidden sm:inline text-neutral-300 dark:text-neutral-700">•</span>
+                      <span className="hidden sm:inline text-slate-300 dark:text-slate-600">•</span>
 
-                      <div className="inline-flex items-center gap-1.5">
-                        <Phone className="h-3.5 w-3.5 text-neutral-400" />
-                        <span>{singleowner?.bankDetails?.phone || singleowner?.phone || "No phone"}</span>
+                      <div className="inline-flex items-center gap-1">
+                        <Phone className="h-3 w-3 text-slate-400" />
+                        <span className="tabular-nums">{singleowner?.bankDetails?.phone || singleowner?.phone || "No phone"}</span>
                         {(singleowner?.bankDetails?.phone || singleowner?.phone) && (
                           <CopyBtn
                             value={singleowner?.bankDetails?.phone || singleowner?.phone}
@@ -549,56 +546,55 @@ export default function OwnerDetailsClient() {
                         )}
                       </div>
 
-                      <span className="hidden sm:inline text-neutral-300 dark:text-neutral-700">•</span>
+                      <span className="hidden sm:inline text-slate-300 dark:text-slate-600">•</span>
 
-                      <div className="inline-flex items-center gap-1.5 font-mono text-xs text-neutral-500">
+                      <div className="inline-flex items-center gap-1 font-mono text-[0.6875rem] text-slate-500 dark:text-slate-400">
                         <span>ID: {singleowner?._id ? `${singleowner._id.slice(0, 8)}...` : id}</span>
                         <CopyBtn value={singleowner?._id || id} label="Copy ID" />
                       </div>
-                    </div>
 
-                    {/* Timestamp info */}
-                    <div className="flex items-center gap-2 text-xs text-neutral-400 dark:text-neutral-500 pt-0.5">
-                      <Calendar className="h-3 w-3" />
-                      <span>Joined {formatDate(singleowner?.createdAt)}</span>
-                      <span>·</span>
-                      <span>Updated {formatDate(singleowner?.updatedAt)}</span>
+                      <span className="hidden md:inline text-slate-300 dark:text-slate-600">•</span>
+
+                      <div className="inline-flex items-center gap-1 text-[0.6875rem] text-slate-400 dark:text-slate-400">
+                        <Calendar className="h-3 w-3" />
+                        <span>Joined {formatDate(singleowner?.createdAt)} · Updated {formatDate(singleowner?.updatedAt)}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Right Action CTA */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div className="flex items-center shrink-0">
                   <Button
                     className={cn(
-                      "h-10 px-5 rounded-xl gap-2 font-semibold text-sm transition-all shadow-sm cursor-pointer",
+                      "h-8 px-3.5 rounded-lg gap-1.5 font-semibold text-xs transition-colors cursor-pointer",
                       singleowner?.isVerified
                         ? "bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40"
                         : canVerify
-                        ? "bg-gradient-to-r from-[#FF6900] to-[#ea580c] hover:from-[#f97316] hover:to-[#c2410c] text-white shadow-md shadow-orange-500/20 hover:scale-[1.02] active:scale-[0.98]"
-                        : "bg-neutral-100 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-500 border border-neutral-200 dark:border-neutral-700 cursor-not-allowed"
+                        ? "bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white border border-transparent dark:border-slate-600"
+                        : "bg-slate-100 dark:bg-[#0F172A] text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700 cursor-not-allowed"
                     )}
                     disabled={(!canVerify && !singleowner?.isVerified) || verifying}
                     onClick={handleToggleVerification}
                   >
                     {verifying ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Updating Status...</span>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Updating...</span>
                       </>
                     ) : singleowner?.isVerified ? (
                       <>
-                        <ShieldOff className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                        <ShieldOff className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                         <span>Revoke Verification</span>
                       </>
                     ) : canVerify ? (
                       <>
-                        <ShieldCheck className="h-4 w-4" />
-                        <span>Verify Host Account</span>
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>Verify Host</span>
                       </>
                     ) : (
                       <>
-                        <Shield className="h-4 w-4" />
+                        <Shield className="h-3.5 w-3.5" />
                         <span>Complete KYC to Verify</span>
                       </>
                     )}
@@ -608,112 +604,120 @@ export default function OwnerDetailsClient() {
             </div>
 
             {/* 4 KPI Metric Stat Cards Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               {/* Stat 1: Verification Status */}
-              <div className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] p-4 shadow-sm flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Account Status</p>
-                  <p className="text-lg font-bold text-neutral-900 dark:text-white mt-1">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-2.5 shadow-2xs flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                    Account Status
+                  </p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 truncate">
                     {singleowner?.isVerified ? "Verified Host" : "Pending Approval"}
                   </p>
-                  <p className="text-xs text-neutral-400 mt-0.5">
+                  <p className="text-[0.6875rem] text-slate-400 dark:text-slate-400 truncate">
                     {singleowner?.isVerified ? "Active on platform" : "Requires review"}
                   </p>
                 </div>
                 <div
                   className={cn(
-                    "p-3 rounded-xl",
+                    "p-2 rounded-lg shrink-0",
                     singleowner?.isVerified
                       ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400"
                       : "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400"
                   )}
                 >
                   {singleowner?.isVerified ? (
-                    <ShieldCheck className="h-6 w-6" />
+                    <ShieldCheck className="h-4 w-4" />
                   ) : (
-                    <Clock className="h-6 w-6" />
+                    <Clock className="h-4 w-4" />
                   )}
                 </div>
               </div>
 
               {/* Stat 2: KYC Documents */}
-              <div className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] p-4 shadow-sm flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">KYC Documents</p>
-                  <p className="text-lg font-bold text-neutral-900 dark:text-white mt-1">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-2.5 shadow-2xs flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                    KYC Documents
+                  </p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums truncate">
                     {approvedDocsCount} / {allDocuments.length} Approved
                   </p>
-                  <p className="text-xs text-neutral-400 mt-0.5">
-                    {allRequiredApproved ? "All required approved" : "Some docs pending"}
+                  <p className="text-[0.6875rem] text-slate-400 dark:text-slate-400 truncate">
+                    {allRequiredApproved ? "All required approved" : "Pending review"}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
-                  <FileCheck2 className="h-6 w-6" />
+                <div className="p-2 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 border border-slate-200/70 dark:border-slate-700/70 text-[#1E293B] dark:text-slate-200 shrink-0">
+                  <FileCheck2 className="h-4 w-4" />
                 </div>
               </div>
 
               {/* Stat 3: Bank & Payouts */}
-              <div className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] p-4 shadow-sm flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Payout Details</p>
-                  <p className="text-lg font-bold text-neutral-900 dark:text-white mt-1">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-2.5 shadow-2xs flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                    Payout Details
+                  </p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 truncate">
                     {hasBankDetails ? "Configured" : "Missing Details"}
                   </p>
-                  <p className="text-xs text-neutral-400 mt-0.5 truncate max-w-[140px]">
+                  <p className="text-[0.6875rem] text-slate-400 dark:text-slate-400 truncate">
                     {singleowner?.bankDetails?.bankName || "No bank on file"}
                   </p>
                 </div>
                 <div
                   className={cn(
-                    "p-3 rounded-xl",
+                    "p-2 rounded-lg shrink-0",
                     hasBankDetails
-                      ? "bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400"
+                      ? "bg-slate-100 dark:bg-[#0F172A]/80 border border-slate-200/70 dark:border-slate-700/70 text-[#1E293B] dark:text-slate-200"
                       : "bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400"
                   )}
                 >
-                  <Wallet className="h-6 w-6" />
+                  <Wallet className="h-4 w-4" />
                 </div>
               </div>
 
               {/* Stat 4: Linked Properties */}
-              <div className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] p-4 shadow-sm flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Linked Properties</p>
-                  <p className="text-lg font-bold text-neutral-900 dark:text-white mt-1">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-2.5 shadow-2xs flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                    Linked Properties
+                  </p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums truncate">
                     {singleowner?.properties?.length || 0} Stays
                   </p>
-                  <p className="text-xs text-neutral-400 mt-0.5">Assigned to this host</p>
+                  <p className="text-[0.6875rem] text-slate-400 dark:text-slate-400 truncate">
+                    Assigned to host
+                  </p>
                 </div>
-                <div className="p-3 rounded-xl bg-orange-50 dark:bg-orange-950/60 text-[#FF6900]">
-                  <Building2 className="h-6 w-6" />
+                <div className="p-2 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 border border-slate-200/70 dark:border-slate-700/70 text-[#1E293B] dark:text-slate-200 shrink-0">
+                  <Building2 className="h-4 w-4" />
                 </div>
               </div>
             </div>
 
             {/* Verification Checklist Card */}
-            <div className="rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] p-5 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-[#FF6900]" />
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-3 shadow-2xs space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Shield className="h-3.5 w-3.5 text-[#1E293B] dark:text-slate-200" />
+                  <h2 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                     Host Verification Checklist
                   </h2>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                    All 3 essential KYC documents and bank details must be verified before account activation.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                    {completedCount} of {kycRequirements.length} Ready ({kycPercent}%)
+                  <span className="text-[0.6875rem] text-slate-500 dark:text-slate-400 hidden md:inline">
+                    • 3 KYC documents + bank details required
                   </span>
                 </div>
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                  {completedCount} of {kycRequirements.length} Ready ({kycPercent}%)
+                </span>
               </div>
 
               {/* Progress bar */}
-              <Progress value={kycPercent} className="h-2 bg-neutral-100 dark:bg-neutral-800" />
+              <Progress value={kycPercent} className="h-1.5 bg-slate-100 dark:bg-[#0F172A]" />
 
               {/* Requirements Checklist Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-0.5">
                 <CheckItem
                   ok={adhaarStatus.approved}
                   label="Aadhaar Card"
@@ -746,25 +750,25 @@ export default function OwnerDetailsClient() {
             </div>
 
             {/* Main Tabs Container */}
-            <Tabs defaultValue="documents" className="w-full space-y-4">
-              <TabsList className="bg-neutral-100 dark:bg-neutral-800/80 p-1 rounded-xl border border-neutral-200/80 dark:border-neutral-700/60 inline-flex">
+            <Tabs defaultValue="documents" className="w-full space-y-2.5">
+              <TabsList className="bg-slate-100 dark:bg-[#1E293B] p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 inline-flex h-auto">
                 <TabsTrigger
                   value="documents"
-                  className="rounded-lg text-xs font-semibold data-[state=active]:bg-white dark:data-[state=active]:bg-[#121215] data-[state=active]:text-[#FF6900] data-[state=active]:shadow-xs px-3.5 py-1.5 gap-1.5"
+                  className="rounded-md text-xs font-semibold data-[state=active]:bg-[#1E293B] data-[state=active]:text-white dark:data-[state=active]:bg-[#334155] dark:data-[state=active]:text-white px-3 py-1.5 gap-1.5 cursor-pointer"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   <span>Documents ({allDocuments.length})</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="bank"
-                  className="rounded-lg text-xs font-semibold data-[state=active]:bg-white dark:data-[state=active]:bg-[#121215] data-[state=active]:text-[#FF6900] data-[state=active]:shadow-xs px-3.5 py-1.5 gap-1.5"
+                  className="rounded-md text-xs font-semibold data-[state=active]:bg-[#1E293B] data-[state=active]:text-white dark:data-[state=active]:bg-[#334155] dark:data-[state=active]:text-white px-3 py-1.5 gap-1.5 cursor-pointer"
                 >
                   <Landmark className="h-3.5 w-3.5" />
                   <span>Bank & Payouts</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="properties"
-                  className="rounded-lg text-xs font-semibold data-[state=active]:bg-white dark:data-[state=active]:bg-[#121215] data-[state=active]:text-[#FF6900] data-[state=active]:shadow-xs px-3.5 py-1.5 gap-1.5"
+                  className="rounded-md text-xs font-semibold data-[state=active]:bg-[#1E293B] data-[state=active]:text-white dark:data-[state=active]:bg-[#334155] dark:data-[state=active]:text-white px-3 py-1.5 gap-1.5 cursor-pointer"
                 >
                   <Building2 className="h-3.5 w-3.5" />
                   <span>Properties ({singleowner?.properties?.length || 0})</span>
@@ -774,21 +778,21 @@ export default function OwnerDetailsClient() {
               {/* ========================================================================= */}
               {/* TAB 1: KYC DOCUMENTS                                                      */}
               {/* ========================================================================= */}
-              <TabsContent value="documents" className="space-y-4 outline-none">
-                <Card className="rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-sm">
-                  <CardHeader className="p-5 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800/60">
+              <TabsContent value="documents" className="space-y-2.5 outline-none">
+                <Card className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] shadow-2xs gap-0 py-0">
+                  <CardHeader className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/80 dark:border-slate-700/80">
                     <div>
-                      <CardTitle className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                        <FileCheck2 className="h-4 w-4 text-[#FF6900]" />
+                      <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <FileCheck2 className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />
                         Owner Documents & KYC Records
                       </CardTitle>
-                      <CardDescription className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                        Verify uploaded identity, legal agreements, and bank proof documents.
+                      <CardDescription className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+                        Verify identity, legal agreements, and bank proof documents.
                       </CardDescription>
                     </div>
 
                     {/* Filter Pills */}
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1">
                       {[
                         { id: "all", label: "All" },
                         { id: "agreement", label: "Agreement" },
@@ -805,10 +809,10 @@ export default function OwnerDetailsClient() {
                             type="button"
                             onClick={() => setActiveTab(f.id)}
                             className={cn(
-                              "text-xs px-3 py-1 rounded-lg font-medium transition-all cursor-pointer border",
+                              "text-xs px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer border",
                               activeTab === f.id
-                                ? "bg-[#FF6900] text-white border-[#FF6900] shadow-xs"
-                                : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                                ? "bg-[#1E293B] text-white border-[#1E293B] dark:bg-[#334155] dark:text-white dark:border-slate-600"
+                                : "bg-slate-50 dark:bg-[#0F172A]/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                             )}
                           >
                             {f.label} ({count})
@@ -821,26 +825,14 @@ export default function OwnerDetailsClient() {
                   <CardContent className="p-0">
                     <div className="overflow-x-auto">
                       <Table>
-                        <TableHeader className="bg-neutral-50/80 dark:bg-neutral-900/40">
-                          <TableRow className="border-neutral-200/80 dark:border-neutral-800 hover:bg-transparent">
-                            <TableHead className="w-[180px] text-xs font-semibold text-neutral-500 dark:text-neutral-400 pl-5">
-                              Type
-                            </TableHead>
-                            <TableHead className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                              Title & Details
-                            </TableHead>
-                            <TableHead className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                              Upload Date
-                            </TableHead>
-                            <TableHead className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                              File Size
-                            </TableHead>
-                            <TableHead className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                              Review Status
-                            </TableHead>
-                            <TableHead className="text-right text-xs font-semibold text-neutral-500 dark:text-neutral-400 pr-5">
-                              Actions
-                            </TableHead>
+                        <TableHeader className="bg-slate-50 dark:bg-[#0F172A]/70">
+                          <TableRow className="border-slate-200 dark:border-slate-700/80 hover:bg-transparent">
+                            <TableHead className="w-[150px] pl-3">Type</TableHead>
+                            <TableHead>Title & Details</TableHead>
+                            <TableHead>Upload Date</TableHead>
+                            <TableHead>File Size</TableHead>
+                            <TableHead>Review Status</TableHead>
+                            <TableHead className="text-right pr-3">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -855,11 +847,11 @@ export default function OwnerDetailsClient() {
                                 <TableRow>
                                   <TableCell
                                     colSpan={6}
-                                    className="text-center py-10 text-neutral-400 dark:text-neutral-500"
+                                    className="text-center py-6 text-slate-400 dark:text-slate-500"
                                   >
-                                    <div className="flex flex-col items-center justify-center gap-2">
-                                      <FileX2 className="h-8 w-8 text-neutral-300 dark:text-neutral-700" />
-                                      <p className="text-sm font-medium">No documents uploaded in this category.</p>
+                                    <div className="flex flex-col items-center justify-center gap-1.5">
+                                      <FileX2 className="h-6 w-6 text-slate-300 dark:text-slate-600" />
+                                      <p className="text-xs font-medium">No documents uploaded in this category.</p>
                                     </div>
                                   </TableCell>
                                 </TableRow>
@@ -875,32 +867,32 @@ export default function OwnerDetailsClient() {
                               return (
                                 <TableRow
                                   key={d._id}
-                                  className="border-neutral-100 dark:border-neutral-800/60 hover:bg-neutral-50/50 dark:hover:bg-neutral-900/30 transition-colors"
+                                  className="border-slate-100 dark:border-slate-700/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors"
                                 >
                                   {/* Type */}
-                                  <TableCell className="pl-5 whitespace-nowrap">
+                                  <TableCell className="pl-3 whitespace-nowrap">
                                     <DocTypeBadge type={d.type} />
                                   </TableCell>
 
                                   {/* Title & Description */}
-                                  <TableCell className="max-w-[280px]">
-                                    <div className="font-semibold text-sm text-neutral-900 dark:text-white truncate">
+                                  <TableCell className="max-w-[260px]">
+                                    <div className="font-semibold text-xs text-slate-900 dark:text-white truncate">
                                       {d.title || "Untitled Document"}
                                     </div>
                                     {d.description && (
-                                      <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+                                      <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate">
                                         {d.description}
                                       </p>
                                     )}
                                   </TableCell>
 
                                   {/* Date */}
-                                  <TableCell className="whitespace-nowrap text-xs text-neutral-600 dark:text-neutral-400">
+                                  <TableCell className="whitespace-nowrap text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                                     {formatDate(d.date)}
                                   </TableCell>
 
                                   {/* Size */}
-                                  <TableCell className="whitespace-nowrap text-xs font-mono text-neutral-500">
+                                  <TableCell className="whitespace-nowrap text-xs font-mono text-slate-500 dark:text-slate-400">
                                     {d.size || "—"}
                                   </TableCell>
 
@@ -910,16 +902,16 @@ export default function OwnerDetailsClient() {
                                   </TableCell>
 
                                   {/* Actions */}
-                                  <TableCell className="text-right pr-5">
-                                    <div className="flex items-center justify-end gap-1.5">
+                                  <TableCell className="text-right pr-3">
+                                    <div className="flex items-center justify-end gap-1">
                                       {/* View Modal */}
                                       <Button
                                         variant="outline"
                                         size="sm"
-                                        className="h-8 px-2.5 gap-1 text-xs rounded-lg border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white"
+                                        className="h-7 px-2 gap-1 text-xs rounded-md border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                                         onClick={() => setPreviewDoc(d)}
                                       >
-                                        <Eye className="h-3.5 w-3.5" />
+                                        <Eye className="h-3 w-3" />
                                         <span>View</span>
                                       </Button>
 
@@ -932,10 +924,10 @@ export default function OwnerDetailsClient() {
                                             <Button
                                               variant="outline"
                                               size="sm"
-                                              className="h-8 px-2.5 rounded-lg border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white"
+                                              className="h-7 px-2 rounded-md border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                                               title="Download Document"
                                             >
-                                              <Download className="h-3.5 w-3.5" />
+                                              <Download className="h-3 w-3" />
                                             </Button>
                                           </a>
                                         );
@@ -945,18 +937,18 @@ export default function OwnerDetailsClient() {
                                       <Button
                                         size="sm"
                                         className={cn(
-                                          "h-8 px-3 gap-1 text-xs font-medium rounded-lg transition-all",
+                                          "h-7 px-2.5 gap-1 text-xs font-medium rounded-md transition-colors cursor-pointer",
                                           isApproved
                                             ? "bg-emerald-600/90 text-white cursor-default hover:bg-emerald-600/90"
-                                            : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                                            : "bg-emerald-600 hover:bg-emerald-700 text-white"
                                         )}
                                         disabled={actionLoading[d._id] || isApproved}
                                         onClick={() => handleApproveDoc(d)}
                                       >
                                         {actionLoading[d._id] === "approving" ? (
-                                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                          <Loader2 className="h-3 w-3 animate-spin" />
                                         ) : (
-                                          <Check className="h-3.5 w-3.5" />
+                                          <Check className="h-3 w-3" />
                                         )}
                                         <span>{isApproved ? "Approved" : "Approve"}</span>
                                       </Button>
@@ -966,16 +958,16 @@ export default function OwnerDetailsClient() {
                                         variant="outline"
                                         size="sm"
                                         className={cn(
-                                          "h-8 px-2.5 gap-1 text-xs font-medium rounded-lg border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all",
+                                          "h-7 px-2 gap-1 text-xs font-medium rounded-md border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer",
                                           isRejected && "bg-rose-50/70 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700"
                                         )}
                                         disabled={!!actionLoading[d._id]}
                                         onClick={() => handleOpenRejectModal(d)}
                                       >
                                         {actionLoading[d._id] === "rejecting" ? (
-                                          <Loader2 className="h-3.5 w-3.5 animate-spin text-rose-600" />
+                                          <Loader2 className="h-3 w-3 animate-spin text-rose-600" />
                                         ) : (
-                                          <X className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                                          <X className="h-3 w-3 text-rose-600 dark:text-rose-400" />
                                         )}
                                         <span>{isRejected ? "Reason" : "Reject"}</span>
                                       </Button>
@@ -995,28 +987,26 @@ export default function OwnerDetailsClient() {
               {/* ========================================================================= */}
               {/* TAB 2: BANK & FINANCIAL PAYOUT DETAILS                                    */}
               {/* ========================================================================= */}
-              <TabsContent value="bank" className="space-y-4 outline-none">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <TabsContent value="bank" className="space-y-2.5 outline-none">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                   {/* Visual Bank Card */}
-                  <div className="rounded-2xl p-6 bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 text-white border border-neutral-700 shadow-md relative overflow-hidden flex flex-col justify-between min-h-[220px]">
-                    <div className="absolute top-0 right-0 w-48 h-48 bg-[#FF6900]/15 rounded-full blur-2xl pointer-events-none" />
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Landmark className="h-6 w-6 text-[#FF6900]" />
-                        <span className="font-bold text-sm tracking-wide">
+                  <div className="rounded-xl p-4 bg-gradient-to-br from-slate-900 via-[#1E293B] to-slate-900 text-white border border-slate-700 shadow-2xs relative overflow-hidden flex flex-col justify-between min-h-[168px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Landmark className="h-5 w-5 text-slate-200 shrink-0" />
+                        <span className="font-bold text-xs tracking-wide truncate">
                           {singleowner?.bankDetails?.bankName || "Official Bank Account"}
                         </span>
                       </div>
-                      <Badge className="bg-emerald-500 text-white font-semibold text-[10px] uppercase">
+                      <Badge className="bg-emerald-600 text-white font-semibold text-[0.625rem] uppercase shrink-0">
                         {hasBankDetails ? "Verified IFSC" : "Missing Info"}
                       </Badge>
                     </div>
 
-                    <div className="my-4">
-                      <p className="text-xs text-neutral-400 uppercase tracking-widest">Account Number</p>
-                      <div className="flex items-center gap-3 mt-1">
-                        <p className="font-mono text-xl sm:text-2xl font-bold tracking-wider">
+                    <div className="my-2.5">
+                      <p className="text-[0.625rem] text-slate-400 uppercase tracking-widest">Account Number</p>
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <p className="font-mono text-base sm:text-lg font-bold tracking-wider tabular-nums">
                           {showAcc
                             ? singleowner?.bankDetails?.accountNumber
                             : maskAccountNumber(singleowner?.bankDetails?.accountNumber || "")}
@@ -1025,7 +1015,7 @@ export default function OwnerDetailsClient() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setShowAcc((s) => !s)}
-                          className="h-7 px-2 text-xs text-neutral-300 hover:text-white hover:bg-white/10"
+                          className="h-6 px-2 text-xs text-slate-300 hover:text-white hover:bg-white/10"
                         >
                           {showAcc ? "Hide" : "Show"}
                         </Button>
@@ -1036,16 +1026,16 @@ export default function OwnerDetailsClient() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-700/60">
+                    <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-700/70">
                       <div>
-                        <p className="text-neutral-400 uppercase tracking-wider text-[10px]">Account Holder</p>
-                        <p className="font-semibold text-white mt-0.5">
+                        <p className="text-slate-400 uppercase tracking-wider text-[0.625rem]">Account Holder</p>
+                        <p className="font-semibold text-white text-xs mt-0.5">
                           {singleowner?.bankDetails?.accountHolderName || singleowner?.name || "—"}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-neutral-400 uppercase tracking-wider text-[10px]">IFSC Code</p>
-                        <p className="font-mono font-semibold text-white mt-0.5">
+                        <p className="text-slate-400 uppercase tracking-wider text-[0.625rem]">IFSC Code</p>
+                        <p className="font-mono font-semibold text-white text-xs mt-0.5">
                           {singleowner?.bankDetails?.ifscCode || "—"}
                         </p>
                       </div>
@@ -1053,49 +1043,49 @@ export default function OwnerDetailsClient() {
                   </div>
 
                   {/* Structured Bank Fields Grid */}
-                  <Card className="lg:col-span-2 rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-sm">
-                    <CardHeader className="p-5 pb-3 border-b border-neutral-100 dark:border-neutral-800/60">
-                      <CardTitle className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                        <CreditCard className="h-4 w-4 text-[#FF6900]" />
+                  <Card className="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] shadow-2xs gap-0 py-0">
+                    <CardHeader className="px-3.5 py-2.5 border-b border-slate-200/80 dark:border-slate-700/80">
+                      <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <CreditCard className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />
                         Payout & Banking Credentials
                       </CardTitle>
-                      <CardDescription className="text-xs text-neutral-500 dark:text-neutral-400">
+                      <CardDescription className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                         Official bank credentials for processing host booking payouts.
                       </CardDescription>
                     </CardHeader>
 
-                    <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <CardContent className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                       <FieldItem
                         label="Account Holder Name"
                         value={singleowner?.bankDetails?.accountHolderName}
-                        icon={<User className="h-4 w-4" />}
+                        icon={<User className="h-3.5 w-3.5" />}
                       />
                       <FieldItem
                         label="Bank Name"
                         value={singleowner?.bankDetails?.bankName}
-                        icon={<Landmark className="h-4 w-4" />}
+                        icon={<Landmark className="h-3.5 w-3.5" />}
                       />
                       <FieldItem
                         label="IFSC Code"
                         value={singleowner?.bankDetails?.ifscCode?.trim()}
                         copyable
-                        icon={<Banknote className="h-4 w-4" />}
+                        icon={<Banknote className="h-3.5 w-3.5" />}
                       />
                       <FieldItem
                         label="Branch Location"
                         value={singleowner?.bankDetails?.branchName}
-                        icon={<Building2 className="h-4 w-4" />}
+                        icon={<Building2 className="h-3.5 w-3.5" />}
                       />
                       <FieldItem
                         label="Account Type"
                         value={singleowner?.bankDetails?.accountType || "Savings Account"}
-                        icon={<CreditCard className="h-4 w-4" />}
+                        icon={<CreditCard className="h-3.5 w-3.5" />}
                       />
                       <FieldItem
                         label="Direct UPI ID"
                         value={singleowner?.bankDetails?.upiId}
                         copyable
-                        icon={<Wallet className="h-4 w-4" />}
+                        icon={<Wallet className="h-3.5 w-3.5" />}
                       />
                     </CardContent>
                   </Card>
@@ -1105,34 +1095,34 @@ export default function OwnerDetailsClient() {
               {/* ========================================================================= */}
               {/* TAB 3: PROPERTIES PORTFOLIO                                               */}
               {/* ========================================================================= */}
-              <TabsContent value="properties" className="space-y-4 outline-none">
-                <Card className="rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-[#121215] shadow-sm">
-                  <CardHeader className="p-5 pb-3 border-b border-neutral-100 dark:border-neutral-800/60">
-                    <CardTitle className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                      <Building2 className="h-4 w-4 text-[#FF6900]" />
+              <TabsContent value="properties" className="space-y-2.5 outline-none">
+                <Card className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] shadow-2xs gap-0 py-0">
+                  <CardHeader className="px-3.5 py-2.5 border-b border-slate-200/80 dark:border-slate-700/80">
+                    <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Building2 className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />
                       Properties Portfolio
                     </CardTitle>
-                    <CardDescription className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <CardDescription className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                       Villas, cottages, campsites, or hotels registered under this property owner.
                     </CardDescription>
                   </CardHeader>
 
-                  <CardContent className="p-5">
+                  <CardContent className="p-3">
                     {singleowner?.properties && singleowner.properties.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                         {singleowner.properties.map((p) => (
                           <div
                             key={p._id}
-                            className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/40 flex items-center justify-between"
+                            className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0F172A]/60 flex items-center justify-between gap-2"
                           >
-                            <div className="space-y-1">
+                            <div className="space-y-0.5 min-w-0">
                               <Badge
                                 variant="outline"
-                                className="capitalize font-semibold text-xs border-neutral-300 dark:border-neutral-700 text-[#FF6900]"
+                                className="capitalize font-semibold text-[0.6875rem] px-1.5 py-0 border-slate-300 dark:border-slate-600 text-[#1E293B] dark:text-slate-200"
                               >
                                 {p.refType || "Property"}
                               </Badge>
-                              <p className="font-mono text-xs text-neutral-600 dark:text-neutral-400">
+                              <p className="font-mono text-xs text-slate-600 dark:text-slate-400 truncate">
                                 ID: {p.refId}
                               </p>
                             </div>
@@ -1141,13 +1131,13 @@ export default function OwnerDetailsClient() {
                         ))}
                       </div>
                     ) : (
-                      <div className="py-12 text-center space-y-2">
-                        <Building2 className="h-8 w-8 text-neutral-300 dark:text-neutral-700 mx-auto" />
-                        <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+                      <div className="py-6 text-center space-y-1.5">
+                        <Building2 className="h-6 w-6 text-slate-300 dark:text-slate-600 mx-auto" />
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                           No properties linked to this owner yet.
                         </p>
-                        <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-                          Properties will automatically appear here once the owner lists villas, cottages, or camps.
+                        <p className="text-[0.6875rem] text-slate-400 max-w-sm mx-auto">
+                          Properties will appear automatically once listed by this owner.
                         </p>
                       </div>
                     )}
@@ -1163,7 +1153,7 @@ export default function OwnerDetailsClient() {
               open={!!rejectModalDoc}
               onOpenChange={(o) => !o && setRejectModalDoc(null)}
             >
-              <DialogContent className="max-w-lg rounded-2xl border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-900 dark:text-neutral-100">
+              <DialogContent className="max-w-lg rounded-2xl border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] text-neutral-900 dark:text-neutral-100">
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
                     <AlertTriangle className="h-5 w-5" />
@@ -1265,11 +1255,11 @@ export default function OwnerDetailsClient() {
               open={!!previewDoc}
               onOpenChange={(o) => !o && setPreviewDoc(null)}
             >
-              <DialogContent className="max-w-4xl max-h-[92vh] rounded-2xl border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-900 dark:text-neutral-100 flex flex-col p-6">
-                <DialogHeader className="pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <DialogContent className="max-w-4xl max-h-[92vh] rounded-2xl border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 flex flex-col p-6">
+                <DialogHeader className="pb-3 border-b border-slate-100 dark:border-slate-700">
                   <DialogTitle className="flex items-center justify-between gap-3 pr-6">
                     <div className="flex items-center gap-2">
-                      <FileText className="h-5 w-5 text-[#FF6900]" />
+                      <FileText className="h-5 w-5 text-[#1E293B] dark:text-slate-200" />
                       <span className="text-base font-bold text-neutral-900 dark:text-white">
                         {previewDoc?.title}
                       </span>
@@ -1366,7 +1356,7 @@ export default function OwnerDetailsClient() {
             {/* REVOKE VERIFICATION CONFIRMATION DIALOG                                   */}
             {/* ========================================================================= */}
             <AlertDialog open={showRevokeDialog} onOpenChange={setShowRevokeDialog}>
-              <AlertDialogContent className="rounded-2xl border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-900 dark:text-neutral-100">
+              <AlertDialogContent className="rounded-2xl border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] text-neutral-900 dark:text-neutral-100">
                 <AlertDialogHeader>
                   <AlertDialogTitle className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
                     <AlertTriangle className="h-5 w-5" />
@@ -1400,13 +1390,13 @@ export default function OwnerDetailsClient() {
 
 function FieldItem({ label, value, icon, copyable }) {
   return (
-    <div className="p-3.5 rounded-xl border border-neutral-100 dark:border-neutral-800/70 bg-neutral-50/60 dark:bg-neutral-900/30 flex items-center justify-between">
-      <div className="space-y-1">
-        <div className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+    <div className="p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0F172A]/60 flex items-center justify-between gap-2">
+      <div className="space-y-0.5 min-w-0">
+        <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400 flex items-center gap-1">
           {icon}
-          <span>{label}</span>
+          <span className="truncate">{label}</span>
         </div>
-        <p className="font-semibold text-sm text-neutral-900 dark:text-white truncate">
+        <p className="font-semibold text-xs text-slate-900 dark:text-white truncate">
           {value || "—"}
         </p>
       </div>
@@ -1419,34 +1409,34 @@ function CheckItem({ ok, label, statusText, isRejected, required = false }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-between rounded-xl border p-3 transition-colors",
+        "flex items-center justify-between rounded-lg border px-2.5 py-2 transition-colors gap-2",
         ok
           ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20"
           : isRejected
           ? "border-rose-200 dark:border-rose-800/60 bg-rose-50/50 dark:bg-rose-950/20"
           : required
           ? "border-amber-200 dark:border-amber-800/60 bg-amber-50/40 dark:bg-amber-950/20"
-          : "border-neutral-200 dark:border-neutral-800 bg-neutral-50/30 dark:bg-neutral-900/30"
+          : "border-slate-200 dark:border-slate-700 bg-slate-50/40 dark:bg-[#0F172A]/40"
       )}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2 min-w-0">
         {ok ? (
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
         ) : isRejected ? (
-          <FileX2 className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+          <FileX2 className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
         ) : required ? (
-          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
         ) : (
-          <FileCheck2 className="h-4 w-4 text-neutral-400 shrink-0" />
+          <FileCheck2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
         )}
         <span
           className={cn(
-            "text-xs sm:text-sm font-medium",
+            "text-xs font-medium truncate",
             ok
               ? "text-emerald-950 dark:text-emerald-300 font-semibold"
               : isRejected
               ? "text-rose-950 dark:text-rose-300 font-semibold"
-              : "text-neutral-800 dark:text-neutral-200"
+              : "text-slate-800 dark:text-slate-200"
           )}
         >
           {label}
@@ -1455,14 +1445,14 @@ function CheckItem({ ok, label, statusText, isRejected, required = false }) {
       <Badge
         variant="outline"
         className={cn(
-          "text-[10px] sm:text-xs font-semibold capitalize px-2 py-0.5",
+          "text-[0.625rem] font-semibold capitalize px-1.5 py-0 shrink-0",
           ok
             ? "bg-emerald-600 text-white border-transparent"
             : isRejected
             ? "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800"
             : required
             ? "bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
-            : "text-neutral-500"
+            : "text-slate-500"
         )}
       >
         {statusText || (ok ? "Approved" : required ? "Required" : "Optional")}

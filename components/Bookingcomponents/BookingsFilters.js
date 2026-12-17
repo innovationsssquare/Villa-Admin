@@ -71,22 +71,22 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
   );
 
   return (
-    <div className="bg-card dark:bg-[#121215] rounded-xl border border-border dark:border-neutral-800 p-5 shadow-sm space-y-4">
+    <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs space-y-2.5">
       {/* Search and Filters Bar */}
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-2">
         {/* Search Input */}
-        <div className="flex flex-col gap-1.5 flex-1 min-w-[240px]">
-          <label className="text-xs font-medium text-muted-foreground">
+        <div className="flex flex-col gap-1 flex-1 min-w-[210px]">
+          <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
             Search Bookings
           </label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <Input
               type="text"
-              placeholder="Guest, phone, email, booking ID, villa..."
+              placeholder="Guest, phone, email, ID, villa..."
               value={searchTerm}
               onChange={handleSearchChange}
-              className="pl-9 pr-9 h-10 text-sm bg-background dark:bg-neutral-900 border-border dark:border-neutral-800"
+              className="pl-8 pr-8 h-8 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700"
             />
             {searchTerm && (
               <button
@@ -101,15 +101,15 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
         </div>
 
         {/* Status Filter */}
-        <div className="flex flex-col gap-1.5 min-w-[150px]">
-          <label className="text-xs font-medium text-muted-foreground">
+        <div className="flex flex-col gap-1 min-w-[135px]">
+          <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
             Booking Status
           </label>
           <Select
             value={filters.status || "all"}
             onValueChange={(value) => handleChange("status", value)}
           >
-            <SelectTrigger className="h-10 bg-background dark:bg-neutral-900">
+            <SelectTrigger className="h-8 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -124,15 +124,15 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
         </div>
 
         {/* Payment Status Filter */}
-        <div className="flex flex-col gap-1.5 min-w-[150px]">
-          <label className="text-xs font-medium text-muted-foreground">
+        <div className="flex flex-col gap-1 min-w-[135px]">
+          <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
             Payment Status
           </label>
           <Select
             value={filters.paymentStatus || "all"}
             onValueChange={(value) => handleChange("paymentStatus", value)}
           >
-            <SelectTrigger className="h-10 bg-background dark:bg-neutral-900">
+            <SelectTrigger className="h-8 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700">
               <SelectValue placeholder="All Payments" />
             </SelectTrigger>
             <SelectContent>
@@ -145,15 +145,15 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
         </div>
 
         {/* Property Type Filter */}
-        <div className="flex flex-col gap-1.5 min-w-[150px]">
-          <label className="text-xs font-medium text-muted-foreground">
+        <div className="flex flex-col gap-1 min-w-[130px]">
+          <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
             Property Type
           </label>
           <Select
             value={filters.propertyType || "all"}
             onValueChange={(value) => handleChange("propertyType", value)}
           >
-            <SelectTrigger className="h-10 bg-background dark:bg-neutral-900">
+            <SelectTrigger className="h-8 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700">
               <SelectValue placeholder="All Properties" />
             </SelectTrigger>
             <SelectContent>
@@ -167,8 +167,8 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
         </div>
 
         {/* Start Date with Calendar */}
-        <div className="flex flex-col gap-1.5 min-w-[140px]">
-          <label className="text-xs font-medium text-muted-foreground">
+        <div className="flex flex-col gap-1 min-w-[125px]">
+          <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
             From Date
           </label>
           <Popover>
@@ -176,11 +176,11 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
               <Button
                 variant="outline"
                 className={cn(
-                  "h-10 justify-start text-left font-normal bg-background dark:bg-neutral-900",
-                  !filters.startDate && "text-muted-foreground"
+                  "h-8 px-2.5 text-xs justify-start text-left font-normal bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700",
+                  !filters.startDate && "text-slate-400"
                 )}
               >
-                <CalendarIcon className="mr-2 h-4 w-4" />
+                <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
                 {filters.startDate
                   ? format(new Date(filters.startDate), "MMM dd, yyyy")
                   : "Select date"}
@@ -201,8 +201,8 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
         </div>
 
         {/* End Date with Calendar */}
-        <div className="flex flex-col gap-1.5 min-w-[140px]">
-          <label className="text-xs font-medium text-muted-foreground">
+        <div className="flex flex-col gap-1 min-w-[125px]">
+          <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
             To Date
           </label>
           <Popover>
@@ -210,11 +210,11 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
               <Button
                 variant="outline"
                 className={cn(
-                  "h-10 justify-start text-left font-normal bg-background dark:bg-neutral-900",
-                  !filters.endDate && "text-muted-foreground"
+                  "h-8 px-2.5 text-xs justify-start text-left font-normal bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700",
+                  !filters.endDate && "text-slate-400"
                 )}
               >
-                <CalendarIcon className="mr-2 h-4 w-4" />
+                <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
                 {filters.endDate
                   ? format(new Date(filters.endDate), "MMM dd, yyyy")
                   : "Select date"}
@@ -239,7 +239,7 @@ export function BookingsFilters({ filters, onFilterChange, onReset }) {
           <Button
             variant="outline"
             onClick={onReset}
-            className="h-10 gap-2 border-dashed border-gray-300 dark:border-neutral-700 text-muted-foreground hover:text-foreground"
+            className="h-8 px-2.5 text-xs gap-1.5 border-dashed border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset

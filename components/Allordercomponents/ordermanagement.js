@@ -100,13 +100,13 @@ export default function Ordersmanagement() {
   };
 
   return (
-    <div className="w-full rounded-xl border border-gray-200 dark:border-neutral-800 h-full bg-white dark:bg-[#121215] text-neutral-900 dark:text-neutral-100 p-4 shadow-sm transition-colors">
+    <div className="w-full rounded-xl border border-slate-200 dark:border-slate-700 h-full bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 p-4 shadow-sm transition-colors">
       {/* Main Tabs */}
       <Tabs defaultValue="all" className="">
         <TabsList className="p-0 bg-transparent space-x-2 h-auto">
           <TabsTrigger
             value="all"
-            className="rounded-md px-6 py-2 text-base font-medium cursor-pointer data-[state=active]:bg-[#FF6900] data-[state=active]:text-white data-[state=inactive]:bg-white dark:data-[state=inactive]:bg-neutral-900 data-[state=inactive]:border data-[state=inactive]:border-gray-200 dark:data-[state=inactive]:border-neutral-800 data-[state=inactive]:text-gray-700 dark:data-[state=inactive]:text-neutral-300 data-[state=inactive]:hover:bg-gray-50 dark:data-[state=inactive]:hover:bg-neutral-800"
+            className="rounded-md px-4 py-1.5 text-xs font-semibold cursor-pointer data-[state=active]:bg-[#1E293B] data-[state=active]:text-white dark:data-[state=active]:bg-[#334155] dark:data-[state=active]:text-white data-[state=inactive]:bg-white dark:data-[state=inactive]:bg-[#0F172A] data-[state=inactive]:border data-[state=inactive]:border-slate-200 dark:data-[state=inactive]:border-slate-700 data-[state=inactive]:text-slate-700 dark:data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-50 dark:data-[state=inactive]:hover:bg-slate-800"
           >
             All Orders
           </TabsTrigger>
@@ -124,7 +124,7 @@ export default function Ordersmanagement() {
                   }}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer transition-colors ${
                     profileTab === "all"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200"
                   }`}
                 >
@@ -137,7 +137,7 @@ export default function Ordersmanagement() {
                   }}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer transition-colors ${
                     profileTab === "Delivered"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200"
                   }`}
                 >
@@ -150,7 +150,7 @@ export default function Ordersmanagement() {
                   }}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer transition-colors ${
                     profileTab === "Pending"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200"
                   }`}
                 >
@@ -163,7 +163,7 @@ export default function Ordersmanagement() {
                   }}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer transition-colors ${
                     profileTab === "Processing"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200"
                   }`}
                 >
@@ -176,7 +176,7 @@ export default function Ordersmanagement() {
                   }}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer transition-colors ${
                     profileTab === "Cancelled"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 dark:text-neutral-400 hover:text-gray-700 dark:hover:text-neutral-200"
                   }`}
                 >
@@ -226,7 +226,7 @@ export default function Ordersmanagement() {
                     <p>No orders matching &quot;{searchQuery}&quot;</p>
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="text-xs text-[#FF6900] hover:underline font-medium cursor-pointer"
+                      className="text-xs text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -307,7 +307,7 @@ export default function Ordersmanagement() {
                       <TableCell>
                         <span
                          onClick={()=>router.push(`/orders/Vieworder/${application?.orderId}`)}
-                          className="text-[#FF6900] hover:underline font-medium cursor-pointer"
+                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
                         >
                           View Details
                         </span>
@@ -376,7 +376,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("all")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "all"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -386,7 +386,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("pending")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "pending"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -396,7 +396,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("rejected")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "rejected"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -406,7 +406,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("blacklisted")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "blacklisted"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -512,7 +512,7 @@ export default function Ordersmanagement() {
                       <TableCell>
                         <span
                           href="#"
-                          className="text-[#FF6900] hover:underline font-medium"
+                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
                         >
                           View Details
                         </span>
@@ -520,7 +520,7 @@ export default function Ordersmanagement() {
                       <TableCell>
                         <span
                           href="#"
-                          className="text-[#FF6900] hover:underline font-medium"
+                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
                         >
                           View Details
                         </span>
@@ -589,7 +589,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("all")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "all"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -599,7 +599,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("pending")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "pending"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -609,7 +609,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("rejected")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "rejected"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -619,7 +619,7 @@ export default function Ordersmanagement() {
                   onClick={() => setProfileTab("blacklisted")}
                   className={`mr-8 py-4 text-sm font-medium cursor-pointer ${
                     profileTab === "blacklisted"
-                      ? "border-b-2 border-[#FF6900] text-[#FF6900]"
+                      ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
                       : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
@@ -725,7 +725,7 @@ export default function Ordersmanagement() {
                       <TableCell>
                         <span
                           href="#"
-                          className="text-[#FF6900] hover:underline font-medium"
+                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
                         >
                           View Details
                         </span>
@@ -733,7 +733,7 @@ export default function Ordersmanagement() {
                       <TableCell>
                         <span
                           href="#"
-                          className="text-[#FF6900] hover:underline font-medium"
+                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
                         >
                           View Details
                         </span>

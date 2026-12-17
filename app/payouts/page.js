@@ -342,52 +342,52 @@ export default function HostPayoutsPage() {
   };
 
   return (
-    <ScrollArea className="bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-16 text-neutral-900 dark:text-neutral-100 transition-colors">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/80">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-neutral-900 dark:text-white tracking-tight">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 RazorpayX Host Payout Console
               </h1>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#FFF1E6] dark:bg-[#FF6900]/10 text-[#FF6900] font-bold">
+              <span className="text-[0.6875rem] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1E293B] text-[#1E293B] dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold">
                 Automated Gateway
               </span>
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Direct host settlements via IMPS, NEFT, and UPI with automated UTR ledger tracking.
+            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+              Direct host settlements via IMPS, NEFT & UPI with UTR ledger tracking
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={handleRunAutoSettlement}
               disabled={settling}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-neutral-900 dark:bg-[#121215] border dark:border-neutral-800 hover:bg-neutral-800 dark:hover:bg-neutral-800 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1E293B] dark:bg-[#334155] border border-slate-700 dark:border-slate-600 hover:bg-[#0F172A] dark:hover:bg-slate-600 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
               title="Automatically scan finished bookings, create payouts, withhold dispute funds, and mark eligible"
             >
-              <Clock className={`w-3.5 h-3.5 ${settling ? "animate-spin text-[#FF6900]" : "text-[#FF6900]"}`} />
-              <span>{settling ? "Settling Stays..." : "Run Checkout Settlement"}</span>
+              <Clock className={`w-3.5 h-3.5 ${settling ? "animate-spin text-slate-200" : "text-slate-200"}`} />
+              <span>{settling ? "Settling..." : "Run Settlement"}</span>
             </button>
 
-            <div className="flex bg-neutral-100 dark:bg-neutral-900 p-1 rounded-xl text-xs font-semibold">
+            <div className="flex bg-slate-100 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 p-0.5 rounded-lg text-xs font-semibold">
               <button
                 onClick={() => setActiveTab("hosts")}
-                className={`px-4 py-2 rounded-lg transition-all ${
+                className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
                   activeTab === "hosts"
-                    ? "bg-[#FF6900] text-white shadow-sm"
-                    : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 Host Balances
               </button>
               <button
                 onClick={() => setActiveTab("ledger")}
-                className={`px-4 py-2 rounded-lg transition-all ${
+                className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
                   activeTab === "ledger"
-                    ? "bg-[#FF6900] text-white shadow-sm"
-                    : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 Disbursement Ledger
@@ -396,127 +396,127 @@ export default function HostPayoutsPage() {
 
             <button
               onClick={() => (activeTab === "hosts" ? loadHostsData() : loadLedgerData())}
-              className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121215] hover:border-[#FF6900]/40 text-neutral-600 dark:text-neutral-400 hover:text-[#FF6900] dark:hover:text-[#FF6900] shadow-sm transition-all"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] hover:border-slate-400 text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white transition-colors cursor-pointer"
               title="Refresh Data"
             >
-              <RefreshCw className={`w-4 h-4 ${loading || ledgerLoading ? "animate-spin text-[#FF6900]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading || ledgerLoading ? "animate-spin" : ""}`} />
             </button>
           </div>
         </div>
 
         {/* KPI Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
-                RazorpayX Balance
+              <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                RazorpayX Bal
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
+              <span className="text-[0.625rem] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
                 Live
               </span>
             </div>
-            <span className="text-xl font-black text-neutral-900 dark:text-white tracking-tight block">
+            <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {balanceLoading ? (
-                <span className="text-sm font-normal text-neutral-400">Fetching...</span>
+                <span className="text-xs font-normal text-slate-400">Fetching...</span>
               ) : (
                 formatCurrency(razorpayBalance ?? 98626.16)
               )}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 mt-0.5 block truncate">
               Available for payouts
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Pending Balance
             </span>
-            <span className="text-xl font-black text-[#FF6900] tracking-tight block">
+            <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {formatCurrency(stats?.totalPendingAmount)}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 mt-0.5 block truncate">
               Gross stays pending
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
+              <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Dispute Hold
               </span>
-              <ShieldAlert className={`w-4 h-4 ${(stats?.totalDisputedHold || 0) > 0 ? "text-rose-500" : "text-neutral-300 dark:text-neutral-600"}`} />
+              <ShieldAlert className={`w-3.5 h-3.5 ${(stats?.totalDisputedHold || 0) > 0 ? "text-rose-500" : "text-slate-400 dark:text-slate-600"}`} />
             </div>
-            <span className={`text-xl font-black tracking-tight block ${(stats?.totalDisputedHold || 0) > 0 ? "text-rose-600 dark:text-rose-400" : "text-neutral-700 dark:text-neutral-300"}`}>
+            <span className={`text-base font-bold tracking-tight block tabular-nums ${(stats?.totalDisputedHold || 0) > 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-700 dark:text-slate-300"}`}>
               {formatCurrency(stats?.totalDisputedHold || 0)}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
-              {stats?.disputeHeldHostsCount || 0} host(s) frozen under dispute
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 mt-0.5 block truncate">
+              {stats?.disputeHeldHostsCount || 0} host(s) held
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block">
+              <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Net Disbursable
               </span>
-              <BadgeCheck className="w-4 h-4 text-emerald-500" />
+              <BadgeCheck className="w-3.5 h-3.5 text-emerald-500" />
             </div>
-            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight block">
+            <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 tracking-tight block tabular-nums">
               {formatCurrency(stats?.totalDisbursable ?? stats?.totalPendingAmount)}
             </span>
-            <span className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 mt-1 block font-medium">
-              Backed by verified stays
+            <span className="text-[0.625rem] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5 block font-medium truncate">
+              Verified stays
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
               Ready for Payout
             </span>
-            <span className="text-xl font-black text-neutral-900 dark:text-white tracking-tight block">
+            <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {stats?.readyHostsCount || 0}{" "}
-              <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">hosts</span>
+              <span className="text-[0.6875rem] font-normal text-slate-500 dark:text-slate-400">hosts</span>
             </span>
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3" />
-              Verified bank accounts
+            <span className="text-[0.625rem] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 flex items-center gap-1 truncate">
+              <CheckCircle2 className="w-3 h-3 shrink-0" />
+              Bank verified
             </span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 shadow-sm">
-            <span className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider block mb-1">
-              Lifetime Settlements
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs">
+            <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1">
+              Settled Total
             </span>
-            <span className="text-xl font-black text-neutral-900 dark:text-white tracking-tight block">
+            <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {formatCurrency(stats?.totalSettledAmount)}
             </span>
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 block">
-              Processed through RazorpayX
+            <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 mt-0.5 block truncate">
+              Via RazorpayX
             </span>
           </div>
         </div>
 
         {/* TAB 1: HOSTS BALANCES */}
         {activeTab === "hosts" && (
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {/* Filter Bar */}
-            <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white dark:bg-[#121215] p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+            <div className="flex flex-col sm:flex-row gap-2 items-center justify-between bg-white dark:bg-[#1E293B] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80">
               <div className="relative w-full sm:w-80">
-                <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-3" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <Input
                   placeholder="Search host by name, email, or phone..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 bg-neutral-50 dark:bg-neutral-900/80 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white text-xs rounded-xl"
+                  className="pl-8 h-8 bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg"
                 />
               </div>
 
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">Status:</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Status:</span>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 font-medium outline-none cursor-pointer"
+                  className="h-8 bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-700 dark:text-slate-200 font-medium outline-none cursor-pointer"
                 >
                   <option value="all">All Hosts</option>
                   <option value="ready">Ready for Payout</option>
@@ -527,7 +527,7 @@ export default function HostPayoutsPage() {
             </div>
 
             {/* Hosts Table */}
-            <div className="bg-white dark:bg-[#121215] rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-2xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-neutral-50/80 dark:bg-neutral-900/80 border-b border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold uppercase tracking-wider">
@@ -545,7 +545,7 @@ export default function HostPayoutsPage() {
                     {loading ? (
                       <tr>
                         <td colSpan={7} className="py-12 text-center text-neutral-400">
-                          <RefreshCw className="w-6 h-6 animate-spin text-[#FF6900] mx-auto mb-2" />
+                          <RefreshCw className="w-6 h-6 animate-spin text-[#1E293B] dark:text-slate-200 mx-auto mb-2" />
                           Loading host payout records...
                         </td>
                       </tr>
@@ -575,7 +575,7 @@ export default function HostPayoutsPage() {
                                   {host.bankDetails.bankName || "Bank"} • {host.bankDetails.ifscCode}
                                 </div>
                                 {host.bankDetails.razorpayFundAccountId && (
-                                  <div className="text-[10px] text-[#FF6900] font-mono mt-0.5">
+                                  <div className="text-[10px] text-[#1E293B] dark:text-slate-300 font-mono mt-0.5">
                                     FA: {host.bankDetails.razorpayFundAccountId}
                                   </div>
                                 )}
@@ -641,7 +641,7 @@ export default function HostPayoutsPage() {
                                 (!host.bankDetails?.accountNumber && !host.bankDetails?.upiId) ||
                                 (host.disbursableBalance ?? host.pendingBalance) <= 0
                               }
-                              className="bg-[#FF6900] hover:bg-[#E05D00] text-white text-xs font-semibold px-3.5 py-1.5 h-8 rounded-xl shadow-sm shadow-[#FF6900]/25 transition-all cursor-pointer disabled:opacity-40"
+                              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white text-xs font-semibold px-3.5 py-1.5 h-8 rounded-xl shadow-sm shadow-slate-900/15 transition-all cursor-pointer disabled:opacity-40"
                             >
                               <Send className="w-3 h-3 mr-1.5" />
                               Disburse
@@ -656,7 +656,7 @@ export default function HostPayoutsPage() {
 
               {/* Hosts Pagination */}
               {hosts.length > 0 && (
-                <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-[#121215] border-t border-neutral-200 dark:border-neutral-800">
+                <div className="flex items-center justify-between px-3 py-2 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-700/80">
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">
                     Showing {(hostPage - 1) * hostLimit + 1} to{" "}
                     {Math.min(hostPage * hostLimit, hosts.length)} of {hosts.length} hosts
@@ -696,32 +696,32 @@ export default function HostPayoutsPage() {
 
         {/* TAB 2: DISBURSEMENT LEDGER (UTR HISTORY) */}
         {activeTab === "ledger" && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#121215] p-3 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+          <div className="space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-[#1E293B] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80">
               <div className="relative w-full sm:w-96">
-                <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <Input
                   placeholder="Search ledger by UTR, Host Name, or Booking Reference..."
                   value={ledgerSearch}
                   onChange={(e) => setLedgerSearch(e.target.value)}
-                  className="pl-9 pr-8 bg-neutral-50 dark:bg-neutral-900/80 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white text-xs rounded-xl"
+                  className="pl-8 pr-8 h-8 bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs rounded-lg"
                 />
                 {ledgerSearch && (
                   <button
                     type="button"
                     onClick={() => setLedgerSearch("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Status:</label>
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Status:</label>
                 <select
                   value={ledgerStatusFilter}
                   onChange={(e) => setLedgerStatusFilter(e.target.value)}
-                  className="bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 font-medium outline-none cursor-pointer"
+                  className="h-8 bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-700 dark:text-slate-200 font-medium outline-none cursor-pointer"
                 >
                   <option value="all">All Statuses</option>
                   <option value="completed">Completed / Disbursed</option>
@@ -731,7 +731,7 @@ export default function HostPayoutsPage() {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#121215] rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-2xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-neutral-50/80 dark:bg-neutral-900/80 border-b border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold uppercase tracking-wider">
@@ -748,7 +748,7 @@ export default function HostPayoutsPage() {
                     {ledgerLoading ? (
                       <tr>
                         <td colSpan={6} className="py-12 text-center text-neutral-400">
-                          <RefreshCw className="w-6 h-6 animate-spin text-[#FF6900] mx-auto mb-2" />
+                          <RefreshCw className="w-6 h-6 animate-spin text-[#1E293B] dark:text-slate-200 mx-auto mb-2" />
                           Loading ledger transactions...
                         </td>
                       </tr>
@@ -761,7 +761,7 @@ export default function HostPayoutsPage() {
                     ) : (
                       paginatedLedger.map((txn, idx) => (
                         <tr key={idx} className="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/30 transition-colors">
-                          <td className="py-3.5 px-4 font-mono font-bold text-[#FF6900]">
+                          <td className="py-3.5 px-4 font-mono font-bold text-[#1E293B] dark:text-slate-200">
                             {txn.transactionId}
                           </td>
                           <td className="py-3.5 px-4">
@@ -807,7 +807,7 @@ export default function HostPayoutsPage() {
 
               {/* Ledger Pagination */}
               {ledger.length > 0 && (
-                <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-[#121215] border-t border-neutral-200 dark:border-neutral-800">
+                <div className="flex items-center justify-between px-3 py-2 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-700/80">
                   <span className="text-xs text-neutral-500 dark:text-neutral-400">
                     Showing {(ledgerPage - 1) * ledgerLimit + 1} to{" "}
                     {Math.min(ledgerPage * ledgerLimit, ledger.length)} of {ledger.length} records
@@ -847,11 +847,11 @@ export default function HostPayoutsPage() {
 
         {/* PAYOUT EXECUTION MODAL */}
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <DialogContent className="max-w-[96vw] sm:max-w-3xl md:max-w-4xl lg:max-w-5xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-2xl rounded-2xl">
+          <DialogContent className="max-w-[96vw] sm:max-w-3xl md:max-w-4xl lg:max-w-5xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-2xl rounded-2xl">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between shrink-0 bg-neutral-50/70 dark:bg-neutral-900/40 pr-12">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-slate-900/40 pr-12">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-orange-100 dark:bg-[#FF6900]/15 flex items-center justify-center text-[#FF6900] border border-orange-200 dark:border-[#FF6900]/30 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[#1E293B] dark:text-slate-100 border border-slate-200 dark:border-slate-700 shrink-0">
                   <WalletCards className="w-5 h-5" />
                 </div>
                 <div>
@@ -889,7 +889,7 @@ export default function HostPayoutsPage() {
                         {/* Host Identity Card */}
                         <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 space-y-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-11 h-11 rounded-full bg-[#FF6900]/10 border border-[#FF6900]/20 flex items-center justify-center text-[#FF6900] font-black text-sm shrink-0">
+                            <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[#1E293B] dark:text-slate-100 font-black text-sm shrink-0">
                               {selectedHost.name ? selectedHost.name.slice(0, 2).toUpperCase() : "HO"}
                             </div>
                             <div className="min-w-0 flex-1">
@@ -1034,7 +1034,7 @@ export default function HostPayoutsPage() {
                                 <button
                                   type="button"
                                   onClick={() => setPayoutAmount(String(disbursable))}
-                                  className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#FF6900]/10 text-[#FF6900] hover:bg-[#FF6900]/20 transition-colors cursor-pointer"
+                                  className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                                 >
                                   Full (₹{disbursable.toLocaleString()})
                                 </button>
@@ -1102,16 +1102,16 @@ export default function HostPayoutsPage() {
                               onClick={() => setDisbursementType("direct")}
                               className={`p-3 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
                                 disbursementType === "direct"
-                                  ? "border-[#FF6900] bg-[#FFF1E6]/60 dark:bg-[#FF6900]/15 text-neutral-900 dark:text-white ring-1 ring-[#FF6900]/30 shadow-sm"
-                                  : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-700"
+                                  ? "border-[#1E293B] dark:border-slate-300 bg-slate-100/80 dark:bg-slate-800 text-slate-900 dark:text-white ring-1 ring-[#1E293B]/20 dark:ring-slate-300/20 shadow-sm"
+                                  : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600"
                               }`}
                             >
-                              <div className={`p-2 rounded-lg shrink-0 ${disbursementType === "direct" ? "bg-[#FF6900] text-white" : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500"}`}>
+                              <div className={`p-2 rounded-lg shrink-0 ${disbursementType === "direct" ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500"}`}>
                                 <Building className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
                                 <div className="text-xs font-bold">Direct Transfer</div>
-                                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Instant transfer via IMPS/NEFT/UPI</div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Instant transfer via IMPS/NEFT/UPI</div>
                               </div>
                             </button>
 
@@ -1120,11 +1120,11 @@ export default function HostPayoutsPage() {
                               onClick={() => setDisbursementType("link")}
                               className={`p-3 rounded-xl border text-left flex items-start gap-3 transition-all cursor-pointer ${
                                 disbursementType === "link"
-                                  ? "border-[#FF6900] bg-[#FFF1E6]/60 dark:bg-[#FF6900]/15 text-neutral-900 dark:text-white ring-1 ring-[#FF6900]/30 shadow-sm"
-                                  : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-700"
+                                  ? "border-[#1E293B] dark:border-slate-300 bg-slate-100/80 dark:bg-slate-800 text-slate-900 dark:text-white ring-1 ring-[#1E293B]/20 dark:ring-slate-300/20 shadow-sm"
+                                  : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600"
                               }`}
                             >
-                              <div className={`p-2 rounded-lg shrink-0 ${disbursementType === "link" ? "bg-[#FF6900] text-white" : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500"}`}>
+                              <div className={`p-2 rounded-lg shrink-0 ${disbursementType === "link" ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-500"}`}>
                                 <LinkIcon className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
@@ -1149,8 +1149,8 @@ export default function HostPayoutsPage() {
                                   onClick={() => setPayoutMode(m)}
                                   className={`py-2 text-center rounded-xl font-bold text-xs transition-all cursor-pointer ${
                                     payoutMode === m
-                                      ? "bg-[#FF6900] text-white shadow-sm ring-2 ring-[#FF6900]/30"
-                                      : "bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-200/60 dark:border-neutral-800"
+                                      ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-sm ring-2 ring-[#1E293B]/20 dark:ring-slate-300/20"
+                                      : "bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700"
                                   }`}
                                 >
                                   {m}
@@ -1159,10 +1159,10 @@ export default function HostPayoutsPage() {
                             </div>
                           </div>
                         ) : (
-                          <div className="p-3 rounded-xl bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200/80 dark:border-orange-900/40 flex items-start gap-2.5">
-                            <ExternalLink className="w-4 h-4 text-[#FF6900] shrink-0 mt-0.5" />
-                            <div className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                              <span className="font-bold text-[#FF6900]">Payout Link Dispatch:</span> A secure claiming link will be dispatched to host contact (<span className="font-mono">{selectedHost?.phone || selectedHost?.email || "on file"}</span>). The host selects their preferred bank or UPI ID to receive funds.
+                          <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start gap-2.5">
+                            <ExternalLink className="w-4 h-4 text-[#1E293B] dark:text-slate-200 shrink-0 mt-0.5" />
+                            <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                              <span className="font-bold text-[#1E293B] dark:text-white">Payout Link Dispatch:</span> A secure claiming link will be dispatched to host contact (<span className="font-mono">{selectedHost?.phone || selectedHost?.email || "on file"}</span>). The host selects their preferred bank or UPI ID to receive funds.
                             </div>
                           </div>
                         )}
@@ -1200,7 +1200,7 @@ export default function HostPayoutsPage() {
                   {/* MODAL FOOTER */}
                   <div className="px-6 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/80 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
                     <div className="text-xs text-neutral-600 dark:text-neutral-400">
-                      Disbursing <strong className="text-neutral-900 dark:text-white font-bold">₹{Math.round(numAmt).toLocaleString()}</strong> to <strong className="text-neutral-900 dark:text-white font-bold">{selectedHost.name}</strong> via <strong className="text-[#FF6900]">{disbursementType === "link" ? "Payout Link" : payoutMode}</strong>
+                      Disbursing <strong className="text-slate-900 dark:text-white font-bold">₹{Math.round(numAmt).toLocaleString()}</strong> to <strong className="text-slate-900 dark:text-white font-bold">{selectedHost.name}</strong> via <strong className="text-[#1E293B] dark:text-slate-100">{disbursementType === "link" ? "Payout Link" : payoutMode}</strong>
                     </div>
 
                     <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
@@ -1209,14 +1209,14 @@ export default function HostPayoutsPage() {
                         variant="outline"
                         onClick={() => setIsModalOpen(false)}
                         disabled={submitting}
-                        className="h-9 px-4 text-xs font-semibold border-neutral-200 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 cursor-pointer"
+                        className="h-9 px-4 text-xs font-semibold border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 cursor-pointer"
                       >
                         Cancel
                       </Button>
                       <Button
                         type="submit"
                         disabled={isDisburseDisabled}
-                        className="h-9 px-5 text-xs font-bold bg-[#FF6900] hover:bg-[#E05D00] text-white shadow-sm disabled:opacity-40 cursor-pointer"
+                        className="h-9 px-5 text-xs font-bold bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white shadow-sm disabled:opacity-40 cursor-pointer"
                       >
                         {submitting
                           ? "Processing..."

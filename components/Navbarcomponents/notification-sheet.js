@@ -282,13 +282,13 @@ export default function NotificationSheet() {
   const getIcon = (type) => {
     switch (type) {
       case "property":
-        return <Building2 className="h-4 w-4 text-[#FF6900]" />;
+        return <Building2 className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />;
       case "message":
         return <MessageSquare className="h-4 w-4" />;
       case "alert":
         return <ShieldAlert className="h-4 w-4 text-rose-500" />;
       case "wallet":
-        return <Wallet className="h-4 w-4 text-[#FF6900]" />;
+        return <Wallet className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />;
       case "info":
         return <Info className="h-4 w-4 text-blue-500" />;
       case "success":
@@ -312,23 +312,23 @@ export default function NotificationSheet() {
         <Button
           variant="outline"
           size="icon"
-          className="relative cursor-pointer border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-[#FF6900]/40"
+          className="relative h-7 w-7 cursor-pointer rounded-md border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A]/80 hover:border-slate-300 dark:hover:border-slate-600"
         >
-          <Bell className="h-5 w-5 text-neutral-700 dark:text-neutral-300" />
+          <Bell className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FF6900] text-xs text-white shadow-sm shadow-[#FF6900]/30 font-semibold animate-pulse">
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#1E293B] dark:bg-slate-600 text-[0.625rem] text-white font-semibold">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-md bg-white dark:bg-[#0E0E11] border-l border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100">
-        <SheetHeader className="border-b border-neutral-100 dark:border-neutral-800/80 pb-4">
+      <SheetContent className="w-full sm:max-w-md bg-white dark:bg-[#1E293B] border-l border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100">
+        <SheetHeader className="border-b border-slate-100 dark:border-slate-800/80 pb-4">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-xl font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+            <SheetTitle className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <span>Notifications</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-[#FFF1E6] dark:bg-orange-950/60 text-[#FF6900] font-medium border border-[#FF6900]/20 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#FF6900]" />
+              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 font-medium border border-slate-200 dark:border-slate-700 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-[#1E293B] dark:text-slate-200" />
                 Live
               </span>
             </SheetTitle>
@@ -337,7 +337,7 @@ export default function NotificationSheet() {
                 variant="ghost"
                 size="sm"
                 onClick={handleMarkAllAsRead}
-                className="text-[#FF6900] hover:text-[#E05D00] hover:bg-[#FFF1E6] dark:hover:bg-neutral-800 text-xs"
+                className="text-[#1E293B] dark:text-slate-200 hover:text-[#0F172A] hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"
               >
                 Mark all as read
               </Button>
@@ -348,7 +348,7 @@ export default function NotificationSheet() {
           <div className="flex flex-col gap-3 pr-2">
             {loading ? (
               <div className="flex flex-col items-center justify-center py-12 text-center text-neutral-400">
-                <Bell className="h-8 w-8 animate-bounce text-[#FF6900]/50 mb-2" />
+                <Bell className="h-8 w-8 animate-bounce text-[#1E293B]/50 dark:text-slate-400/60 mb-2" />
                 <p className="text-xs">Loading notifications...</p>
               </div>
             ) : notifs.length === 0 ? (
@@ -369,16 +369,16 @@ export default function NotificationSheet() {
                   className={cn(
                     "flex gap-3 p-3.5 rounded-xl border transition-all cursor-pointer group",
                     notification.read
-                      ? "bg-neutral-50/50 dark:bg-neutral-900/40 border-neutral-100 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:border-neutral-300 dark:hover:border-neutral-700"
-                      : "bg-[#FFF1E6]/40 dark:bg-neutral-900/90 border-[#FF6900]/25 dark:border-[#FF6900]/40 text-neutral-900 dark:text-neutral-100 shadow-sm hover:border-[#FF6900]/50"
+                      ? "bg-slate-50/60 dark:bg-slate-900/40 border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                      : "bg-slate-100/70 dark:bg-slate-800/90 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-slate-100 shadow-sm hover:border-slate-400"
                   )}
                 >
                   <div
                     className={cn(
                       "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm transition-transform group-hover:scale-105",
                       notification.read
-                        ? "bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700"
-                        : "bg-white dark:bg-neutral-800 border border-[#FF6900]/30 text-[#FF6900]"
+                        ? "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[#1E293B] dark:text-slate-100"
                     )}
                   >
                     {getIcon(notification.type)}
@@ -399,7 +399,7 @@ export default function NotificationSheet() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6 rounded-full hover:bg-[#FF6900]/10 text-neutral-400 hover:text-[#FF6900] shrink-0"
+                          className="h-6 w-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-[#1E293B] dark:hover:text-white shrink-0"
                           onClick={(e) => handleMarkAsRead(notification.id, e)}
                         >
                           <X className="h-3 w-3" />
@@ -415,7 +415,7 @@ export default function NotificationSheet() {
                         {notification.time}
                       </p>
                       {notification.actionUrl && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF6900] group-hover:underline">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E293B] dark:text-slate-200 group-hover:underline">
                           Review
                           <ExternalLink className="w-3 h-3" />
                         </span>

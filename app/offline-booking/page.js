@@ -263,40 +263,40 @@ export default function OfflineBookingsPage() {
   };
 
   return (
-    <ScrollArea className="bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-4 text-neutral-900 dark:text-neutral-100">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* Executive Header Banner matching Dashboard Command Console */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200/80 dark:border-neutral-800">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
+        {/* Compact Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-700/80">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-black text-neutral-900 dark:text-white tracking-tight">
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                 Offline Bookings
               </h1>
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-800 text-[#FF6900] text-xs font-semibold">
-                <Megaphone className="w-3 h-3 text-[#FF6900]" />
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-[#1E293B] dark:text-slate-200 text-[0.6875rem] font-semibold">
+                <Megaphone className="w-3 h-3" />
                 Promotional Engine
               </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                <Radio className="w-3 h-3 text-emerald-500 animate-pulse" />
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[0.6875rem] font-semibold">
+                <Radio className="w-2.5 h-2.5 text-emerald-500 animate-pulse" />
                 Live Host Sync
               </div>
             </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-              Direct walk-in bookings registered by property owners. Contacts are gathered here for marketing outreach (SMS, WhatsApp, and promotional discount campaigns) without affecting platform online revenue.
+            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+              Walk-in bookings registered by hosts • Isolated from platform online revenue
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <button
               onClick={handleCopyPhoneNumbers}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/40 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-2 shadow-sm hover:text-[#FF6900] transition-all cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
-              Copy Contacts ({promotionalAudience.length})
+              Copy ({promotionalAudience.length})
             </button>
             <button
               onClick={handleExportCSV}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/40 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-2 shadow-sm hover:text-[#FF6900] transition-all cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
               Export CSV
@@ -304,168 +304,154 @@ export default function OfflineBookingsPage() {
             <button
               onClick={fetchData}
               disabled={loading}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/40 text-neutral-700 dark:text-neutral-300 text-xs font-semibold flex items-center gap-2 shadow-sm hover:text-[#FF6900] transition-all cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#FF6900]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               {loading ? "Syncing..." : "Sync"}
             </button>
           </div>
         </div>
 
         {copiedNotification && (
-          <div className="px-3.5 py-2.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2 shadow-sm">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <div className="px-3 py-2 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-lg text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
             {copiedNotification}
           </div>
         )}
 
-        {/* Executive KPI Deck Matching Dashboard Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Executive KPI Deck */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           {/* 1. Offline Bookings Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md transition-all group">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+          <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Total Offline Stays
               </span>
-              <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
-                <CalendarDays className="w-5 h-5" />
+              <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200">
+                <CalendarDays className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1">
+            <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
               {stats.totalOfflineBookings}{" "}
-              <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">reservations</span>
+              <span className="text-xs font-normal text-slate-500 dark:text-slate-400">reservations</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <span className="font-semibold text-purple-600 dark:text-purple-400 flex items-center">
-                <CheckCircle2 className="w-3.5 h-3.5 mr-0.5" />
-                Direct Host Walk-ins
-              </span>
+            <div className="text-[0.6875rem] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 flex items-center">
+              <CheckCircle2 className="w-3 h-3 mr-1" />
+              Direct Host Walk-ins
             </div>
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-indigo-500" />
           </div>
 
           {/* 2. Promotional Audience Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md transition-all group">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                Promotional Audience
+          <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                Audience
               </span>
-              <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
-                <Users className="w-5 h-5" />
+              <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200">
+                <Users className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1">
+            <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
               {stats.uniqueAudienceCount}{" "}
-              <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">verified contacts</span>
+              <span className="text-xs font-normal text-slate-500 dark:text-slate-400">verified</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center">
-                <Sparkles className="w-3.5 h-3.5 mr-0.5" />
-                100% Marketing Targetable
-              </span>
+            <div className="text-[0.6875rem] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 flex items-center">
+              <Sparkles className="w-3 h-3 mr-1" />
+              Marketing Targetable
             </div>
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400" />
           </div>
 
           {/* 3. Host Direct Volume Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md transition-all group">
+          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-5 shadow-sm hover:shadow-md transition-all group">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Direct Host Volume
               </span>
-              <div className="p-2 rounded-xl bg-[#FFF1E6] dark:bg-orange-950/50 text-[#FF6900] group-hover:scale-110 transition-transform">
-                <IndianRupee className="w-5 h-5" />
+              <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200">
+                <IndianRupee className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1">
+            <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
               {formatCurrency(stats.totalDirectAmount)}
             </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <span className="font-semibold text-amber-600 dark:text-amber-400">
-                Isolated from Online Revenue
-              </span>
+            <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5">
+              Isolated from Online Revenue
             </div>
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF6900] to-amber-400" />
           </div>
 
           {/* 4. Payment Settlement Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-sm hover:shadow-md transition-all group">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                Host Direct Settlement
+          <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                Host Settlement
               </span>
-              <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
-                <CreditCard className="w-5 h-5" />
+              <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200">
+                <CreditCard className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight mb-1">
+            <div className="text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
               {stats.fullyPaidCount}{" "}
-              <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">fully paid</span>
+              <span className="text-xs font-normal text-slate-500 dark:text-slate-400">fully paid</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <span className="font-semibold text-blue-600 dark:text-blue-400">
-                {stats.partiallyPaidCount} partial • {stats.unpaidCount} unpaid
-              </span>
+            <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5">
+              {stats.partiallyPaidCount} partial • {stats.unpaidCount} unpaid
             </div>
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-400" />
           </div>
         </div>
 
-        {/* Business Rule / Revenue Isolation Banner matching BusinessFinancialTally */}
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 dark:border-amber-900/40 dark:bg-amber-950/20 p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="p-2 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+        {/* Business Rule Banner */}
+        <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-700/80 dark:bg-[#1E293B] px-3 py-2.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200 shrink-0">
+              <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
-                  Offline Direct Reservations & Strict Revenue Isolation
+                <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                  Offline Direct Reservations & Revenue Isolation
                 </h4>
-                <Badge variant="outline" className="text-[10px] bg-white dark:bg-neutral-900 text-amber-700 dark:text-amber-400 border-amber-300">
+                <Badge variant="outline" className="text-[0.625rem] bg-slate-50 dark:bg-[#0F172A] text-[#1E293B] dark:text-slate-200 border-slate-200 dark:border-slate-700">
                   Zero Platform Commission
                 </Badge>
               </div>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
-                These reservations are entered directly by property owners. Dates are strictly blocked from online guests on the customer app, while financial figures are isolated from platform online revenue. All guest contacts are aggregated below for targeted promotional discounts.
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5">
+                Walk-in dates block online calendar automatically while keeping finances separate from gateway revenue.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleCopyPhoneNumbers}
-              className="text-xs bg-white dark:bg-neutral-900 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100"
-            >
-              <Copy className="w-3.5 h-3.5 mr-1" />
-              Copy Direct Contacts
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCopyPhoneNumbers}
+            className="h-7 px-2.5 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700 text-[#1E293B] dark:text-slate-200 shrink-0"
+          >
+            <Copy className="w-3 h-3 mr-1" />
+            Copy Contacts
+          </Button>
         </div>
 
-        {/* Navigation Tabs & Filter Bar matching BookingsFilters.js */}
-        <div className="bg-white dark:bg-[#121215] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-5 shadow-sm space-y-4">
+        {/* Navigation Tabs & Filter Bar */}
+        <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs space-y-2.5">
           {/* Tabs */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200/80 dark:border-neutral-800">
-            <div className="flex items-center gap-2 p-1 bg-neutral-100 dark:bg-neutral-900 rounded-xl w-fit">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-700/80">
+            <div className="flex items-center gap-1 p-0.5 bg-slate-100 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 rounded-lg w-fit">
               <button
                 onClick={() => setActiveTab("bookings")}
-                className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   activeTab === "bookings"
-                    ? "bg-white dark:bg-[#121215] text-neutral-900 dark:text-white shadow-sm"
-                    : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 All Offline Bookings ({bookings.length})
               </button>
               <button
                 onClick={() => setActiveTab("audience")}
-                className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "audience"
-                    ? "bg-white dark:bg-[#121215] text-[#FF6900] shadow-sm"
-                    : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-2xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -564,7 +550,7 @@ export default function OfflineBookingsPage() {
 
         {/* Tables Section matching BookingsTable.js */}
         {activeTab === "bookings" ? (
-          <div className="bg-white dark:bg-[#121215] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 overflow-hidden shadow-sm">
+          <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
@@ -583,7 +569,7 @@ export default function OfflineBookingsPage() {
                   {loading ? (
                     <TableRow>
                       <TableCell colSpan={8} className="text-center py-16 text-muted-foreground">
-                        <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-[#FF6900]" />
+                        <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-[#1E293B] dark:text-slate-200" />
                         Loading offline bookings...
                       </TableCell>
                     </TableRow>
@@ -637,7 +623,7 @@ export default function OfflineBookingsPage() {
 
                           <TableCell>
                             <div className="flex items-center gap-2">
-                              <div className="p-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 text-[#FF6900]">
+                              <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200">
                                 {propertyIcons[b.propertyType] || <Building2 className="h-4 w-4" />}
                               </div>
                               <div>
@@ -682,7 +668,7 @@ export default function OfflineBookingsPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleOpenBookingDetails(b)}
-                              className="h-8 px-2 text-xs text-neutral-600 hover:text-[#FF6900] hover:bg-orange-50 dark:hover:bg-neutral-800 cursor-pointer"
+                              className="h-8 px-2 text-xs text-slate-600 dark:text-slate-300 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
                               <Eye className="w-4 h-4 mr-1" />
                               View
@@ -697,11 +683,11 @@ export default function OfflineBookingsPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#121215] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 overflow-hidden shadow-sm">
-            <div className="p-4 bg-neutral-50/70 dark:bg-neutral-900/60 border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between">
+          <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-2xs">
+            <div className="px-3 py-2.5 bg-slate-50/70 dark:bg-[#0F172A]/60 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#FF6900]" />
+                  <Sparkles className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                   Direct Walk-in Guests (Promotional Audience)
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -712,7 +698,7 @@ export default function OfflineBookingsPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleCopyPhoneNumbers}
-                className="text-xs border-neutral-200 dark:border-neutral-800 hover:border-[#FF6900]/40 cursor-pointer"
+                className="text-xs border-slate-200 dark:border-slate-700 hover:border-slate-400 cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5 mr-1" />
                 Copy Numbers
@@ -736,7 +722,7 @@ export default function OfflineBookingsPage() {
                   {loading ? (
                     <TableRow>
                       <TableCell colSpan={7} className="text-center py-16 text-muted-foreground">
-                        <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-[#FF6900]" />
+                        <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-[#1E293B] dark:text-slate-200" />
                         Loading promotional audience...
                       </TableCell>
                     </TableRow>
@@ -834,7 +820,7 @@ export default function OfflineBookingsPage() {
 
         {/* Offline Booking Details Dialog */}
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <DialogContent className="max-w-lg bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-xl">
+          <DialogContent className="max-w-lg bg-white dark:bg-[#1E293B] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 shadow-xl">
             <DialogHeader className="pb-3 border-b border-neutral-100 dark:border-neutral-800">
               <DialogTitle className="text-lg font-bold flex items-center justify-between">
                 <span>Offline Booking Details</span>
@@ -888,22 +874,22 @@ export default function OfflineBookingsPage() {
                 </div>
 
                 {/* Financial Details */}
-                <div className="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40">
+                <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs text-amber-800 dark:text-amber-400 font-semibold block">
+                      <span className="text-xs text-slate-600 dark:text-slate-300 font-semibold block">
                         Direct Host Collection
                       </span>
-                      <span className="text-lg font-black text-amber-900 dark:text-amber-200">
+                      <span className="text-lg font-black text-[#0F172A] dark:text-white">
                         {formatCurrency(selectedBooking.pricing?.totalAmount || 0)}
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-xs text-neutral-500 block mb-1">Payment Status</span>
+                      <span className="text-xs text-slate-500 block mb-1">Payment Status</span>
                       <StatusBadge status={selectedBooking.paymentStatus || "fully_paid"} type="payment" />
                     </div>
                   </div>
-                  <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-2">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-2">
                     * This amount was paid directly to the host and is not counted toward platform gross revenue.
                   </p>
                 </div>

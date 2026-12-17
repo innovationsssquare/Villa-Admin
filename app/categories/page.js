@@ -14,20 +14,21 @@ export default function TableTabs() {
   const [activeTab, setActiveTab] = useState("Category");
 
   return (
-    <ScrollArea className="p-4 h-[calc(100vh-64px)] pb-14 bg-gray-50 dark:bg-[#09090B] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <ScrollArea className="px-3 sm:px-4 py-2.5 h-[calc(100vh-44px)] pb-4 bg-[#F8FAFC] dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="max-w-[1600px] mx-auto">
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
         className="w-full"
       >
-        <TabsList className="grid w-[400px] grid-cols-2 gap-2 mb-4 bg-transparent p-0">
+        <TabsList className="grid w-full max-w-[320px] grid-cols-2 gap-1.5 mb-2.5 bg-transparent p-0">
           <TabsTrigger
             value="Category"
             onClick={() => setActiveTab("Category")}
-            className={`text-sm font-semibold cursor-pointer rounded-xl px-6 py-2.5 transition-all shadow-sm ${
+            className={`text-xs font-semibold cursor-pointer rounded-lg px-4 py-1.5 transition-colors ${
               activeTab === "Category"
-                ? "!bg-[#FF6900] !text-white"
-                : "bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-neutral-800/50"
+                ? "!bg-[#1E293B] !text-white dark:!bg-[#334155] dark:!text-white border border-transparent dark:border-slate-600"
+                : "bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             Category
@@ -35,10 +36,10 @@ export default function TableTabs() {
           <TabsTrigger
             value="location"
             onClick={() => setActiveTab("location")}
-            className={`text-sm font-semibold cursor-pointer rounded-xl px-6 py-2.5 transition-all shadow-sm ${
+            className={`text-xs font-semibold cursor-pointer rounded-lg px-4 py-1.5 transition-colors ${
               activeTab === "location"
-                ? "!bg-[#FF6900] !text-white"
-                : "bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-neutral-800/50"
+                ? "!bg-[#1E293B] !text-white dark:!bg-[#334155] dark:!text-white border border-transparent dark:border-slate-600"
+                : "bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             Location
@@ -52,6 +53,7 @@ export default function TableTabs() {
           <LocationTable/>
         </TabsContent>
       </Tabs>
+      </div>
     </ScrollArea>
   );
 }

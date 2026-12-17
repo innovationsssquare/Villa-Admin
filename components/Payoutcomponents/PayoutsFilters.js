@@ -51,20 +51,20 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
   };
 
   return (
-    <div className="flex flex-wrap items-end gap-3 p-4 bg-card dark:bg-[#121215] rounded-xl border border-border dark:border-neutral-800 shadow-sm">
+    <div className="flex flex-wrap items-end gap-2 p-3 bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 shadow-2xs">
       {/* Search Input */}
-      <div className="flex flex-col gap-1.5 flex-1 min-w-[220px]">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
+        <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
           Search Payouts
         </label>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
           <Input
             type="text"
             placeholder="Host, property, payout ID, UTR..."
             value={filters.search || ""}
             onChange={handleSearchChange}
-            className="pl-8 pr-8 h-10 text-xs bg-background dark:bg-neutral-900 border-border dark:border-neutral-800"
+            className="pl-8 pr-8 h-8 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700"
           />
           {filters.search && (
             <button
@@ -79,15 +79,15 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
       </div>
 
       {/* Payout Status Filter */}
-      <div className="flex flex-col gap-1.5 min-w-[150px]">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1 min-w-[135px]">
+        <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
           Payout Status
         </label>
         <Select
           value={filters.payoutStatus || "all"}
           onValueChange={(value) => handleFilterChange("payoutStatus", value)}
         >
-          <SelectTrigger className="w-full bg-background dark:bg-neutral-900 h-10">
+          <SelectTrigger className="w-full bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700 h-8 text-xs">
             <SelectValue placeholder="All Status" />
           </SelectTrigger>
           <SelectContent>
@@ -102,15 +102,15 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
       </div>
 
       {/* Property Type Filter */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
           Property Type
         </label>
         <Select
           value={filters.propertyType || "all"}
           onValueChange={(value) => handleFilterChange("propertyType", value)}
         >
-          <SelectTrigger className="w-[160px] bg-background">
+          <SelectTrigger className="w-[140px] h-8 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700">
             <SelectValue placeholder="All Types" />
           </SelectTrigger>
           <SelectContent>
@@ -124,8 +124,8 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
       </div>
 
       {/* Start Date Filter */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
           From Date
         </label>
         <Popover>
@@ -133,11 +133,11 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
             <Button
               variant="outline"
               className={cn(
-                "w-[160px] justify-start text-left font-normal bg-background",
-                !filters.startDate && "text-muted-foreground"
+                "w-[135px] h-8 px-2.5 text-xs justify-start text-left font-normal bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700",
+                !filters.startDate && "text-slate-400"
               )}
             >
-              <CalendarIcon className="mr-2 h-4 w-4" />
+              <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
               {filters.startDate
                 ? format(new Date(filters.startDate), "PP")
                 : "Pick date"}
@@ -158,8 +158,8 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
       </div>
 
       {/* End Date Filter */}
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">
+      <div className="flex flex-col gap-1">
+        <label className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
           To Date
         </label>
         <Popover>
@@ -167,11 +167,11 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
             <Button
               variant="outline"
               className={cn(
-                "w-[160px] justify-start text-left font-normal bg-background",
-                !filters.endDate && "text-muted-foreground"
+                "w-[135px] h-8 px-2.5 text-xs justify-start text-left font-normal bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700",
+                !filters.endDate && "text-slate-400"
               )}
             >
-              <CalendarIcon className="mr-2 h-4 w-4" />
+              <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
               {filters.endDate
                 ? format(new Date(filters.endDate), "PP")
                 : "Pick date"}
@@ -193,12 +193,13 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
       <div className="flex flex-col gap-1.5 justify-end">
         <label className="text-xs font-medium text-transparent">Reset</label>
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
           onClick={onReset}
-          className="h-10 w-10"
+          className="h-8 w-8 border-slate-200 dark:border-slate-700"
+          title="Reset filters"
         >
-          <RotateCcw className="h-4 w-4" />
+          <RotateCcw className="h-3.5 w-3.5" />
         </Button>
       </div>
     </div>

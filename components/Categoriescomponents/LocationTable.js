@@ -246,7 +246,7 @@ const LocationTable = () => {
               setEditingLocation(null);
               setIsFormOpen(true);
             }}
-            className="w-full sm:w-auto bg-[#FF6900] text-white hover:bg-[#FF6900]/90 cursor-pointer h-10 font-semibold"
+            className="w-full sm:w-auto bg-[#1E293B] text-white hover:bg-[#0F172A] dark:bg-[#334155] dark:text-white dark:hover:bg-slate-600 cursor-pointer h-10 font-semibold"
           >
             <Plus className="mr-2 h-4 w-4" />
             Add Location
@@ -255,7 +255,7 @@ const LocationTable = () => {
       </div>
 
       {/* Table */}
-      <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] overflow-hidden p-0 transition-colors">
+      <Card className="border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] overflow-hidden p-0 transition-colors">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -278,7 +278,7 @@ const LocationTable = () => {
                 <TableRow>
                   <TableCell colSpan={5} className="text-center py-12">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#FF6900]" />
+                      <Loader2 className="w-6 h-6 animate-spin text-[#1E293B] dark:text-slate-200" />
                       <span className="text-sm text-muted-foreground">Loading locations...</span>
                     </div>
                   </TableCell>
@@ -308,10 +308,10 @@ const LocationTable = () => {
                     >
                       <TableCell className="font-medium text-gray-900 dark:text-white">
                         <div className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4 text-[#FF6900] shrink-0" />
+                          <MapPin className="h-4 w-4 text-[#1E293B] dark:text-slate-200 shrink-0" />
                           <span className="font-semibold">{location?.name}</span>
                           {location?.isPopular && (
-                            <Badge variant="secondary" className="text-[10px] bg-orange-100 text-[#FF6900] border-orange-200">
+                            <Badge variant="secondary" className="text-[10px] bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 border-slate-200 dark:border-slate-700">
                               Popular
                             </Badge>
                           )}

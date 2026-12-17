@@ -229,8 +229,8 @@ export default function HeroBannerPage() {
   };
 
   return (
-    <ScrollArea className="bg-[#FAFAFA] dark:bg-[#09090B] h-[calc(100vh-64px)] pb-16 text-neutral-900 dark:text-neutral-100 transition-colors">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5">
         {/* Toast Notification */}
         {toast && (
           <div className="fixed top-6 right-6 z-50 bg-emerald-500 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4">
@@ -245,7 +245,7 @@ export default function HeroBannerPage() {
         {/* Page Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-neutral-200 dark:border-neutral-800">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-[#ff6900] text-xs font-semibold mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#1E293B] dark:text-slate-100 text-xs font-semibold mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Seasonal & Festive Marketing Engine</span>
             </div>
@@ -262,18 +262,18 @@ export default function HeroBannerPage() {
               type="button"
               onClick={loadBanners}
               disabled={loading}
-              className="p-2.5 rounded-xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 hover:text-[#ff6900] dark:hover:text-[#ff6900] shadow-xs transition-all cursor-pointer"
+              className="p-2.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:text-[#1E293B] dark:hover:text-white shadow-xs transition-all cursor-pointer"
               title="Refresh Banners"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#ff6900]" : ""}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-[#1E293B] dark:text-slate-200" : ""}`} />
             </button>
 
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#ff6900] to-[#ea580c] hover:from-[#f97316] hover:to-[#c2410c] text-white font-bold text-sm shadow-[0_4px_16px_rgba(255,105,0,0.3)] active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white font-semibold text-xs shadow-2xs transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Add Festival Theme</span>
             </button>
           </div>
@@ -282,7 +282,7 @@ export default function HeroBannerPage() {
         {/* Quick Theme Presets */}
         <div>
           <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-            <Flame className="w-3.5 h-3.5 text-[#ff6900]" />
+            <Flame className="w-3.5 h-3.5 text-[#1E293B] dark:text-slate-200" />
             <span>Quick 1-Click Festival Presets</span>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -293,17 +293,17 @@ export default function HeroBannerPage() {
                   handleApplyPreset(p);
                   setShowModal(true);
                 }}
-                className="group p-3.5 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 hover:border-[#ff6900]/50 hover:shadow-md cursor-pointer transition-all active:scale-[0.98] shadow-xs"
+                className="group p-3.5 rounded-2xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:border-slate-400 hover:shadow-md cursor-pointer transition-all active:scale-[0.98] shadow-xs"
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-orange-500 dark:text-orange-400">
+                  <span className="text-xs font-bold text-[#1E293B] dark:text-slate-200">
                     {p.theme}
                   </span>
-                  <span className="text-[10px] text-neutral-600 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded-full font-medium">
+                  <span className="text-[10px] text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full font-medium">
                     Use Preset
                   </span>
                 </div>
-                <div className="text-sm font-semibold text-neutral-900 dark:text-white group-hover:text-[#ff6900] transition-colors truncate">
+                <div className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-[#0F172A] dark:group-hover:text-slate-200 transition-colors truncate">
                   {p.title}
                 </div>
                 <div className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
@@ -318,21 +318,21 @@ export default function HeroBannerPage() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#ff6900]" />
+              <Layers className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
               <span>Configured Hero Campaigns ({banners.length})</span>
             </h2>
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               Active banners display in real-time on website &amp; mobile app
             </span>
           </div>
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-[#121215] rounded-3xl border border-neutral-200 dark:border-neutral-800 shadow-xs">
-              <RefreshCw className="w-8 h-8 text-[#ff6900] animate-spin mb-3" />
+            <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-[#1E293B] rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xs">
+              <RefreshCw className="w-8 h-8 text-[#1E293B] dark:text-slate-200 animate-spin mb-3" />
               <span className="text-sm text-neutral-600 dark:text-neutral-400">Loading festival themes...</span>
             </div>
           ) : banners.length === 0 ? (
-            <div className="text-center p-12 bg-white dark:bg-[#121215]/60 rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800 shadow-xs">
+            <div className="text-center p-8 bg-white dark:bg-[#1E293B] rounded-xl border border-dashed border-slate-200 dark:border-slate-700 shadow-2xs">
               <Sparkles className="w-10 h-10 text-neutral-400 dark:text-neutral-600 mx-auto mb-3" />
               <h3 className="text-base font-bold text-neutral-900 dark:text-white">No custom hero banners yet</h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-md mx-auto mt-1 mb-5">
@@ -351,7 +351,7 @@ export default function HeroBannerPage() {
               {banners.map((b) => (
                 <div
                   key={b._id}
-                  className="bg-white dark:bg-[#121215] rounded-3xl border border-neutral-200 dark:border-neutral-800 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-all"
+                  className="bg-white dark:bg-[#1E293B] rounded-3xl border border-neutral-200 dark:border-neutral-800 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-all"
                 >
                   {/* Banner Thumbnail with StayVista Style Center Typography Mockup */}
                   <div className="relative h-48 w-full bg-neutral-900 overflow-hidden flex items-center justify-center">
@@ -366,7 +366,7 @@ export default function HeroBannerPage() {
 
                     {/* Badges Overlay */}
                     <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
-                      <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold text-orange-400 border border-orange-500/30">
+                      <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold text-slate-200 border border-white/25">
                         {b.seasonTheme || "Seasonal"}
                       </span>
                       {b.isActive ? (
@@ -464,10 +464,10 @@ export default function HeroBannerPage() {
         {/* Create / Edit Modal */}
         {showModal && (
           <div className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-[#121215] border border-neutral-200 dark:border-neutral-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl overflow-y-auto max-h-[90vh] no-scrollbar text-neutral-900 dark:text-neutral-100">
-              <div className="flex items-center justify-between pb-4 border-b border-neutral-100 dark:border-neutral-800">
+            <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl overflow-y-auto max-h-[90vh] no-scrollbar text-slate-900 dark:text-slate-100">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[#ff6900]" />
+                  <Sparkles className="w-5 h-5 text-[#1E293B] dark:text-slate-200" />
                   <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
                     {editingId ? "Edit Festival Hero Theme" : "Create New Festival Hero Theme"}
                   </h3>
@@ -502,8 +502,8 @@ export default function HeroBannerPage() {
                           onClick={() => setForm((prev) => ({ ...prev, seasonTheme: th }))}
                           className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             form.seasonTheme === th
-                              ? "bg-[#ff6900] text-white shadow-md shadow-orange-500/20"
-                              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                              ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-md shadow-slate-900/15"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                           }`}
                         >
                           {th}
@@ -524,7 +524,7 @@ export default function HeroBannerPage() {
                     placeholder="e.g. Script Your Diwali Getaway"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff6900] transition-colors"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
                   />
                 </div>
 
@@ -539,7 +539,7 @@ export default function HeroBannerPage() {
                       placeholder="e.g. Festive Escape"
                       value={form.tagline}
                       onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff6900] transition-colors"
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
                     />
                   </div>
 
@@ -552,7 +552,7 @@ export default function HeroBannerPage() {
                       placeholder="e.g. Diwali Special"
                       value={form.badgeText}
                       onChange={(e) => setForm({ ...form, badgeText: e.target.value })}
-                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff6900] transition-colors"
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
                     />
                   </div>
                 </div>
@@ -568,7 +568,7 @@ export default function HeroBannerPage() {
                     placeholder="https://images.unsplash.com/..."
                     value={form.bannerImage}
                     onChange={(e) => setForm({ ...form, bannerImage: e.target.value })}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff6900] transition-colors"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
                   />
                 </div>
 
@@ -582,7 +582,7 @@ export default function HeroBannerPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/50" />
                     <div className="relative z-10 text-center px-4">
-                      <span className="text-[10px] uppercase font-bold text-orange-400 bg-black/60 px-2 py-0.5 rounded-full border border-orange-500/30">
+                      <span className="text-[10px] uppercase font-bold text-slate-200 bg-black/60 px-2 py-0.5 rounded-full border border-white/25">
                         LIVE PREVIEW
                       </span>
                       <h4 className="text-xl font-black text-white mt-2 leading-tight drop-shadow-md">
@@ -607,7 +607,7 @@ export default function HeroBannerPage() {
                     placeholder="Celebrate the festival of lights in exclusive private pool villas..."
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff6900] transition-colors"
+                    className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
                   />
                 </div>
 
@@ -621,7 +621,7 @@ export default function HeroBannerPage() {
                       type="text"
                       value={form.ctaText}
                       onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
-                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff6900] transition-colors"
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
                     />
                   </div>
                   <div>
@@ -632,7 +632,7 @@ export default function HeroBannerPage() {
                       type="text"
                       value={form.ctaLink}
                       onChange={(e) => setForm({ ...form, ctaLink: e.target.value })}
-                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700/80 rounded-2xl px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff6900] transition-colors"
+                      className="w-full bg-neutral-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-[#1E293B] dark:focus:border-slate-400 transition-colors"
                     />
                   </div>
                 </div>
@@ -651,26 +651,26 @@ export default function HeroBannerPage() {
                     className="cursor-pointer"
                   >
                     {form.isActive ? (
-                      <ToggleRight className="w-7 h-7 text-[#ff6900]" />
+                      <ToggleRight className="w-7 h-7 text-[#1E293B] dark:text-slate-100" />
                     ) : (
-                      <ToggleLeft className="w-7 h-7 text-neutral-400 dark:text-neutral-500" />
+                      <ToggleLeft className="w-7 h-7 text-slate-400 dark:text-slate-500" />
                     )}
                   </button>
                 </div>
 
                 {/* Submit Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => setShowModal(false)}
-                    className="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-6 py-2.5 rounded-xl bg-[#ff6900] hover:bg-orange-600 text-white text-xs font-bold shadow-lg shadow-orange-500/25 transition-all cursor-pointer disabled:opacity-50"
+                    className="px-6 py-2.5 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white text-xs font-bold shadow-lg shadow-slate-900/15 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {submitting ? "Saving..." : editingId ? "Update Theme" : "Publish Theme"}
                   </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Logo from "@/public/Asset/applogo.png";
 import LogoDark from "@/public/Asset/applogodark.png";
 import Logo2 from "@/public/Asset/icon.png";
@@ -10,12 +10,11 @@ import {
   PackageSearch,
   Heart,
   ReceiptIndianRupee,
-  Mail,
   Users,
-  Settings,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Pin,
+  PinOff,
+  ChevronRight,
   PackageCheck,
   List,
   WalletCards,
@@ -26,14 +25,7 @@ import {
   Film,
   Menu,
 } from "lucide-react";
-import User from "@/public/Asset/User.png";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider,
-} from "@/components/ui/tooltip";
 import {
   Sheet,
   SheetContent,
@@ -41,10 +33,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Button } from "@heroui/react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { logoutAdminSession } from "@/lib/authClient";
+
+const SIDEBAR_PIN_KEY = "villa_admin_sidebar_pinned";
 
 const isRouteActive = (pathname, path) => {
   if (path === "/" && pathname === "/") return true;
@@ -89,38 +82,38 @@ export function MobileSidenavDrawer() {
         <button
           type="button"
           aria-label="Open navigation menu"
-          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:border-[#FF6900]/50 hover:text-[#FF6900] transition-colors cursor-pointer"
+          className="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 hover:border-slate-400 hover:text-[#0F172A] dark:hover:text-white transition-colors cursor-pointer"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="w-4 h-4" />
         </button>
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="w-72 p-0 bg-white dark:bg-[#09090B] border-r border-neutral-200 dark:border-neutral-800 flex flex-col"
+        className="w-64 p-0 bg-white dark:bg-[#1E293B] border-r border-slate-200 dark:border-slate-700/80 flex flex-col"
       >
-        <SheetHeader className="h-16 px-4 border-b border-neutral-200 dark:border-neutral-800 flex flex-row items-center justify-start gap-2">
+        <SheetHeader className="h-11 px-3.5 border-b border-slate-200 dark:border-slate-700/80 flex flex-row items-center justify-start gap-2">
           <SheetTitle className="sr-only">Admin Navigation</SheetTitle>
           <Image
-            className="object-contain block dark:hidden h-8 w-auto max-w-[145px]"
+            className="object-contain block dark:hidden h-7 w-auto max-w-[130px]"
             src={Logo}
             alt="Villa Logo"
-            height={34}
-            width={145}
+            height={28}
+            width={130}
           />
           <Image
-            className="object-contain hidden dark:block h-8 w-auto max-w-[145px]"
+            className="object-contain hidden dark:block h-7 w-auto max-w-[130px]"
             src={LogoDark}
             alt="Villa Logo"
-            height={34}
-            width={145}
+            height={28}
+            width={130}
           />
         </SheetHeader>
 
-        <ScrollArea className="flex-1 min-h-0 px-2.5 py-3">
-          <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2">
+        <ScrollArea className="flex-1 min-h-0 px-2 py-2">
+          <p className="px-2.5 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400 mb-1.5">
             Navigation
           </p>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {navItems.map((item) => (
               <button
                 key={item.label}
@@ -130,26 +123,26 @@ export function MobileSidenavDrawer() {
                   setOpen(false);
                 }}
                 className={cn(
-                  "w-full flex items-center px-3 py-2.5 text-[13px] rounded-xl transition-all cursor-pointer",
+                  "w-full flex items-center px-2.5 py-2 text-xs rounded-lg transition-colors cursor-pointer",
                   isActive(item.path)
-                    ? "bg-gradient-to-r from-[#FF6900] to-[#FF8733] text-white shadow-sm font-semibold"
-                    : "text-neutral-700 dark:text-neutral-300 hover:bg-[#FFF1E6] dark:hover:bg-neutral-800/80 hover:text-[#FF6900] font-medium"
+                    ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white border border-transparent dark:border-slate-600/80 font-semibold shadow-sm"
+                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-[#0F172A] dark:hover:text-white font-medium"
                 )}
               >
-                <item.icon size={16} className="mr-2.5 shrink-0" />
+                <item.icon size={15} className="mr-2 shrink-0" />
                 <span className="truncate">{item.label}</span>
               </button>
             ))}
           </div>
         </ScrollArea>
 
-        <div className="p-3 border-t border-neutral-200 dark:border-neutral-800">
+        <div className="p-2.5 border-t border-slate-200 dark:border-slate-700/80">
           <button
             type="button"
             onClick={handleSignOut}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-semibold cursor-pointer"
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-semibold cursor-pointer"
           >
-            <LogOut size={15} />
+            <LogOut size={14} />
             <span>Sign Out</span>
           </button>
         </div>
@@ -159,34 +152,90 @@ export function MobileSidenavDrawer() {
 }
 
 const Sidenav = () => {
-  const [isMinimized, setIsMinimized] = useState(false);
-  const router = useRouter();
-  const pathname = usePathname();
+  const [isPinned, setIsPinned] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const [userName, setUserName] = useState("Admin");
   const [userAvatar, setUserAvatar] = useState("/placeholder.svg");
+  const [currentDate, setCurrentDate] = useState("");
+  const hoverTimerRef = useRef(null);
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    // Fetch from localStorage on mount
-    const name = localStorage.getItem("fullName");
-    const avatar = localStorage.getItem("profilePic");
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const name = localStorage.getItem("fullName");
+      const avatar = localStorage.getItem("profilePic");
+      const savedPin = localStorage.getItem(SIDEBAR_PIN_KEY);
 
-    if (name) setUserName(name);
-    if (avatar) setUserAvatar(avatar);
+      if (name) setUserName(name);
+      if (avatar) setUserAvatar(avatar);
+      if (savedPin === "true") setIsPinned(true);
+
+      setCurrentDate(
+        new Date().toLocaleDateString("en-GB", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      );
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const currentDate = new Date().toLocaleDateString("en-GB", {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  useEffect(() => {
+    const onPeek = (event) => {
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+      const openState = event?.detail?.open;
+      setIsHovered(typeof openState === "boolean" ? openState : (prev) => !prev);
+    };
+    const onTogglePin = () => {
+      setIsPinned((prev) => {
+        const next = !prev;
+        try {
+          localStorage.setItem(SIDEBAR_PIN_KEY, String(next));
+        } catch {}
+        return next;
+      });
+    };
+
+    window.addEventListener("villa-admin-sidebar-peek", onPeek);
+    window.addEventListener("villa-admin-sidebar-toggle-pin", onTogglePin);
+    return () => {
+      window.removeEventListener("villa-admin-sidebar-peek", onPeek);
+      window.removeEventListener("villa-admin-sidebar-toggle-pin", onTogglePin);
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
 
   const navItems = ADMIN_NAV_ITEMS;
-
   const isActive = (path) => isRouteActive(pathname, path);
+  const isExpanded = isPinned || isHovered;
 
-  const toggleSidebar = () => {
-    setIsMinimized(!isMinimized);
+  const openHoverDrawer = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    setIsHovered(true);
+  };
+
+  const scheduleCloseDrawer = () => {
+    if (isPinned) return;
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      setIsHovered(false);
+    }, 140);
+  };
+
+  const togglePin = () => {
+    const next = !isPinned;
+    setIsPinned(next);
+    if (!next) setIsHovered(false);
+    try {
+      localStorage.setItem(SIDEBAR_PIN_KEY, String(next));
+    } catch {}
   };
 
   const handleSignOut = async () => {
@@ -195,192 +244,168 @@ const Sidenav = () => {
   };
 
   return (
-    <aside
-      className={`h-screen sticky top-0 bottom-0 left-0 overflow-hidden border-r border-gray-200 dark:border-neutral-800/80 hidden md:flex lg:flex flex-col bg-white dark:bg-[#09090B] transition-all duration-300 ease-in-out z-30 ${isMinimized ? "w-20" : "w-60"
-        }`}
+    <div
+      className={cn(
+        "hidden md:block shrink-0 h-screen relative transition-[width] duration-200 ease-out",
+        isPinned ? "w-52" : "w-3"
+      )}
     >
-      {/* Header with logo and toggle button */}
-      <div className="shrink-0 border-b border-gray-200 dark:border-neutral-800/80 w-full h-16 flex justify-between items-center px-3.5 bg-white dark:bg-[#09090B] transition-colors">
-        {!isMinimized ? (
-          <div className="w-auto flex items-center transition-all duration-300">
-            <Image
-              className="object-contain block dark:hidden h-8 w-auto max-w-[155px]"
-              src={Logo}
-              alt="Villa Logo"
-              height={36}
-              width={155}
-              priority
-            />
-            <Image
-              className="object-contain hidden dark:block h-8 w-auto max-w-[155px]"
-              src={LogoDark}
-              alt="Villa Logo"
-              height={36}
-              width={155}
-              priority
-            />
-          </div>
-        ) : (
-          <div className="w-auto flex items-center justify-center">
-            <Image
-              className="object-contain h-8 w-8 rounded-lg"
-              src={Logo2}
-              alt="Villa Logo"
-              height={32}
-              width={32}
-              priority
-            />
-          </div>
-        )}
-
-        <Button
-          variant="light"
-          onClick={toggleSidebar}
-          isIconOnly={true}
-          className="h-9 w-9 rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-800 cursor-pointer text-[#FF6900]"
-          title={isMinimized ? "Expand Sidebar" : "Collapse Sidebar"}
+      {/* Slim left-edge hover trigger rail when unpinned */}
+      {!isPinned && !isExpanded && (
+        <div
+          onMouseEnter={openHoverDrawer}
+          onClick={openHoverDrawer}
+          role="button"
+          tabIndex={0}
+          aria-label="Reveal navigation sidebar"
+          onFocus={openHoverDrawer}
+          title="Hover to open sidebar"
+          className="fixed inset-y-0 left-0 z-40 w-3 bg-slate-100/90 dark:bg-[#0F172A] border-r border-slate-200 dark:border-slate-800 hover:w-4 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all duration-150 flex items-center justify-center cursor-pointer group"
         >
-          {isMinimized ? (
-            <PanelLeftOpen size={18} />
-          ) : (
-            <PanelLeftClose size={18} />
-          )}
-        </Button>
-      </div>
-
-      {/* Scrollable & Compact Navigation Section */}
-      <ScrollArea className="flex-1 w-full min-h-0">
-        <div className="py-2.5 px-2">
-          {!isMinimized && (
-            <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-neutral-500 mb-1.5 select-none transition-all">
-              Navigation
-            </p>
-          )}
-          <div className="space-y-0.5">
-            <TooltipProvider delayDuration={150}>
-              {navItems.map((item) =>
-                isMinimized ? (
-                  <Tooltip key={item.label}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="light"
-                        isIconOnly={true}
-                        onPress={() => router.push(item.path)}
-                        className={`w-10 h-10 flex justify-center cursor-pointer items-center my-0.5 mx-auto rounded-xl transition-all duration-200 ${isActive(item.path)
-                          ? "bg-[#FF6900] text-white shadow-md shadow-[#FF6900]/25"
-                          : "text-gray-600 dark:text-neutral-400 hover:bg-[#FFF1E6] dark:hover:bg-neutral-800/80 hover:text-[#FF6900] dark:hover:text-[#FF6900]"
-                          }`}
-                      >
-                        <item.icon size={18} />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="right"
-                      className="p-2 bg-[#171717] dark:bg-neutral-900 text-white border border-neutral-800 shadow-lg text-xs font-semibold"
-                    >
-                      <p>{item.label}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                ) : (
-                  <Button
-                    variant="light"
-                    key={item.label}
-                    onPress={() => router.push(item.path)}
-                    className={`w-full flex justify-start cursor-pointer items-center px-3 py-2 text-[13px] rounded-lg transition-all duration-200 ${isActive(item.path)
-                      ? "bg-gradient-to-r from-[#FF6900] to-[#FF8733] text-white shadow-sm shadow-[#FF6900]/25 font-semibold"
-                      : "text-gray-700 dark:text-neutral-300 hover:bg-[#FFF1E6] dark:hover:bg-neutral-800/80 hover:text-[#FF6900] dark:hover:text-[#FF6900] font-medium"
-                      }`}
-                  >
-                    <item.icon size={16} className="mr-2.5 shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </Button>
-                ),
-              )}
-            </TooltipProvider>
-          </div>
+          <span className="w-1 h-10 rounded-full bg-slate-300 dark:bg-slate-700 group-hover:bg-slate-500 dark:group-hover:bg-slate-400 transition-colors" />
+          <ChevronRight className="w-2.5 h-2.5 text-slate-400 dark:text-slate-500 opacity-0 group-hover:opacity-100 absolute" />
         </div>
-      </ScrollArea>
+      )}
 
-      {/* User profile section - Fixed & Pinned at bottom */}
-      <div
+      {/* Floating overlay when unpinned & hovered, or docked when pinned */}
+      <aside
+        onMouseEnter={openHoverDrawer}
+        onMouseLeave={scheduleCloseDrawer}
+        onFocusCapture={openHoverDrawer}
+        onBlurCapture={(e) => {
+          if (!isPinned && !e.currentTarget.contains(e.relatedTarget)) {
+            setIsHovered(false);
+          }
+        }}
         className={cn(
-          "shrink-0 w-full border-t border-gray-200 dark:border-neutral-800/80 bg-white dark:bg-[#09090B] transition-colors",
-          isMinimized ? "p-2 flex justify-center" : "p-3 flex items-center",
+          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] transition-all duration-200 ease-out overflow-hidden",
+          isExpanded
+            ? cn(
+                "translate-x-0 opacity-100",
+                isPinned ? "w-52 shadow-none" : "w-56 shadow-2xl shadow-slate-950/40"
+              )
+            : "-translate-x-full opacity-0 w-56 pointer-events-none"
         )}
       >
-        {isMinimized ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="w-9 h-9 rounded-full bg-gray-200 dark:bg-neutral-800 overflow-hidden cursor-pointer flex items-center justify-center border border-gray-200 dark:border-neutral-700">
-                <Image
-                  src={userAvatar}
-                  alt="User Avatar"
-                  width={36}
-                  height={36}
-                  className="w-full h-full object-cover"
-                  onError={() => setUserAvatar("/placeholder.svg")}
-                />
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="w-auto p-0">
-              <div className="p-3 w-60 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl shadow-lg">
-                <div className="flex items-center gap-2.5 mb-2">
-                  <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-neutral-800 overflow-hidden shrink-0 border border-gray-200 dark:border-neutral-700">
-                    <Image
-                      src={userAvatar}
-                      alt="User Avatar"
-                      width={40}
-                      height={40}
-                      className="w-full h-full object-cover"
-                      onError={() => setUserAvatar("/placeholder.svg")}
+        {/* Header with logo and Pin toggle */}
+        <div className="shrink-0 border-b border-slate-200 dark:border-slate-700/80 w-full h-11 flex justify-between items-center px-3 bg-white dark:bg-[#1E293B]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Image
+              className="object-contain block dark:hidden h-6 w-auto max-w-[122px]"
+              src={Logo}
+              alt="Villa Logo"
+              height={26}
+              width={122}
+              priority
+            />
+            <Image
+              className="object-contain hidden dark:block h-6 w-auto max-w-[122px]"
+              src={LogoDark}
+              alt="Villa Logo"
+              height={26}
+              width={122}
+              priority
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={togglePin}
+            aria-label={isPinned ? "Auto-hide sidebar" : "Pin sidebar open"}
+            title={isPinned ? "Switch to hover auto-hide" : "Pin sidebar open"}
+            className={cn(
+              "inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors cursor-pointer shrink-0",
+              isPinned
+                ? "bg-[#1E293B] text-white border-[#1E293B] dark:bg-[#334155] dark:text-white dark:border-slate-600"
+                : "bg-slate-50 dark:bg-[#0F172A]/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+            )}
+          >
+            {isPinned ? <PinOff size={13} /> : <Pin size={13} />}
+          </button>
+        </div>
+
+        {/* Scrollable Compact Navigation Section */}
+        <ScrollArea className="flex-1 w-full min-h-0">
+          <div className="py-2 px-2">
+            <div className="flex items-center justify-between px-2 mb-1">
+              <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400 select-none">
+                Navigation
+              </p>
+              {!isPinned && (
+                <span className="text-[0.625rem] text-slate-400 dark:text-slate-500">
+                  Auto-hide
+                </span>
+              )}
+            </div>
+            <nav aria-label="Admin Navigation" className="space-y-0.5">
+              {navItems.map((item) => {
+                const active = isActive(item.path);
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      router.push(item.path);
+                      if (!isPinned) setIsHovered(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center px-2.5 py-1.5 text-xs leading-snug rounded-md transition-colors cursor-pointer text-left",
+                      active
+                        ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white border border-transparent dark:border-slate-600/80 font-semibold shadow-sm"
+                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#0F172A]/70 hover:text-[#0F172A] dark:hover:text-white font-medium border border-transparent"
+                    )}
+                  >
+                    <item.icon
+                      size={14}
+                      className={cn(
+                        "mr-2 shrink-0",
+                        active ? "text-white" : "text-slate-500 dark:text-slate-400"
+                      )}
                     />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-neutral-100 truncate">{userName}</p>
-                    <p className="text-[11px] text-gray-500 dark:text-neutral-400 truncate">{currentDate}</p>
-                  </div>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSignOut}
-                  className="w-full mt-2 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 border-red-200 dark:border-red-900/50 cursor-pointer text-xs"
-                >
-                  <LogOut size={14} className="mr-1.5" />
-                  Sign Out
-                </Button>
-              </div>
-            </TooltipContent>
-          </Tooltip>
-        ) : (
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-9 h-9 rounded-full bg-gray-200 dark:bg-neutral-800 overflow-hidden shrink-0 border border-gray-200 dark:border-neutral-700">
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </ScrollArea>
+
+        {/* Compact User profile footer */}
+        <div className="shrink-0 w-full border-t border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0F172A]/60 px-2.5 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
                 <Image
-                  src={userAvatar}
+                  src={userAvatar || Logo2}
                   alt="User Avatar"
-                  width={36}
-                  height={36}
+                  width={28}
+                  height={28}
                   className="w-full h-full object-cover"
                   onError={() => setUserAvatar("/placeholder.svg")}
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-gray-900 dark:text-neutral-100 truncate">{userName}</p>
-                <p className="text-[10px] text-gray-500 dark:text-neutral-400 truncate">{currentDate}</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate leading-tight">
+                  {userName}
+                </p>
+                <p className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate leading-tight">
+                  {currentDate || "Active Session"}
+                </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={handleSignOut}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer ml-1 shrink-0"
+              className="p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer shrink-0"
               title="Sign Out"
+              aria-label="Sign Out"
             >
-              <LogOut size={15} />
+              <LogOut size={14} />
             </button>
           </div>
-        )}
-      </div>
-    </aside>
+        </div>
+      </aside>
+    </div>
   );
 };
 

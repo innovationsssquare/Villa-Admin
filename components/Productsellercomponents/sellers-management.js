@@ -250,21 +250,21 @@ export default function SellersManagement() {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-neutral-200 dark:border-neutral-800 h-full bg-white dark:bg-[#121215] p-4 shadow-sm transition-colors">
+    <div className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 h-full bg-white dark:bg-[#1E293B] p-3 shadow-2xs transition-colors">
       {/* Main Tabs */}
       <Tabs value={Tab} onValueChange={handletabchange} className="">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <TabsList className="p-0 bg-transparent space-x-2 h-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <TabsList className="p-0 bg-transparent space-x-1.5 h-auto">
             <TabsTrigger
               value="all"
               onClick={() => {
                 setTab("all");
                 setisVerified(undefined);
               }}
-              className={`rounded-xl px-5 py-2 cursor-pointer text-sm font-semibold transition-all shadow-sm ${
+              className={`rounded-lg px-3.5 py-1.5 cursor-pointer text-xs font-semibold transition-colors ${
                 Tab === "all"
-                  ? "!bg-[#FF6900] !text-white"
-                  : "bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-neutral-800/50"
+                  ? "!bg-[#1E293B] !text-white dark:!bg-[#334155] dark:!text-white border border-transparent dark:border-slate-600"
+                  : "bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
              All Owners
@@ -275,34 +275,34 @@ export default function SellersManagement() {
                 setTab("verified");
                 setisVerified(true);
               }}
-              className={`rounded-xl px-5 py-2 text-sm cursor-pointer font-semibold transition-all shadow-sm ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs cursor-pointer font-semibold transition-colors ${
                 Tab === "verified"
-                  ? "!bg-[#FF6900] !text-white"
-                  : "bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-neutral-800/50"
+                  ? "!bg-[#1E293B] !text-white dark:!bg-[#334155] dark:!text-white border border-transparent dark:border-slate-600"
+                  : "bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               Verified Owners
             </TabsTrigger>
             <Link
               href="/host-inquiries"
-              className="rounded-xl px-4 py-2 cursor-pointer text-sm font-semibold transition-all shadow-sm bg-orange-50 dark:bg-orange-950/40 border border-[#FF6900]/30 text-[#FF6900] hover:bg-orange-100 flex items-center gap-1.5"
+              className="rounded-lg px-3 py-1.5 cursor-pointer text-xs font-semibold transition-colors bg-slate-100 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 text-[#1E293B] dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center gap-1.5"
             >
               <PhoneCall className="w-3.5 h-3.5" />
               <span>Host Inquiries (Leads)</span>
             </Link>
           </TabsList>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <Input
               type="text"
-              placeholder="Search owners by name, email, phone..."
+              placeholder="Search owners..."
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="pl-8 pr-8 h-9 text-xs bg-white dark:bg-neutral-900 border-gray-200 dark:border-neutral-800 rounded-xl"
+              className="pl-8 pr-8 h-8 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700 rounded-lg"
             />
             {searchQuery && (
               <button
@@ -334,7 +334,7 @@ export default function SellersManagement() {
                     <p>No owners matching &quot;{searchQuery}&quot;</p>
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="text-xs text-[#FF6900] hover:underline font-medium cursor-pointer"
+                      className="text-xs text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -399,7 +399,7 @@ export default function SellersManagement() {
                                 `/property-owner/Viewdetails/${application?._id}`
                               )
                             }
-                            className="text-[#FF6900] hover:text-[#E05D00] cursor-pointer hover:underline font-bold text-xs"
+                            className="text-[#1E293B] dark:text-slate-200 hover:text-[#0F172A] dark:hover:text-white cursor-pointer hover:underline font-bold text-xs"
                           >
                             View Profile
                           </span>
@@ -429,7 +429,7 @@ export default function SellersManagement() {
                     <p>No owners matching &quot;{searchQuery}&quot;</p>
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="text-xs text-[#FF6900] hover:underline font-medium cursor-pointer"
+                      className="text-xs text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -494,7 +494,7 @@ export default function SellersManagement() {
                                 `/property-owner/Viewdetails/${application?._id}`
                               )
                             }
-                            className="text-[#FF6900] hover:text-[#E05D00] cursor-pointer hover:underline font-bold text-xs"
+                            className="text-[#1E293B] dark:text-slate-200 hover:text-[#0F172A] dark:hover:text-white cursor-pointer hover:underline font-bold text-xs"
                           >
                             View Profile
                           </span>

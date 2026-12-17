@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export default function Revenueskeleton() {
   return (
-    <div className="p-4 bg-white dark:bg-[#121215] rounded-xl border border-gray-200 dark:border-neutral-800 shadow-sm">
+    <div className="p-4 bg-white dark:bg-[#1E293B] rounded-xl border border-gray-200 dark:border-neutral-800 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-6">

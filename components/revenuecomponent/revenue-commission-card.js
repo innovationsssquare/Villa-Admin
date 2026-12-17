@@ -17,7 +17,7 @@ export default function RevenueCommission({
   todayCommission = 112,
 }) {
   return (
-    <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-900 dark:text-neutral-100 shadow-sm">
+    <Card className="border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 shadow-sm">
       <CardContent className="p-6">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Revenue & Commission</h2>
@@ -61,8 +61,8 @@ export default function RevenueCommission({
         {/* Commission Section */}
         <div className="flex items-center">
           <div className="w-14 h-14 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-lg flex items-center justify-center mr-6">
-            <div className="w-8 h-8 bg-amber-100 dark:bg-amber-950/60 rounded-md flex items-center justify-center">
-              <CreditCard className="h-5 w-5 text-amber-500" />
+            <div className="w-8 h-8 bg-slate-100 dark:bg-slate-800 rounded-md flex items-center justify-center">
+              <CreditCard className="h-5 w-5 text-[#1E293B] dark:text-slate-200" />
             </div>
           </div>
           <div>

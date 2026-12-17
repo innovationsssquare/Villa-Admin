@@ -47,7 +47,7 @@ export default function OngoingProjects() {
   ];
 
   return (
-    <div className="w-full mx-auto p-4 bg-white dark:bg-[#121215] transition-colors">
+    <div className="w-full mx-auto p-4 bg-white dark:bg-[#1E293B] transition-colors">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map((project, index) => (
           <ProjectCard key={index} project={project} />
@@ -70,35 +70,35 @@ function ProjectCard({ project }) {
 
       <div className="space-y-3 mb-5">
         <div className="flex items-center text-sm">
-          <Briefcase className="h-4 w-4 mr-2 text-gray-400 dark:text-neutral-500" />
-          <span className="text-gray-600 dark:text-neutral-400">Service: </span>
-          <span className="text-[#FF6900] ml-1 font-medium">{project.service}</span>
+          <Briefcase className="h-4 w-4 mr-2 text-slate-400 dark:text-slate-500" />
+          <span className="text-slate-600 dark:text-slate-400">Service: </span>
+          <span className="text-[#1E293B] dark:text-slate-100 ml-1 font-medium">{project.service}</span>
         </div>
 
         <div className="flex items-center text-sm">
-          <User className="h-4 w-4 mr-2 text-gray-400 dark:text-neutral-500" />
-          <span className="text-gray-600 dark:text-neutral-400">Assigned to: </span>
-          <span className="text-[#FF6900] ml-1 font-medium">{project.provider}</span>
+          <User className="h-4 w-4 mr-2 text-slate-400 dark:text-slate-500" />
+          <span className="text-slate-600 dark:text-slate-400">Assigned to: </span>
+          <span className="text-[#1E293B] dark:text-slate-100 ml-1 font-medium">{project.provider}</span>
         </div>
 
         <div className="flex items-center text-sm">
-          <Calendar className="h-4 w-4 mr-2 text-gray-400 dark:text-neutral-500" />
-          <span className="text-gray-600 dark:text-neutral-400">Due: </span>
-          <span className="text-[#FF6900] ml-1 font-medium">{project.dueDate}</span>
+          <Calendar className="h-4 w-4 mr-2 text-slate-400 dark:text-slate-500" />
+          <span className="text-slate-600 dark:text-slate-400">Due: </span>
+          <span className="text-[#1E293B] dark:text-slate-100 ml-1 font-medium">{project.dueDate}</span>
         </div>
       </div>
 
       <div className="mb-4">
         <div className="flex justify-between text-sm mb-1">
-          <span className="text-gray-700 dark:text-neutral-300 font-medium">Progress</span>
-          <span className="text-gray-500 dark:text-neutral-400 font-medium">{project.progress}%</span>
+          <span className="text-slate-700 dark:text-slate-300 font-medium">Progress</span>
+          <span className="text-slate-500 dark:text-slate-400 font-medium">{project.progress}%</span>
         </div>
-        <Progress value={project.progress} className="h-2 bg-gray-100 dark:bg-neutral-800" indicatorClassName="bg-[#FF6900]" />
+        <Progress value={project.progress} className="h-2 bg-slate-100 dark:bg-slate-800" indicatorClassName="bg-[#1E293B] dark:bg-slate-200" />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Button className="bg-[#FF6900] hover:bg-[#E05D00] text-white shadow-sm shadow-[#FF6900]/25 cursor-pointer">View</Button>
-        <Button variant="outline" className="border-[#FF6900] text-[#FF6900] hover:bg-[#FFF1E6] dark:hover:bg-orange-950/40 cursor-pointer">
+        <Button className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white shadow-sm shadow-slate-900/15 cursor-pointer">View</Button>
+        <Button variant="outline" className="border-[#1E293B] dark:border-slate-500 text-[#1E293B] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
           Requirements
         </Button>
       </div>

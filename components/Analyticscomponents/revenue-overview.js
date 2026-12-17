@@ -46,29 +46,29 @@ export default function RevenueOverview() {
       ) : !revenueoverview ? (
         <div className="text-center py-8 text-gray-500 dark:text-neutral-400">No data available</div>
       ) : (
-        <div className="w-full rounded-lg border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-6 col-span-2 transition-colors">
+        <div className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] p-6 col-span-2 transition-colors">
           <div className="mb-8 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               Revenue Overview
             </h2>
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
                 <div className="h-5 w-5 rounded bg-[#23BB4C]"></div>
-                <span className="text-gray-800 dark:text-neutral-300 text-sm ">Revenue</span>
+                <span className="text-slate-800 dark:text-slate-300 text-sm ">Revenue</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="h-5 w-5 rounded bg-[#FFB300]"></div>
-                <span className="text-gray-800 dark:text-neutral-300 text-sm">Commission</span>
+                <span className="text-slate-800 dark:text-slate-300 text-sm">Commission</span>
               </div>
               <div className="flex items-center gap-2 ml-4 shrink-0">
                 <Select
                   value={selectedValue}
                   onValueChange={handleSelectChange}
                 >
-                  <SelectTrigger className="w-[130px] border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#18181B] text-gray-900 dark:text-white text-sm">
+                  <SelectTrigger className="w-[130px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm">
                     <SelectValue placeholder="This Week" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-[#18181B] border-gray-200 dark:border-neutral-800 text-gray-900 dark:text-white">
+                  <SelectContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
                     <SelectItem value="week">This Week</SelectItem>
                     <SelectItem value="month">This Month</SelectItem>
                     <SelectItem value="year">This Year</SelectItem>
@@ -79,7 +79,7 @@ export default function RevenueOverview() {
           </div>
 
           <div className="relative h-60">
-            <div className="absolute -left-2 top-1/2 -translate-y-1/2 -rotate-90 transform text-sm font-medium text-[#FF6900]">
+            <div className="absolute -left-2 top-1/2 -translate-y-1/2 -rotate-90 transform text-sm font-medium text-[#1E293B] dark:text-slate-200">
               Sales
             </div>
 

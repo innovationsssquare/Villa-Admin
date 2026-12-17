@@ -32,7 +32,7 @@ export default function Revenuegraph({revenueoverview,loadingrevnue,errorrevenue
       ) : !revenueoverview ? (
         <div className="text-center py-8 text-gray-500 dark:text-neutral-400">No data available</div>
       ) : (
-        <div className="w-full rounded-lg border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] p-6 col-span-2 transition-colors">
+        <div className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] p-6 col-span-2 transition-colors">
           <div className="mb-8 flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">
               Revenue Overview
@@ -51,7 +51,7 @@ export default function Revenuegraph({revenueoverview,loadingrevnue,errorrevenue
           </div>
 
           <div className="relative h-60">
-            <div className="absolute -left-2 top-1/2 -translate-y-1/2 -rotate-90 transform text-sm font-medium text-[#FF6900]">
+            <div className="absolute -left-2 top-1/2 -translate-y-1/2 -rotate-90 transform text-sm font-medium text-[#1E293B] dark:text-slate-200">
               Sales
             </div>
 

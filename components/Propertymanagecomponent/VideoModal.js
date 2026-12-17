@@ -71,7 +71,7 @@ const VideoModal = ({ trigger, videoUrl, thumbnailSrc }) => {
           <Button
             variant="secondary"
             size="lg"
-            className="  hover:bg-orange-400 w-20 h-16 bg-orange-300    rounded-lg flex flex-col gap-0 justify-center items-center  text-white z-10"
+            className="hover:bg-[#0F172A] w-20 h-16 bg-[#1E293B] dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg flex flex-col gap-0 justify-center items-center text-white z-10 cursor-pointer transition-colors"
           >
             <Play className="w-4 h-4 mr-1 fill-white" />
             <span className="text-xs font-medium">Video</span>

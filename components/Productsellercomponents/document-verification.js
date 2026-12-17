@@ -127,7 +127,7 @@ export default function Documents({ document ,id}) {
         {entries?.map(([key, filename]) => {
           const meta = documentMeta[key] || {};
           return (
-            <Card key={key} className="p-4 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] rounded-lg transition-colors">
+            <Card key={key} className="p-4 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] rounded-lg transition-colors">
               <div className="flex items-center justify-between">
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 mt-1">
@@ -163,7 +163,7 @@ export default function Documents({ document ,id}) {
                       <Button
                         variant="link"
                         disabled={!safeDocUrl}
-                        className="text-[#FF6900] hover:underline cursor-pointer font-medium p-0 h-auto disabled:opacity-50"
+                        className="text-[#1E293B] dark:text-slate-200 hover:underline cursor-pointer font-medium p-0 h-auto disabled:opacity-50"
                         onClick={() => {
                           if (safeDocUrl) {
                             window.open(safeDocUrl, "_blank", "noopener,noreferrer");

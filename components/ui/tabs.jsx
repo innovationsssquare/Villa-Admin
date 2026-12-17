@@ -25,7 +25,7 @@ function TabsList({
     (<TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "bg-gary-50 text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
+        "bg-slate-100 dark:bg-slate-800/70 text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
         className
       )}
       {...props} />)
@@ -41,8 +41,8 @@ function TabsTrigger({
       data-slot="tabs-trigger"
       className={cn(
         "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white",
-        "data-[state=active]:bg-[#FF6900] data-[state=active]:text-white dark:data-[state=active]:bg-[#FF6900] dark:data-[state=active]:text-white data-[state=active]:shadow-sm",
+        "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white",
+        "data-[state=active]:bg-[#1E293B] data-[state=active]:text-white dark:data-[state=active]:bg-[#334155] dark:data-[state=active]:text-white data-[state=active]:shadow-sm",
         className
       )}
       {...props} />)

@@ -81,7 +81,7 @@ export default function SellerProfile({ seller }) {
         </div>
       ) : (
         <div className="w-full p-4 mx-auto">
-          <Card className="mb-3 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] text-neutral-900 dark:text-neutral-100 shadow-sm">
+          <Card className="mb-3 border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 shadow-sm">
             <CardContent className="">
               <div className="flex flex-col md:flex-row items-start gap-6 relative">
                 <div className="w-full md:w-44 h-44 bg-red-100 dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl flex justify-center items-center shrink-0">
@@ -100,7 +100,7 @@ export default function SellerProfile({ seller }) {
                       href={safeWebsiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#FF6900] text-sm flex items-center hover:underline mb-2"
+                      className="text-[#1E293B] dark:text-slate-200 text-sm flex items-center hover:underline mb-2"
                     >
                       {profile?.CompanyId?.BussinessWebsite}
                       <ChevronRight className="h-3 w-3 ml-1" />
@@ -193,7 +193,7 @@ export default function SellerProfile({ seller }) {
                       // Actual content
                       <>
                         {/* Total Products Card */}
-                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] rounded-lg overflow-hidden py-0 h-32 transition-colors">
+                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] rounded-lg overflow-hidden py-0 h-32 transition-colors">
                           <CardContent className="p-4 relative">
                             <div className="absolute top-2 right-2 bg-gray-100 dark:bg-neutral-800 p-2 border border-gray-300 dark:border-neutral-700 rounded-md">
                               <Landmark className="h-4 w-4 text-gray-700 dark:text-neutral-300" />
@@ -211,7 +211,7 @@ export default function SellerProfile({ seller }) {
                         </Card>
 
                         {/* Revenue Card */}
-                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] rounded-lg overflow-hidden py-0 h-32 transition-colors">
+                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] rounded-lg overflow-hidden py-0 h-32 transition-colors">
                           <CardContent className="p-4 relative">
                             <div className="absolute top-2 right-2 bg-gray-100 dark:bg-neutral-800 p-2 border border-gray-300 dark:border-neutral-700 rounded-md">
                               <Wallet className="h-4 w-4 text-gray-700 dark:text-neutral-300" />
@@ -227,7 +227,7 @@ export default function SellerProfile({ seller }) {
                         </Card>
 
                         {/* Commission Card */}
-                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] rounded-lg overflow-hidden py-0 h-32 transition-colors">
+                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] rounded-lg overflow-hidden py-0 h-32 transition-colors">
                           <CardContent className="p-4 relative">
                             <div className="absolute top-2 right-2 bg-gray-100 dark:bg-neutral-800 p-2 border border-gray-300 dark:border-neutral-700 rounded-md">
                               <Banknote className="h-4 w-4 text-gray-700 dark:text-neutral-300" />
@@ -245,7 +245,7 @@ export default function SellerProfile({ seller }) {
                         </Card>
 
                         {/* Customers Card */}
-                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] rounded-lg overflow-hidden py-0 h-32 transition-colors">
+                        <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] rounded-lg overflow-hidden py-0 h-32 transition-colors">
                           <CardContent className="p-4 relative">
                             <div className="absolute top-2 right-2 bg-gray-100 dark:bg-neutral-800 p-2 border border-gray-300 dark:border-neutral-700 rounded-md">
                               <Users className="h-4 w-4 text-gray-700 dark:text-neutral-300" />
@@ -266,7 +266,7 @@ export default function SellerProfile({ seller }) {
             </CardContent>
           </Card>
 
-          <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#121215] transition-colors">
+          <Card className="border border-gray-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] transition-colors">
             <CardContent className="p-6">
               <h2 className="text-lg font-medium mb-4 text-gray-900 dark:text-white">About & Description</h2>
               <div className="space-y-4 text-gray-700 dark:text-neutral-300">

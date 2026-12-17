@@ -29,30 +29,30 @@ const Statcard = () => {
 
   return (
     <div className="overflow-auto">
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-        {/* Product Sellers Card */}
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 shadow-sm rounded-xl p-4 flex items-start gap-3 transition-colors">
-          <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
-           {loadingcount?<Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />: <Image
+      {/* Compact Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        {/* Total Properties */}
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs rounded-xl p-3 flex items-center gap-3 transition-colors">
+          <div className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A]/80 flex items-center justify-center shrink-0">
+           {loadingcount?<Skeleton className="w-10 h-10 bg-slate-200 dark:bg-slate-700 rounded-lg" />: <Image
               src={Dash1}
-              alt="Product Sellers"
-              className="object-contain w-10 h-10"
+              alt="Total Properties"
+              className="object-contain w-7 h-7"
             />}
           </div>
-          <div>
+          <div className="min-w-0">
             {loadingcount ? (
               <>
-                <Skeleton className="h-4 w-32 bg-gray-200 dark:bg-neutral-800 rounded-md" />
-                <Skeleton className="h-8 w-16 mt-2 bg-gray-200 dark:bg-neutral-800 rounded-md" />
+                <Skeleton className="h-3.5 w-24 bg-slate-200 dark:bg-slate-700 rounded" />
+                <Skeleton className="h-6 w-12 mt-1.5 bg-slate-200 dark:bg-slate-700 rounded" />
               </>
             ) : (
               <>
-                <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 Total Properties
                 </p>
 
-                <p className="text-2xl font-black text-[#FF6900]">
+                <p className="text-lg font-bold text-[#1E293B] dark:text-white tabular-nums leading-tight">
                   {data?.productSellers}
                 </p>
               </>
@@ -60,27 +60,27 @@ const Statcard = () => {
           </div>
         </div>
 
-        {/* Service Providers Card */}
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 shadow-sm rounded-xl p-4 flex items-start gap-3 transition-colors">
-          <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
-           {loadingcount?<Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />:  <Image
+        {/* Pending Properties */}
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs rounded-xl p-3 flex items-center gap-3 transition-colors">
+          <div className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A]/80 flex items-center justify-center shrink-0">
+           {loadingcount?<Skeleton className="w-10 h-10 bg-slate-200 dark:bg-slate-700 rounded-lg" />:  <Image
               src={Dash2}
-              alt="Service Providers"
-              className="object-contain w-10 h-10"
+              alt="Pending Properties"
+              className="object-contain w-7 h-7"
             />}
           </div>
-          <div>
+          <div className="min-w-0">
             {loadingcount ? (
               <>
-                <Skeleton className="h-4 w-32 bg-gray-200 dark:bg-neutral-800 rounded-md" />
-                <Skeleton className="h-8 w-16 mt-2 bg-gray-200 dark:bg-neutral-800 rounded-md" />
+                <Skeleton className="h-3.5 w-24 bg-slate-200 dark:bg-slate-700 rounded" />
+                <Skeleton className="h-6 w-12 mt-1.5 bg-slate-200 dark:bg-slate-700 rounded" />
               </>
             ) : (
               <>
-                <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                  Pending Properties
                 </p>
-                <p className="text-2xl font-black text-[#FF6900]">
+                <p className="text-lg font-bold text-[#1E293B] dark:text-white tabular-nums leading-tight">
                   {data?.serviceProviders}
                 </p>
               </>
@@ -88,27 +88,27 @@ const Statcard = () => {
           </div>
         </div>
 
-        {/* Pending Approvals Card */}
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 shadow-sm rounded-xl p-4 flex items-start gap-3 transition-colors">
-          <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
-            {loadingcount?<Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />:  <Image
+        {/* Approved Properties */}
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs rounded-xl p-3 flex items-center gap-3 transition-colors">
+          <div className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A]/80 flex items-center justify-center shrink-0">
+            {loadingcount?<Skeleton className="w-10 h-10 bg-slate-200 dark:bg-slate-700 rounded-lg" />:  <Image
               src={Dash3}
-              alt="Pending Approvals"
-              className="object-contain w-10 h-10"
+              alt="Approved Properties"
+              className="object-contain w-7 h-7"
             />}
           </div>
-          <div>
+          <div className="min-w-0">
             {loadingcount ? (
               <>
-                <Skeleton className="h-4 w-32 bg-gray-200 dark:bg-neutral-800 rounded-md" />
-                <Skeleton className="h-8 w-16 mt-2 bg-gray-200 dark:bg-neutral-800 rounded-md" />
+                <Skeleton className="h-3.5 w-24 bg-slate-200 dark:bg-slate-700 rounded" />
+                <Skeleton className="h-6 w-12 mt-1.5 bg-slate-200 dark:bg-slate-700 rounded" />
               </>
             ) : (
               <>
-                <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                  Approved Properties
                 </p>
-                <p className="text-2xl font-black text-[#FF6900]">
+                <p className="text-lg font-bold text-[#1E293B] dark:text-white tabular-nums leading-tight">
                   {data?.pendingApprovals}
                 </p>
               </>
@@ -116,27 +116,27 @@ const Statcard = () => {
           </div>
         </div>
 
-        {/* Rejected Profiles Card */}
-        <div className="bg-white dark:bg-[#121215] border border-gray-200 dark:border-neutral-800 shadow-sm rounded-xl p-4 flex items-start gap-3 transition-colors">
-          <div className="w-14 h-14 rounded-xl ring-1 ring-gray-200 dark:ring-neutral-800 bg-gray-50 dark:bg-neutral-900 flex items-center justify-center">
-             {loadingcount?<Skeleton className="w-14 h-14 bg-gray-200 dark:bg-neutral-800 rounded-xl" />: <Image
+        {/* Rejected Properties */}
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 shadow-2xs rounded-xl p-3 flex items-center gap-3 transition-colors">
+          <div className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A]/80 flex items-center justify-center shrink-0">
+             {loadingcount?<Skeleton className="w-10 h-10 bg-slate-200 dark:bg-slate-700 rounded-lg" />: <Image
               src={Dash4}
-              alt="Rejected Profiles"
-              className="object-contain w-10 h-10"
+              alt="Rejected Properties"
+              className="object-contain w-7 h-7"
             />}
           </div>
-          <div>
+          <div className="min-w-0">
             {loadingcount ? (
               <>
-                <Skeleton className="h-4 w-32 bg-gray-200 dark:bg-neutral-800 rounded-md" />
-                <Skeleton className="h-8 w-16 mt-2 bg-gray-200 dark:bg-neutral-800 rounded-md" />
+                <Skeleton className="h-3.5 w-24 bg-slate-200 dark:bg-slate-700 rounded" />
+                <Skeleton className="h-6 w-12 mt-1.5 bg-slate-200 dark:bg-slate-700 rounded" />
               </>
             ) : (
               <>
-                <p className="text-sm font-medium text-gray-600 dark:text-neutral-400">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 Rejected Properties
                 </p>
-                <p className="text-2xl font-black text-[#FF6900]">
+                <p className="text-lg font-bold text-[#1E293B] dark:text-white tabular-nums leading-tight">
                   {data?.rejectedProfiles}
                 </p>
               </>

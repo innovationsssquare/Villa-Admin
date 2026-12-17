@@ -277,21 +277,21 @@ export default function AnnouncementsPage() {
   const activeCarouselCount = offerEvents.filter((o) => o.showInCarousel && o.isActive).length;
 
   return (
-    <ScrollArea className="bg-[#FAFAFA] dark:bg-neutral-950 h-[calc(100vh-64px)] pb-16">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 text-neutral-900 dark:text-neutral-100">
+    <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-2.5 space-y-2.5 text-slate-900 dark:text-slate-100">
         {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/80">
           <div>
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-orange-500/10 border border-orange-500/30 rounded-xl text-[#ff6900]">
-                <Megaphone className="w-6 h-6" />
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 bg-slate-100 dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-lg text-[#1E293B] dark:text-slate-200">
+                <Megaphone className="w-4 h-4" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                  Marketing, Offers &amp; Announcements Hub
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                  Marketing, Offers &amp; Announcements
                 </h1>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Manage consumer homepage offers, property events, promotional popups, and host advisories.
+                <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+                  Homepage offers, property events, popups, and host advisories
                 </p>
               </div>
             </div>
@@ -301,18 +301,18 @@ export default function AnnouncementsPage() {
             {activeTab === "offers" && (
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ff6900] hover:bg-[#e05d00] text-white text-sm font-semibold shadow-md transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>Create Offer / Event</span>
+                <Plus className="w-3.5 h-3.5" />
+                <span>Create Offer</span>
               </button>
             )}
             <button
               onClick={activeTab === "offers" ? loadOfferEvents : loadHistory}
               disabled={loadingOffers || loadingHistory}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-sm font-medium text-neutral-700 dark:text-neutral-300 shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1E293B] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer"
             >
-              <RefreshCw className={`w-4 h-4 ${(loadingOffers || loadingHistory) ? "animate-spin text-[#ff6900]" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${(loadingOffers || loadingHistory) ? "animate-spin" : ""}`} />
               Refresh
             </button>
           </div>
@@ -324,8 +324,8 @@ export default function AnnouncementsPage() {
             onClick={() => setActiveTab("offers")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === "offers"
-                ? "bg-[#ff6900] text-white shadow-sm"
-                : "bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-sm"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             <Tag className="w-4 h-4" />
@@ -339,8 +339,8 @@ export default function AnnouncementsPage() {
             onClick={() => setActiveTab("broadcasts")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === "broadcasts"
-                ? "bg-[#ff6900] text-white shadow-sm"
-                : "bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white shadow-sm"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             <Users className="w-4 h-4" />
@@ -389,7 +389,7 @@ export default function AnnouncementsPage() {
                   <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                     Total Promotions
                   </span>
-                  <Gift className="w-4 h-4 text-[#ff6900]" />
+                  <Gift className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                 </div>
                 <p className="text-2xl font-extrabold text-neutral-900 dark:text-white mt-2">
                   {offerEvents.length}
@@ -402,7 +402,7 @@ export default function AnnouncementsPage() {
                   <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                     Homepage Carousel Items
                   </span>
-                  <Flame className="w-4 h-4 text-amber-500" />
+                  <Flame className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                 </div>
                 <p className="text-2xl font-extrabold text-neutral-900 dark:text-white mt-2">
                   {activeCarouselCount}
@@ -437,7 +437,7 @@ export default function AnnouncementsPage() {
 
               {loadingOffers ? (
                 <div className="py-12 text-center text-sm text-neutral-400">
-                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#ff6900]" />
+                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#1E293B] dark:text-slate-200" />
                   Loading offers and events...
                 </div>
               ) : offerEvents.length === 0 ? (
@@ -446,7 +446,7 @@ export default function AnnouncementsPage() {
                   <p>No offers or events created yet.</p>
                   <button
                     onClick={() => setShowCreateModal(true)}
-                    className="px-4 py-2 rounded-xl bg-[#ff6900] text-white text-xs font-bold shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white text-xs font-bold shadow-xs cursor-pointer"
                   >
                     + Create Your First Offer
                   </button>
@@ -473,7 +473,7 @@ export default function AnnouncementsPage() {
                             {item.type}
                           </span>
                           {item.discountBadge && (
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ff6900] text-white shadow-xs">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1E293B] text-white shadow-xs">
                               {item.discountBadge}
                             </span>
                           )}
@@ -496,7 +496,7 @@ export default function AnnouncementsPage() {
 
                         <div className="absolute bottom-3 left-3 right-3 text-white">
                           {item.propertyName && (
-                            <span className="text-[11px] text-orange-300 font-medium block">
+                            <span className="text-[11px] text-slate-300 font-medium block">
                               📍 {item.propertyName}
                             </span>
                           )}
@@ -511,8 +511,8 @@ export default function AnnouncementsPage() {
                         </p>
 
                         {item.couponCode && (
-                          <div className="p-2 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800/60 flex items-center justify-between text-xs">
-                            <span className="font-bold text-[#ff6900] tracking-wider font-mono">
+                          <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                            <span className="font-bold text-[#1E293B] dark:text-slate-100 tracking-wider font-mono">
                               {item.couponCode}
                             </span>
                             <button
@@ -551,8 +551,8 @@ export default function AnnouncementsPage() {
                             onClick={() => handleToggleOfferField(item, "showInCarousel")}
                             className={`flex items-center gap-1.5 px-2 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
                               item.showInCarousel
-                                ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-bold"
-                                : "text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                                ? "bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white font-bold"
+                                : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                             }`}
                           >
                             <Flame className="w-3.5 h-3.5" />
@@ -589,7 +589,7 @@ export default function AnnouncementsPage() {
                   <h2 className="text-base font-bold text-neutral-900 dark:text-white">
                     Compose Broadcast to Hosts
                   </h2>
-                  <span className="text-xs text-orange-500 font-semibold bg-orange-50 dark:bg-orange-950/60 px-2.5 py-1 rounded-full border border-orange-200 dark:border-orange-800/50">
+                  <span className="text-xs text-[#1E293B] dark:text-slate-200 font-semibold bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700">
                     Real-Time Dispatch
                   </span>
                 </div>
@@ -605,7 +605,7 @@ export default function AnnouncementsPage() {
                       placeholder="e.g. Monsoon Pool Care Guidelines & Checklist"
                       value={form.title}
                       onChange={(e) => setForm({ ...form, title: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff6900]/30"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E293B]/25 dark:focus:ring-slate-400/25"
                     />
                   </div>
 
@@ -653,14 +653,14 @@ export default function AnnouncementsPage() {
                       placeholder="Write the message that will pop up on property owners' mobile apps..."
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff6900]/30"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E293B]/25 dark:focus:ring-slate-400/25"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={broadcasting}
-                    className="w-full h-11 rounded-xl bg-[#ff6900] hover:bg-[#e05d00] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full h-11 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
                     <Send className={`w-4 h-4 ${broadcasting ? "animate-pulse" : ""}`} />
                     <span>{broadcasting ? "Broadcasting in Real-time..." : "Broadcast to All Hosts"}</span>
@@ -672,7 +672,7 @@ export default function AnnouncementsPage() {
               <div className="lg:col-span-5 space-y-4">
                 <div className="bg-white dark:bg-neutral-900/60 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-3">
                   <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#ff6900]" />
+                    <Sparkles className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
                     <span>Quick Advisory Templates</span>
                   </h3>
                   <div className="space-y-2">
@@ -689,7 +689,7 @@ export default function AnnouncementsPage() {
                             priority: tpl.priority,
                           });
                         }}
-                        className="w-full text-left p-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 hover:border-[#ff6900] hover:bg-orange-50/20 transition-all cursor-pointer space-y-1"
+                        className="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 hover:border-[#1E293B] dark:hover:border-slate-400 hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-all cursor-pointer space-y-1"
                       >
                         <div className="text-xs font-bold text-neutral-900 dark:text-white">
                           {tpl.label}
@@ -712,7 +712,7 @@ export default function AnnouncementsPage() {
             <div className="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-orange-100 text-[#ff6900] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 flex items-center justify-center">
                     <Gift className="w-4 h-4" />
                   </div>
                   <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
@@ -738,7 +738,7 @@ export default function AnnouncementsPage() {
                     placeholder="e.g. Monsoon Villa Sale: 25% Off Private Pool Stays"
                     value={offerForm.title}
                     onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff6900]/30"
+                    className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E293B]/25 dark:focus:ring-slate-400/25"
                   />
                 </div>
 
@@ -879,7 +879,7 @@ export default function AnnouncementsPage() {
                       type="checkbox"
                       checked={offerForm.isPopup}
                       onChange={(e) => setOfferForm({ ...offerForm, isPopup: e.target.checked })}
-                      className="w-4 h-4 text-[#ff6900] rounded"
+                      className="w-4 h-4 text-[#1E293B] accent-[#1E293B] dark:accent-slate-200 rounded"
                     />
                     <span className="font-bold text-neutral-800 dark:text-neutral-200">
                       Show as Homepage Popup Modal (Visitor Announcement)
@@ -891,7 +891,7 @@ export default function AnnouncementsPage() {
                       type="checkbox"
                       checked={offerForm.showInCarousel}
                       onChange={(e) => setOfferForm({ ...offerForm, showInCarousel: e.target.checked })}
-                      className="w-4 h-4 text-[#ff6900] rounded"
+                      className="w-4 h-4 text-[#1E293B] accent-[#1E293B] dark:accent-slate-200 rounded"
                     />
                     <span className="font-medium text-neutral-600 dark:text-neutral-400">
                       Show in Homepage Offers &amp; Events Carousel
@@ -910,7 +910,7 @@ export default function AnnouncementsPage() {
                   <button
                     type="submit"
                     disabled={offerFormSubmitting}
-                    className="px-6 py-2 rounded-xl bg-[#ff6900] hover:bg-[#e05d00] text-white text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    className="px-6 py-2 rounded-xl bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
                     {offerFormSubmitting ? "Creating..." : "Publish Offer"}
                   </button>

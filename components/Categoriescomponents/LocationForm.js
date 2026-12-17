@@ -307,7 +307,7 @@ const LocationForm = ({ location, onSubmit, onCancel }) => {
               />
               {isUploading && (
                 <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white gap-2">
-                  <Loader2 className="w-6 h-6 animate-spin text-[#FF6900]" />
+                  <Loader2 className="w-6 h-6 animate-spin text-[#1E293B] dark:text-slate-200" />
                   <span className="text-xs font-medium">Uploading to Cloudinary...</span>
                 </div>
               )}
@@ -325,7 +325,7 @@ const LocationForm = ({ location, onSubmit, onCancel }) => {
             </div>
           ) : (
             <label className={`flex flex-col items-center justify-center w-full py-6 cursor-pointer ${isLoading ? "pointer-events-none opacity-50" : ""}`}>
-              <div className="w-12 h-12 rounded-full bg-orange-50 dark:bg-orange-950/40 text-[#FF6900] flex items-center justify-center mb-2">
+              <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-200 flex items-center justify-center mb-2">
                 <UploadCloud className="w-6 h-6" />
               </div>
               <span className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
@@ -351,7 +351,7 @@ const LocationForm = ({ location, onSubmit, onCancel }) => {
         <Button
           type="submit"
           disabled={isLoading}
-          className="flex-1 bg-[#FF6900] hover:bg-[#FF6900]/90 text-white cursor-pointer h-10 font-semibold"
+          className="flex-1 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white cursor-pointer h-10 font-semibold"
         >
           {isLoading ? (
             <>

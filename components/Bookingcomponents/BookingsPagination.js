@@ -25,14 +25,14 @@ export function BookingsPagination({
   const end = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-card dark:bg-[#121215] rounded-xl border border-border dark:border-neutral-800 p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-2 bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 px-3 py-2 shadow-2xs">
+      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
         <span>Showing</span>
-        <span className="font-medium text-foreground">
+        <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
           {start}-{end}
         </span>
         <span>of</span>
-        <span className="font-medium text-foreground">{total}</span>
+        <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{total}</span>
         <span>bookings</span>
       </div>
 
