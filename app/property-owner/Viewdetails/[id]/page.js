@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   CheckCircle2,
   Copy,
@@ -32,6 +33,11 @@ import {
   Sparkles,
   Calendar,
   Wallet,
+  MapPin,
+  Home,
+  Tent,
+  Trees,
+  Hotel,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -79,7 +85,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useParams, useRouter } from "next/navigation";
 import { fetchownerbyid } from "@/lib/Redux/Slices/ownerSlice";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { verifyowner, updateDocumentStatus } from "@/lib/API/Owner/Owner";
+import { verifyowner, updateDocumentStatus, GetOwnerProperties } from "@/lib/API/Owner/Owner";
 import { useToast } from "@/components/ui/toast-provider";
 
 function formatDate(iso) {
@@ -201,6 +207,331 @@ function DocTypeBadge({ type }) {
   );
 }
 
+function getPropertyDetailHref(refType, refId) {
+  if (!refId) return null;
+  const safeId = encodeURIComponent(String(refId));
+  switch (String(refType || "").toLowerCase()) {
+    case "villa":
+      return `/manage-property/ViewVilladetails/${safeId}`;
+    case "camping":
+      return `/manage-property/ViewCampingdetails/${safeId}`;
+    case "cottage":
+      return `/manage-property/ViewCottagedetails/${safeId}`;
+    case "hotel":
+      return `/manage-property/ViewHoteldetails/${safeId}`;
+    default:
+      return null;
+  }
+}
+
+function getStartingPrice(detail) {
+  if (!detail || typeof detail !== "object") return null;
+  const candidates = [
+    detail.startingPrice,
+    detail.pricing?.weekdayPrice,
+    detail.pricing?.weekendPrice,
+    detail.pricing?.holidayPrice,
+  ];
+  for (const unitKey of ["tents", "cottages", "rooms"]) {
+    const units = detail[unitKey];
+    if (Array.isArray(units)) {
+      for (const u of units) {
+        if (u && typeof u === "object") {
+          candidates.push(
+            u.pricing?.weekdayPrice,
+            u.pricing?.weekendPrice,
+            u.pricing?.holidayPrice
+          );
+        }
+      }
+    }
+  }
+  const valid = candidates
+    .map((n) => Number(n))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  return valid.length > 0 ? Math.min(...valid) : null;
+}
+
+function normalizeOwnerProperty(ref, detail) {
+  const id = String(detail?.refId || detail?._id || ref?.refId || ref?._id || "");
+  const rawType = detail?.refType || ref?.refType || "Property";
+  const typeNormalized = rawType.charAt(0).toUpperCase() + rawType.slice(1);
+  const typeLower = rawType.toLowerCase();
+
+  const firstImage = Array.isArray(detail?.images)
+    ? detail.images.map((img) => getSafeDocumentUrl(img)).find(Boolean) || null
+    : null;
+
+  const area = detail?.address?.area?.trim();
+  const city = detail?.address?.city?.trim();
+  const addressLine = detail?.address?.addressLine?.trim();
+  const locName =
+    detail?.locationName?.trim() ||
+    (typeof detail?.location === "object" ? detail?.location?.name?.trim() : "");
+
+  let locationLabel = "";
+  if (area && city) {
+    locationLabel = area.toLowerCase() === city.toLowerCase() ? area : `${area}, ${city}`;
+  } else {
+    locationLabel = area || city || locName || addressLine || "";
+  }
+
+  const specs = [];
+  if (typeLower === "villa") {
+    if (detail?.bhkType) specs.push(detail.bhkType);
+    else if (detail?.rooms) specs.push(`${detail.rooms} Rooms`);
+    if (detail?.maxCapacity) specs.push(`${detail.maxCapacity} Guests`);
+  } else if (typeLower === "camping") {
+    if (detail?.totaltents) {
+      specs.push(`${detail.totaltents} ${Number(detail.totaltents) === 1 ? "Tent" : "Tents"}`);
+    }
+    const cap = detail?.maxGuestCapacity || detail?.maxCapacity;
+    if (cap) specs.push(`${cap} Guests`);
+  } else if (typeLower === "cottage") {
+    if (detail?.totalcottages) {
+      specs.push(`${detail.totalcottages} ${Number(detail.totalcottages) === 1 ? "Cottage" : "Cottages"}`);
+    }
+    const cap = detail?.maxGuestCapacity || detail?.maxCapacity;
+    if (cap) specs.push(`${cap} Guests`);
+  } else if (typeLower === "hotel") {
+    if (detail?.totalrooms) {
+      specs.push(`${detail.totalrooms} ${Number(detail.totalrooms) === 1 ? "Room" : "Rooms"}`);
+    }
+    const cap = detail?.maxGuestCapacity || detail?.maxCapacity;
+    if (cap) specs.push(`${cap} Guests`);
+  }
+
+  const rawCommission = detail?.commission;
+  const commission =
+    rawCommission !== undefined &&
+    rawCommission !== null &&
+    rawCommission !== "" &&
+    Number.isFinite(Number(rawCommission))
+      ? Number(rawCommission)
+      : null;
+
+  const hasDetails = Boolean(
+    detail &&
+      (detail.name ||
+        detail.address ||
+        detail.images ||
+        detail.isapproved !== undefined)
+  );
+
+  return {
+    key: String(ref?._id || id || `${typeLower}-${Math.random()}`),
+    id,
+    refType: typeNormalized,
+    name: detail?.name?.trim() || (hasDetails ? `Unnamed ${typeNormalized}` : `${typeNormalized} Stay`),
+    hasDetails,
+    image: firstImage,
+    locationLabel,
+    approvalStatus: String(detail?.isapproved || "").toLowerCase(),
+    isLive: Boolean(detail?.isLive),
+    commission,
+    startingPrice: getStartingPrice(detail),
+    specs,
+    detailHref: getPropertyDetailHref(typeNormalized, id),
+  };
+}
+
+function PropertyTypeIcon({ refType, className }) {
+  switch (String(refType || "").toLowerCase()) {
+    case "villa":
+      return <Home className={className} />;
+    case "camping":
+      return <Tent className={className} />;
+    case "cottage":
+      return <Trees className={className} />;
+    case "hotel":
+      return <Hotel className={className} />;
+    default:
+      return <Building2 className={className} />;
+  }
+}
+
+function OwnerPropertyCard({ item, loading }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const approvalBadge = (() => {
+    if (!item.hasDetails) return null;
+    if (item.approvalStatus === "approved") {
+      return {
+        label: "Approved",
+        className:
+          "bg-emerald-600/95 text-white border-emerald-400/40",
+        Icon: CheckCircle2,
+      };
+    }
+    if (item.approvalStatus === "rejected") {
+      return {
+        label: "Rejected",
+        className: "bg-rose-600/95 text-white border-rose-400/40",
+        Icon: AlertCircle,
+      };
+    }
+    return {
+      label: "Pending",
+      className: "bg-amber-600/95 text-white border-amber-400/40",
+      Icon: Clock,
+    };
+  })();
+
+  const ApprovalIcon = approvalBadge?.Icon;
+  const shortId = item.id ? `${item.id.slice(0, 8)}...${item.id.slice(-4)}` : "—";
+
+  return (
+    <article className="group rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0F172A]/70 hover:border-slate-300 dark:hover:border-slate-600 transition-colors overflow-hidden flex flex-col">
+      {/* Compact Media Cover */}
+      <div className="relative h-32 w-full overflow-hidden bg-slate-200/70 dark:bg-[#1E293B] border-b border-slate-200/80 dark:border-slate-700/70">
+        {item.image && !imgFailed ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.image}
+            alt={item.name}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        ) : (
+          <div className="h-full w-full flex flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500">
+            <PropertyTypeIcon refType={item.refType} className="h-6 w-6 opacity-75" />
+            <span className="text-[0.6875rem] font-medium">
+              {loading && !item.hasDetails ? "Loading preview..." : "No cover image"}
+            </span>
+          </div>
+        )}
+
+        {/* Top Badges */}
+        <div className="absolute inset-x-2 top-2 flex items-center justify-between gap-1.5 pointer-events-none">
+          <span className="inline-flex items-center gap-1 rounded-md bg-[#1E293B]/90 backdrop-blur-xs border border-white/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-white shadow-2xs">
+            <PropertyTypeIcon refType={item.refType} className="h-3 w-3 text-slate-200" />
+            <span>{item.refType}</span>
+          </span>
+
+          <div className="flex items-center gap-1">
+            {item.hasDetails && (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[0.625rem] font-semibold backdrop-blur-xs shadow-2xs",
+                  item.isLive
+                    ? "bg-[#0F172A]/85 text-emerald-300 border-emerald-500/40"
+                    : "bg-[#0F172A]/80 text-slate-300 border-slate-600/60"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    item.isLive ? "bg-emerald-400" : "bg-slate-400"
+                  )}
+                />
+                {item.isLive ? "Live" : "Offline"}
+              </span>
+            )}
+            {approvalBadge && ApprovalIcon ? (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[0.625rem] font-semibold backdrop-blur-xs shadow-2xs",
+                  approvalBadge.className
+                )}
+              >
+                <ApprovalIcon className="h-2.5 w-2.5" />
+                {approvalBadge.label}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-2.5 flex-1 flex flex-col justify-between gap-2">
+        <div className="space-y-1 min-w-0">
+          {loading && !item.hasDetails ? (
+            <div className="space-y-1.5 py-0.5">
+              <div className="h-3.5 w-3/4 rounded bg-slate-200 dark:bg-slate-700 animate-pulse" />
+              <div className="h-3 w-1/2 rounded bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
+            </div>
+          ) : (
+            <>
+              <h3 className="text-xs font-bold text-slate-900 dark:text-white leading-snug truncate" title={item.name}>
+                {item.detailHref ? (
+                  <Link
+                    href={item.detailHref}
+                    className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-xs"
+                  >
+                    {item.name}
+                  </Link>
+                ) : (
+                  item.name
+                )}
+              </h3>
+              <p
+                className="flex items-center gap-1 text-[0.6875rem] text-slate-500 dark:text-slate-400 min-w-0"
+                title={item.locationLabel || "Location not specified"}
+              >
+                <MapPin className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                <span className="truncate">
+                  {item.locationLabel || "Location not specified"}
+                </span>
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* Specs & Rate Row */}
+        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/60">
+          <span className="text-[0.6875rem] font-medium text-slate-600 dark:text-slate-300 truncate tabular-nums">
+            {item.specs.length > 0
+              ? item.specs.join(" · ")
+              : item.hasDetails
+              ? "Standard listing"
+              : "Fetching specs..."}
+          </span>
+
+          <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+            {item.startingPrice ? (
+              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                ₹{item.startingPrice.toLocaleString("en-IN")}
+                <span className="text-[0.625rem] font-normal text-slate-500 dark:text-slate-400">
+                  /nt
+                </span>
+              </span>
+            ) : null}
+            {item.commission !== null ? (
+              <span className="text-[0.625rem] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+                {item.commission}% fee
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer ID + Action */}
+      <div className="px-2.5 py-1.5 border-t border-slate-200/80 dark:border-slate-700/70 bg-white/80 dark:bg-[#1E293B]/80 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1 min-w-0">
+          <span
+            className="font-mono text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate"
+            title={item.id}
+          >
+            ID: {shortId}
+          </span>
+          <CopyBtn value={item.id} label={`Copy ${item.refType} ID`} />
+        </div>
+
+        {item.detailHref ? (
+          <Link
+            href={item.detailHref}
+            className="h-7 px-2.5 inline-flex items-center gap-1 rounded-md bg-[#1E293B] hover:bg-[#334155] dark:bg-[#334155] dark:hover:bg-[#475569] text-white text-[0.6875rem] font-semibold transition-colors shrink-0"
+          >
+            <span>Inspect</span>
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
 export default function OwnerDetailsClient() {
   const [showAcc, setShowAcc] = useState(false);
   const [previewDoc, setPreviewDoc] = useState(null);
@@ -211,6 +542,9 @@ export default function OwnerDetailsClient() {
   const [selectedPreset, setSelectedPreset] = useState("");
   const [showRevokeDialog, setShowRevokeDialog] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
+  const [ownerProperties, setOwnerProperties] = useState([]);
+  const [propertiesLoading, setPropertiesLoading] = useState(true);
+  const [propertiesError, setPropertiesError] = useState(null);
 
   const { addToast } = useToast();
   const params = useParams();
@@ -221,11 +555,72 @@ export default function OwnerDetailsClient() {
   const router = useRouter();
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    if (id) {
-      dispatch(fetchownerbyid(id));
+  const applyPropertiesResponse = useCallback((res) => {
+    if (res?.success === false && !Array.isArray(res?.data)) {
+      setOwnerProperties([]);
+      setPropertiesError(res?.message || "Could not load extended property details.");
+    } else if (Array.isArray(res?.data)) {
+      setOwnerProperties(res.data);
+      setPropertiesError(null);
+    } else if (Array.isArray(res)) {
+      setOwnerProperties(res);
+      setPropertiesError(null);
+    } else {
+      setOwnerProperties([]);
+      setPropertiesError(null);
     }
-  }, [dispatch, id]);
+    setPropertiesLoading(false);
+  }, []);
+
+  const refreshOwnerProperties = useCallback(async () => {
+    if (!id) return;
+    setPropertiesLoading(true);
+    const res = await GetOwnerProperties(id);
+    applyPropertiesResponse(res);
+  }, [id, applyPropertiesResponse]);
+
+  useEffect(() => {
+    if (!id) return;
+    dispatch(fetchownerbyid(id));
+
+    let active = true;
+    GetOwnerProperties(id).then((res) => {
+      if (!active) return;
+      applyPropertiesResponse(res);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch, id, applyPropertiesResponse]);
+
+  const portfolioItems = useMemo(() => {
+    const detailMap = new Map();
+    for (const prop of ownerProperties) {
+      const propId = String(prop?.refId || prop?._id || "");
+      if (propId) detailMap.set(propId, prop);
+    }
+
+    const items = [];
+    const seenIds = new Set();
+
+    for (const ref of singleowner?.properties ?? []) {
+      const refId = String(ref?.refId || ref?._id || "");
+      const detail = refId ? detailMap.get(refId) : null;
+      if (refId) seenIds.add(refId);
+      items.push(normalizeOwnerProperty(ref, detail));
+    }
+
+    for (const prop of ownerProperties) {
+      const propId = String(prop?.refId || prop?._id || "");
+      if (propId && !seenIds.has(propId)) {
+        seenIds.add(propId);
+        items.push(normalizeOwnerProperty(prop, prop));
+      }
+    }
+
+    return items;
+  }, [singleowner?.properties, ownerProperties]);
 
   const docMap = useMemo(() => {
     const m = {};
@@ -456,7 +851,10 @@ export default function OwnerDetailsClient() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => dispatch(fetchownerbyid(id))}
+                onClick={() => {
+                  dispatch(fetchownerbyid(id));
+                  refreshOwnerProperties();
+                }}
                 className="h-7 px-2.5 gap-1 rounded-md border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs transition-colors"
               >
                 <RefreshCw className="h-3 w-3" />
@@ -684,7 +1082,7 @@ export default function OwnerDetailsClient() {
                     Linked Properties
                   </p>
                   <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums truncate">
-                    {singleowner?.properties?.length || 0} Stays
+                    {portfolioItems.length} Stays
                   </p>
                   <p className="text-[0.6875rem] text-slate-400 dark:text-slate-400 truncate">
                     Assigned to host
@@ -771,7 +1169,7 @@ export default function OwnerDetailsClient() {
                   className="rounded-md text-xs font-semibold data-[state=active]:bg-[#1E293B] data-[state=active]:text-white dark:data-[state=active]:bg-[#334155] dark:data-[state=active]:text-white px-3 py-1.5 gap-1.5 cursor-pointer"
                 >
                   <Building2 className="h-3.5 w-3.5" />
-                  <span>Properties ({singleowner?.properties?.length || 0})</span>
+                  <span>Properties ({portfolioItems.length})</span>
                 </TabsTrigger>
               </TabsList>
 
@@ -1097,36 +1495,60 @@ export default function OwnerDetailsClient() {
               {/* ========================================================================= */}
               <TabsContent value="properties" className="space-y-2.5 outline-none">
                 <Card className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] shadow-2xs gap-0 py-0">
-                  <CardHeader className="px-3.5 py-2.5 border-b border-slate-200/80 dark:border-slate-700/80">
-                    <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <Building2 className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />
-                      Properties Portfolio
-                    </CardTitle>
-                    <CardDescription className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
-                      Villas, cottages, campsites, or hotels registered under this property owner.
-                    </CardDescription>
+                  <CardHeader className="px-3.5 py-2.5 border-b border-slate-200/80 dark:border-slate-700/80 flex flex-row items-center justify-between gap-2">
+                    <div>
+                      <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <Building2 className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />
+                        Properties Portfolio
+                      </CardTitle>
+                      <CardDescription className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
+                        Villas, cottages, campsites, or hotels registered under this property owner.
+                      </CardDescription>
+                    </div>
+                    {propertiesLoading && (
+                      <span className="inline-flex items-center gap-1 text-[0.6875rem] text-slate-500 dark:text-slate-400 shrink-0">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Syncing...
+                      </span>
+                    )}
                   </CardHeader>
 
-                  <CardContent className="p-3">
-                    {singleowner?.properties && singleowner.properties.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                        {singleowner.properties.map((p) => (
+                  <CardContent className="p-3 space-y-2.5">
+                    {propertiesError ? (
+                      <div className="px-2.5 py-1.5 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 text-[0.6875rem] text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2">
+                        <span>{propertiesError}</span>
+                        <button
+                          type="button"
+                          onClick={refreshOwnerProperties}
+                          className="font-semibold underline cursor-pointer shrink-0"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    ) : null}
+
+                    {portfolioItems.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                        {portfolioItems.map((item) => (
+                          <OwnerPropertyCard
+                            key={item.key}
+                            item={item}
+                            loading={propertiesLoading}
+                          />
+                        ))}
+                      </div>
+                    ) : propertiesLoading ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                        {[0, 1, 2].map((skeletonIdx) => (
                           <div
-                            key={p._id}
-                            className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0F172A]/60 flex items-center justify-between gap-2"
+                            key={skeletonIdx}
+                            className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0F172A]/70 overflow-hidden"
                           >
-                            <div className="space-y-0.5 min-w-0">
-                              <Badge
-                                variant="outline"
-                                className="capitalize font-semibold text-[0.6875rem] px-1.5 py-0 border-slate-300 dark:border-slate-600 text-[#1E293B] dark:text-slate-200"
-                              >
-                                {p.refType || "Property"}
-                              </Badge>
-                              <p className="font-mono text-xs text-slate-600 dark:text-slate-400 truncate">
-                                ID: {p.refId}
-                              </p>
+                            <div className="h-32 bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
+                            <div className="p-2.5 space-y-2">
+                              <div className="h-3.5 w-3/4 rounded bg-slate-200 dark:bg-slate-700 animate-pulse" />
+                              <div className="h-3 w-1/2 rounded bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
                             </div>
-                            <CopyBtn value={p.refId} label="Copy Property ID" />
                           </div>
                         ))}
                       </div>
