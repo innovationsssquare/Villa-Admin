@@ -467,14 +467,6 @@ export default function UserOwnerActivityPage() {
           </div>
         </div>
 
-        {activityData?.source === "mongodb_direct" ? (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-[#1E293B] px-3 py-1.5 text-[0.6875rem] text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2">
-            <span>
-              Synced directly from MongoDB (<code className="font-mono">users</code>, <code className="font-mono">owners</code>, <code className="font-mono">refreshtokens</code>). Active logged-in sessions and account records are live; real-time WebSocket online count updates after backend deploy.
-            </span>
-          </div>
-        ) : null}
-
         {errorMsg ? (
           <div className="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2">
             <span>{errorMsg}</span>
