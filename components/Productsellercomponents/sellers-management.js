@@ -62,7 +62,7 @@ export default function SellersManagement() {
     return data.filter((owner) => {
       const name = (owner?.name || "").toLowerCase();
       const email = (owner?.email || "").toLowerCase();
-      const phone = (owner?.bankDetails?.phone || owner?.phone || owner?.phoneNumber || "").toLowerCase();
+      const phone = (owner?.phone || owner?.phoneNumber || owner?.bankDetails?.phone || "").toLowerCase();
       const id = (owner?._id || "").toLowerCase();
 
       return (
@@ -377,7 +377,7 @@ export default function SellersManagement() {
                         {application?.name}
                       </TableCell>
                       <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.email}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.bankDetails?.phone || "N/A"}</TableCell>
+                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.phone || application?.bankDetails?.phone || "N/A"}</TableCell>
                       <TableCell className="font-medium text-neutral-800 dark:text-neutral-200">{application?.properties?.length || 0}</TableCell>
                       <TableCell>
                         <Badge
@@ -472,7 +472,7 @@ export default function SellersManagement() {
                         {application?.name}
                       </TableCell>
                       <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.email}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.bankDetails?.phone || "N/A"}</TableCell>
+                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.phone || application?.bankDetails?.phone || "N/A"}</TableCell>
                       <TableCell className="font-medium text-neutral-800 dark:text-neutral-200">{application?.properties?.length || 0}</TableCell>
                       <TableCell>
                         <Badge

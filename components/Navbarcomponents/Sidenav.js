@@ -24,6 +24,7 @@ import {
   Sparkles,
   Film,
   Menu,
+  Activity,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -48,6 +49,7 @@ const isRouteActive = (pathname, path) => {
 
 export const ADMIN_NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+  { label: "User & Owner Activity", icon: Activity, path: "/activity" },
   { label: "Property Owner", icon: PackageSearch, path: "/property-owner" },
   { label: "Manage Property", icon: Heart, path: "/manage-property" },
   { label: "Reels & Yield Engine", icon: Film, path: "/reels-promotion" },

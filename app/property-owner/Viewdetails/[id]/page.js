@@ -104,13 +104,6 @@ function formatDate(iso) {
   }
 }
 
-function maskAccountNumber(n, visible = 4) {
-  if (!n) return "";
-  const v = Math.min(visible, n.length);
-  const hidden = n.slice(0, -v).replace(/./g, "•");
-  return `${hidden}${n.slice(-v)}`;
-}
-
 function CopyBtn({ value, label }) {
   const [copied, setCopied] = useState(false);
   const { addToast } = useToast();
@@ -533,7 +526,6 @@ function OwnerPropertyCard({ item, loading }) {
 }
 
 export default function OwnerDetailsClient() {
-  const [showAcc, setShowAcc] = useState(false);
   const [previewDoc, setPreviewDoc] = useState(null);
   const [verifying, setVerifying] = useState(false);
   const [actionLoading, setActionLoading] = useState({});
@@ -935,10 +927,10 @@ export default function OwnerDetailsClient() {
 
                       <div className="inline-flex items-center gap-1">
                         <Phone className="h-3 w-3 text-slate-400" />
-                        <span className="tabular-nums">{singleowner?.bankDetails?.phone || singleowner?.phone || "No phone"}</span>
-                        {(singleowner?.bankDetails?.phone || singleowner?.phone) && (
+                        <span className="tabular-nums">{singleowner?.phone || singleowner?.bankDetails?.phone || "No phone"}</span>
+                        {(singleowner?.phone || singleowner?.bankDetails?.phone) && (
                           <CopyBtn
-                            value={singleowner?.bankDetails?.phone || singleowner?.phone}
+                            value={singleowner?.phone || singleowner?.bankDetails?.phone}
                             label="Copy phone"
                           />
                         )}
@@ -1403,24 +1395,16 @@ export default function OwnerDetailsClient() {
 
                     <div className="my-2.5">
                       <p className="text-[0.625rem] text-slate-400 uppercase tracking-widest">Account Number</p>
-                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                      <div className="flex items-center justify-between gap-2 mt-0.5 flex-wrap">
                         <p className="font-mono text-base sm:text-lg font-bold tracking-wider tabular-nums">
-                          {showAcc
-                            ? singleowner?.bankDetails?.accountNumber
-                            : maskAccountNumber(singleowner?.bankDetails?.accountNumber || "")}
+                          {singleowner?.bankDetails?.accountNumber || "Not Configured"}
                         </p>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setShowAcc((s) => !s)}
-                          className="h-6 px-2 text-xs text-slate-300 hover:text-white hover:bg-white/10"
-                        >
-                          {showAcc ? "Hide" : "Show"}
-                        </Button>
-                        <CopyBtn
-                          value={singleowner?.bankDetails?.accountNumber || ""}
-                          label="Copy Account Number"
-                        />
+                        {singleowner?.bankDetails?.accountNumber ? (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-white/10 border border-white/15 px-2 py-0.5 text-[0.625rem] font-semibold text-slate-200">
+                            <ShieldCheck className="h-3 w-3 text-emerald-400" />
+                            Protected · Masked
+                          </span>
+                        ) : null}
                       </div>
                     </div>
 
@@ -1482,7 +1466,6 @@ export default function OwnerDetailsClient() {
                       <FieldItem
                         label="Direct UPI ID"
                         value={singleowner?.bankDetails?.upiId}
-                        copyable
                         icon={<Wallet className="h-3.5 w-3.5" />}
                       />
                     </CardContent>

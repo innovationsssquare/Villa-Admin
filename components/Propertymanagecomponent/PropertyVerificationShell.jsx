@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { sanitizeExternalHttpUrl } from "@/lib/urlUtils";
+import PropertyAvailabilityCalendar from "./PropertyAvailabilityCalendar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -244,6 +245,13 @@ export default function PropertyVerificationShell({
 
           {/* Quick Action Tools */}
           <div className="flex items-center gap-2">
+            <a
+              href="#availability-calendar"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-[#1E293B] dark:bg-slate-100 text-xs font-semibold text-white dark:text-slate-900 hover:bg-[#334155] dark:hover:bg-white shadow-xs transition-all"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Check Availability</span>
+            </a>
             {mapLink && (
               <a
                 href={mapLink}
@@ -422,6 +430,15 @@ export default function PropertyVerificationShell({
                 </span>
               </div>
             </div>
+
+            {/* --- Call-Desk Live Availability Calendar & Date Checker --- */}
+            {data?._id && (
+              <PropertyAvailabilityCalendar
+                propertyId={data._id}
+                propertyType={propertyType}
+                propertyData={data}
+              />
+            )}
 
             {/* --- Category-Specific Unit Showcase (Tents / Rooms / Cottages / Villa BHK) --- */}
             {renderUnits && (

@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import ExecutiveKpiGrid from "@/components/Analyticscomponents/ExecutiveKpiGrid";
 import BusinessFinancialTally from "@/components/Analyticscomponents/BusinessFinancialTally";
 import RevenueVelocityChart from "@/components/Analyticscomponents/RevenueVelocityChart";
 import CategoryBreakdownCard from "@/components/Analyticscomponents/CategoryBreakdownCard";
 import OperationalActionCenter from "@/components/Analyticscomponents/OperationalActionCenter";
+import UserOwnerActivityStrip from "@/components/Analyticscomponents/UserOwnerActivityStrip";
 import {
   getAnalyticsSummary,
   getRevenueTrends,
   getPropertyTypeAnalytics,
   getBookingStatusAnalytics,
+  getUserOwnerActivity,
 } from "@/lib/API/Analytics/Analytics";
 import { getAdminPendingHosts } from "@/lib/API/Payout/AdminPayout";
 import { getAllDisputes } from "@/lib/API/Dispute/Dispute";
@@ -26,11 +28,12 @@ export default function Dashboard() {
   const [categoryData, setCategoryData] = useState([]);
   const [payoutStats, setPayoutStats] = useState(null);
   const [disputeStats, setDisputeStats] = useState(null);
+  const [activitySummary, setActivitySummary] = useState(null);
   const [period, setPeriod] = useState("month");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [tallyRefreshKey, setTallyRefreshKey] = useState(0);
 
-  const loadAllAnalytics = async (selectedPeriod = period) => {
+  const loadAllAnalytics = useCallback(async (selectedPeriod = period) => {
     try {
       const [
         summaryRes,
@@ -39,6 +42,7 @@ export default function Dashboard() {
         categoriesRes,
         payoutRes,
         disputeRes,
+        activityRes,
       ] = await Promise.all([
         getAnalyticsSummary(),
         getBookingStatusAnalytics(),
@@ -46,6 +50,7 @@ export default function Dashboard() {
         getPropertyTypeAnalytics(),
         getAdminPendingHosts(),
         getAllDisputes({ limit: 1 }),
+        getUserOwnerActivity({ limit: 1 }),
       ]);
 
       if (summaryRes?.success && summaryRes?.data) {
@@ -66,16 +71,22 @@ export default function Dashboard() {
       if (disputeRes?.success && disputeRes?.stats) {
         setDisputeStats(disputeRes.stats);
       }
+      if (activityRes?.success && activityRes?.data?.summary) {
+        setActivitySummary(activityRes.data.summary);
+      }
     } catch (err) {
       console.warn("Failed to load dashboard metrics:", err?.message || err);
     } finally {
       setLoading(false);
       setIsRefreshing(false);
     }
-  };
+  }, [period]);
 
   useEffect(() => {
-    loadAllAnalytics(period);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadAllAnalytics(period);
+    });
 
     // Real-time socket event subscription for live updates
     const unsubscribe = subscribeAdminEvents(() => {
@@ -85,9 +96,10 @@ export default function Dashboard() {
     });
 
     return () => {
+      active = false;
       if (typeof unsubscribe === "function") unsubscribe();
     };
-  }, [period]);
+  }, [period, loadAllAnalytics]);
 
   const handleManualRefresh = () => {
     setIsRefreshing(true);
@@ -136,6 +148,12 @@ export default function Dashboard() {
           bookingStatus={bookingStatus}
           payoutStats={payoutStats}
           disputeStats={disputeStats}
+          loading={loading}
+        />
+
+        {/* Live User & Owner Activity Overview */}
+        <UserOwnerActivityStrip
+          activitySummary={activitySummary}
           loading={loading}
         />
 

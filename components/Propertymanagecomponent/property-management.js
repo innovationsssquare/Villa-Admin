@@ -21,11 +21,36 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { MapPin, Mail, Phone, Store, ChevronRight, Search, X, Sparkles, Flame, Check } from "lucide-react";
+import {
+  MapPin,
+  Mail,
+  Phone,
+  Store,
+  ChevronRight,
+  Search,
+  X,
+  Sparkles,
+  Flame,
+  Check,
+  Calendar,
+  ExternalLink,
+  MoreVertical,
+} from "lucide-react";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAllProperties } from "@/lib/Redux/Slices/sellarSlice";
-import { UpdatePropertyPromotion } from "@/lib/API/Seller/Sellar";
+import {
+  GetAllCategoriesProperties,
+  UpdatePropertyPromotion,
+} from "@/lib/API/Seller/Sellar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -48,11 +73,46 @@ import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { fetchAllCategories } from "@/lib/Redux/Slices/masterSlice";
 
+const normalizeDetailSegment = (rawName = "") => {
+  const lower = String(rawName || "").trim().toLowerCase();
+  if (lower.startsWith("camp")) return "Camping";
+  if (lower.startsWith("cott")) return "Cottage";
+  if (lower.startsWith("hot")) return "Hotel";
+  return "Villa";
+};
+
+const getPropertyDetailHref = (item, categories = [], selectedValue = "", hash = "") => {
+  const catId = item?.category?._id || item?.category || selectedValue;
+  const rawName =
+    item?.category?.name ||
+    categories?.find((c) => c?._id === catId)?.name ||
+    "Villa";
+  const segment = normalizeDetailSegment(rawName);
+  return `/manage-property/View${segment}details/${item?._id}${hash}`;
+};
+
+const getPropertyLocationLabel = (item) =>
+  item?.location?.area ||
+  item?.address?.area ||
+  item?.location?.name ||
+  item?.address?.city ||
+  item?.location?.city ||
+  "—";
+
+const getPropertyPhoneLabel = (item) =>
+  item?.Number ||
+  item?.owner?.phone ||
+  item?.owner?.phoneNumber ||
+  item?.phone ||
+  "—";
+
 export default function SellersManagement() {
-  const [selectedValue, setSelectedValue] = useState("");
+  const [selectedValue, setSelectedValue] = useState("all");
   const [sortValue, setSortValue] = useState("sort-by");
   const [isapproved, setisapproved] = useState("");
   const [Tab, setTab] = useState("applications");
+  const [catalogCache, setCatalogCache] = useState({});
+  const [catalogError, setCatalogError] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -105,7 +165,8 @@ export default function SellersManagement() {
 
       if (res?.success) {
         setPromoteModalOpen(false);
-        if (selectedValue) {
+        setCatalogCache({});
+        if (selectedValue && selectedValue !== "all") {
           dispatch(
             fetchAllProperties({
               id: selectedValue,
@@ -133,32 +194,84 @@ export default function SellersManagement() {
   );
   const { categories } = useSelector((state) => state.master);
 
-  const filteredProperties = useMemo(() => {
-    if (!Array.isArray(data)) return [];
-    if (!searchQuery || searchQuery.trim() === "") return data;
-    const q = searchQuery.toLowerCase().trim();
-    return data.filter((item) => {
-      const name = (item?.name || item?.title || "").toLowerCase();
-      const ownerName = (item?.owner?.name || "").toLowerCase();
-      const categoryName = (item?.category?.name || "").toLowerCase();
-      const locationArea = (item?.location?.area || item?.location?.city || "").toLowerCase();
-      const phone = (item?.Number || item?.owner?.phoneNumber || "").toLowerCase();
-      const propId = (item?._id || "").toLowerCase();
+  const statusCacheKey = isapproved || "all-status";
+  const hasSearchQuery = searchQuery.trim().length > 0;
+  const isGlobalCatalogMode = selectedValue === "all" || hasSearchQuery;
+  const cachedCatalog = catalogCache[statusCacheKey];
+  const catalogLoading =
+    isGlobalCatalogMode && categories?.length > 0 && cachedCatalog === undefined;
 
-      return (
-        name.includes(q) ||
-        ownerName.includes(q) ||
-        categoryName.includes(q) ||
-        locationArea.includes(q) ||
-        phone.includes(q) ||
-        propId.includes(q)
+  const filteredProperties = useMemo(() => {
+    const sourceList = isGlobalCatalogMode
+      ? Array.isArray(cachedCatalog)
+        ? cachedCatalog
+        : []
+      : Array.isArray(data)
+      ? data
+      : [];
+
+    const categoryScoped =
+      isGlobalCatalogMode && selectedValue && selectedValue !== "all"
+        ? sourceList.filter((item) => {
+            const catId = item?.category?._id || item?.category;
+            return String(catId || "") === String(selectedValue);
+          })
+        : sourceList;
+
+    if (!hasSearchQuery) return categoryScoped;
+
+    const q = searchQuery.toLowerCase().trim();
+    return categoryScoped.filter((item) => {
+      const searchableFields = [
+        item?.name,
+        item?.title,
+        item?.owner?.name,
+        item?.owner?.email,
+        item?.owner?.phone,
+        item?.owner?.phoneNumber,
+        item?.Number,
+        item?.phone,
+        item?.category?.name,
+        item?.location?.area,
+        item?.location?.city,
+        item?.location?.name,
+        item?.address?.area,
+        item?.address?.city,
+        item?.address?.state,
+        item?._id,
+      ];
+      return searchableFields.some((val) =>
+        String(val || "").toLowerCase().includes(q)
       );
     });
-  }, [data, searchQuery]);
+  }, [
+    isGlobalCatalogMode,
+    cachedCatalog,
+    data,
+    selectedValue,
+    hasSearchQuery,
+    searchQuery,
+  ]);
+
+  const effectiveTotalPages = isGlobalCatalogMode
+    ? Math.max(1, Math.ceil(filteredProperties.length / itemsPerPage))
+    : Number(datapagination?.totalPages || 1);
+  const safeCurrentPage = isGlobalCatalogMode
+    ? Math.min(currentPage, effectiveTotalPages)
+    : currentPage;
+
+  const visibleProperties = useMemo(() => {
+    if (!isGlobalCatalogMode) return filteredProperties;
+    const startIdx = (safeCurrentPage - 1) * itemsPerPage;
+    return filteredProperties.slice(startIdx, startIdx + itemsPerPage);
+  }, [isGlobalCatalogMode, filteredProperties, safeCurrentPage, itemsPerPage]);
+
+  const effectiveLoading = isGlobalCatalogMode ? catalogLoading : loading;
+  const effectiveError = isGlobalCatalogMode ? catalogError : error;
 
   const dispatch = useDispatch();
   useEffect(() => {
-    if (selectedValue) {
+    if (selectedValue && selectedValue !== "all" && !hasSearchQuery) {
       dispatch(
         fetchAllProperties({
           id: selectedValue,
@@ -168,20 +281,39 @@ export default function SellersManagement() {
         })
       );
     }
-  }, [dispatch, selectedValue, isapproved, itemsPerPage, currentPage]);
+  }, [dispatch, selectedValue, isapproved, itemsPerPage, currentPage, hasSearchQuery]);
+
+  useEffect(() => {
+    if (!isGlobalCatalogMode || !categories?.length) return;
+    if (catalogCache[statusCacheKey] !== undefined) return;
+
+    let active = true;
+    GetAllCategoriesProperties({ categories, isapproved })
+      .then((res) => {
+        if (!active) return;
+        setCatalogError(null);
+        setCatalogCache((prev) => ({
+          ...prev,
+          [statusCacheKey]: Array.isArray(res?.data) ? res.data : [],
+        }));
+      })
+      .catch((err) => {
+        if (!active) return;
+        setCatalogError(err?.message || "Failed to load properties");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isGlobalCatalogMode, categories, isapproved, statusCacheKey, catalogCache]);
 
   useEffect(() => {
     dispatch(fetchAllCategories());
   }, [dispatch]);
 
-  useEffect(() => {
-    if (categories?.length > 0 && !selectedValue) {
-      setSelectedValue(categories[0]?._id);
-    }
-  }, [categories, selectedValue]);
-
   const handleSelectChange = (value) => {
     setSelectedValue(value);
+    setCurrentPage(1);
   };
 
   const handletabchange = (value) => {
@@ -194,14 +326,22 @@ export default function SellersManagement() {
       pagination &&
       newPage >= 1 &&
       newPage <= pagination.totalPages &&
-      newPage !== currentPage
+      newPage !== pagination.page
     ) {
       setCurrentPage(newPage);
     }
   };
 
-  // Get current pagination data based on active tab
+  // Get current pagination data based on active mode
   const getCurrentPagination = () => {
+    if (isGlobalCatalogMode) {
+      return {
+        page: safeCurrentPage,
+        totalPages: effectiveTotalPages,
+        total: filteredProperties.length,
+        limit: itemsPerPage,
+      };
+    }
     return datapagination;
   };
 
@@ -248,10 +388,10 @@ export default function SellersManagement() {
     return rangeWithDots;
   };
 
-  // Reset to page 1 when switching tabs
-  useEffect(() => {
+  const handleApprovalFilterChange = (nextApproved) => {
+    setisapproved(nextApproved);
     setCurrentPage(1);
-  }, [isapproved]);
+  };
 
   const renderPaginationAlways = () => {
     const pagination = getCurrentPagination();
@@ -343,6 +483,252 @@ export default function SellersManagement() {
     );
   };
 
+  const renderFilterControls = () => (
+    <div className="flex items-center gap-2.5 ml-4 shrink-0">
+      <div className="relative w-72">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+        <Input
+          type="text"
+          placeholder="Search name, location, owner, phone, ID..."
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="pl-8 pr-8 h-9 text-xs bg-white dark:bg-neutral-900 border-gray-200 dark:border-neutral-800 rounded-xl"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setCurrentPage(1);
+            }}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        )}
+      </div>
+      <Select value={selectedValue} onValueChange={handleSelectChange}>
+        <SelectTrigger className="h-9 w-44 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white rounded-xl text-xs font-medium focus:ring-0 focus:ring-offset-0">
+          <SelectValue placeholder="All Categories" />
+        </SelectTrigger>
+        <SelectContent className="bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white">
+          <SelectItem value="all" className="text-xs font-semibold">
+            All Categories
+          </SelectItem>
+          {categories?.length > 0 ? (
+            categories.map((cat) => (
+              <SelectItem key={cat._id} value={cat._id} className="text-xs">
+                {cat?.name}
+              </SelectItem>
+            ))
+          ) : (
+            <div className="p-1 text-center text-xs text-neutral-400">
+              No Category available
+            </div>
+          )}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+
+  const renderPropertyTable = () => (
+    <div className="rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800">
+      {effectiveLoading ? (
+        <div className="flex items-center justify-center py-10 text-gray-500 dark:text-neutral-400">
+          <span className="loader2 " />
+        </div>
+      ) : effectiveError ? (
+        <div className="flex items-center justify-center py-10 text-red-500">
+          {effectiveError}
+        </div>
+      ) : visibleProperties?.length === 0 ? (
+        <div className="text-center py-10 text-gray-500 dark:text-neutral-400">
+          {searchQuery ? (
+            <div className="space-y-2">
+              <p>No properties matching &quot;{searchQuery}&quot;</p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="text-xs text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
+              >
+                Clear search
+              </button>
+            </div>
+          ) : (
+            "No data available"
+          )}
+        </div>
+      ) : (
+        <Table>
+          <TableHeader className="bg-gray-50 dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
+            <TableRow className="border-b border-gray-200 dark:border-neutral-800">
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
+                Property Name
+              </TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
+                Property Owner
+              </TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
+                Category
+              </TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
+                Location
+              </TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
+                Phone No
+              </TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
+                Promotion
+              </TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
+                Status
+              </TableHead>
+              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider text-right w-16">
+                Action
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-gray-100 dark:divide-neutral-800/60">
+            {visibleProperties?.map((application, index) => {
+              const detailHref = getPropertyDetailHref(
+                application,
+                categories,
+                selectedValue
+              );
+              const calendarHref = getPropertyDetailHref(
+                application,
+                categories,
+                selectedValue,
+                "#availability-calendar"
+              );
+
+              return (
+                <TableRow
+                  key={application?._id || index}
+                  className="border-b border-gray-200 dark:border-neutral-800/60 hover:bg-gray-50/60 dark:hover:bg-neutral-800/30 h-12 transition-colors"
+                >
+                  <TableCell className="font-semibold text-neutral-900 dark:text-white">
+                    <div className="flex flex-col">
+                      <span>{application?.name}</span>
+                      {application?.isPromoted && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 dark:text-slate-200">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          {application?.customBadge || "Promoted"} (P
+                          {application?.promotionPriority || 0})
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-neutral-600 dark:text-neutral-300">
+                    {application?.owner?.name || "—"}
+                  </TableCell>
+                  <TableCell className="text-neutral-600 dark:text-neutral-300">
+                    {application?.category?.name || "—"}
+                  </TableCell>
+                  <TableCell className="text-neutral-600 dark:text-neutral-300">
+                    {getPropertyLocationLabel(application)}
+                  </TableCell>
+                  <TableCell className="text-neutral-600 dark:text-neutral-300 tabular-nums">
+                    {getPropertyPhoneLabel(application)}
+                  </TableCell>
+                  <TableCell>
+                    {application?.isPromoted ? (
+                      <div className="flex flex-col gap-0.5">
+                        <Badge className="bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white border-[#1E293B] dark:border-slate-600 text-[0.625rem] font-semibold px-2 py-0.5 gap-1 w-fit">
+                          <Sparkles className="w-2.5 h-2.5 text-white" />
+                          {application?.customBadge || "Spotlight"}
+                        </Badge>
+                        <span className="text-[10px] text-neutral-500 font-medium">
+                          Priority {application?.promotionPriority || 0}
+                          {application?.promotedUntil &&
+                            ` · Ends ${new Date(
+                              application.promotedUntil
+                            ).toLocaleDateString("en-IN")}`}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-neutral-400 font-normal">
+                        Standard
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      className={`font-semibold text-xs px-2.5 py-0.5 rounded-full capitalize ${
+                        application.isapproved === "pending"
+                          ? "text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40"
+                          : application.isapproved === "approved"
+                          ? "text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40"
+                          : application.isapproved === "rejected"
+                          ? "text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60"
+                          : "text-neutral-500 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900"
+                      }`}
+                    >
+                      {application?.isapproved}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={`Actions for ${application?.name || "property"}`}
+                          title="Actions"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                        >
+                          <MoreVertical className="w-3.5 h-3.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-52 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                      >
+                        <DropdownMenuLabel className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                          {application?.name || "Property Actions"}
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                        <DropdownMenuItem
+                          asChild
+                          className="cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800"
+                        >
+                          <Link href={calendarHref} className="flex items-center gap-2 text-xs">
+                            <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <span>Check Availability Calendar</span>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          asChild
+                          className="cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800"
+                        >
+                          <Link href={detailHref} className="flex items-center gap-2 text-xs">
+                            <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                            <span>View Property Details</span>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => handleOpenPromote(application)}
+                          className="cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800 flex items-center gap-2 text-xs"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+                          <span>
+                            {application?.isPromoted ? "Edit Promotion" : "Promote Property"}
+                          </span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      )}
+    </div>
+  );
+
   return (
     <div className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 h-full bg-white dark:bg-[#1E293B] p-3 shadow-2xs transition-colors">
       {/* Main Tabs */}
@@ -352,7 +738,7 @@ export default function SellersManagement() {
             value="applications"
             onClick={() => {
               setTab("applications");
-              setisapproved("");
+              handleApprovalFilterChange("");
             }}
             className={`rounded-lg px-3.5 py-1.5 cursor-pointer text-xs font-semibold transition-colors ${
               Tab === "applications"
@@ -366,7 +752,7 @@ export default function SellersManagement() {
             value="active"
             onClick={() => {
               setTab("active");
-              setisapproved("approved");
+              handleApprovalFilterChange("approved");
             }}
             className={`rounded-lg px-3.5 py-1.5 text-xs cursor-pointer font-semibold transition-colors ${
               Tab === "active"
@@ -384,7 +770,7 @@ export default function SellersManagement() {
             <div className="border-b border-gray-200 dark:border-neutral-800 w-full">
               <div className="flex -mb-px">
                 <button
-                  onClick={() => setisapproved("")}
+                  onClick={() => handleApprovalFilterChange("")}
                   className={`mr-8 py-3 text-xs font-semibold cursor-pointer transition-colors ${
                     isapproved === ""
                       ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
@@ -394,7 +780,7 @@ export default function SellersManagement() {
                   All Properties
                 </button>
                 <button
-                  onClick={() => setisapproved("pending")}
+                  onClick={() => handleApprovalFilterChange("pending")}
                   className={`mr-8 py-3 text-xs font-semibold cursor-pointer transition-colors ${
                     isapproved === "pending"
                       ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
@@ -404,7 +790,7 @@ export default function SellersManagement() {
                   Pending for Approval
                 </button>
                 <button
-                  onClick={() => setisapproved("rejected")}
+                  onClick={() => handleApprovalFilterChange("rejected")}
                   className={`mr-8 py-3 text-xs font-semibold cursor-pointer transition-colors ${
                     isapproved === "rejected"
                       ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
@@ -415,191 +801,11 @@ export default function SellersManagement() {
                 </button>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 ml-4 shrink-0">
-              <div className="relative w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Search properties, owner..."
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="pl-8 pr-8 h-9 text-xs bg-white dark:bg-neutral-900 border-gray-200 dark:border-neutral-800 rounded-xl"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-              <Select value={selectedValue} onValueChange={handleSelectChange}>
-                <SelectTrigger className="h-9 w-44 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white rounded-xl text-xs font-medium focus:ring-0 focus:ring-offset-0">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white">
-                  {categories?.length > 0 ? (
-                    categories.map((Category) => (
-                      <SelectItem key={Category._id} value={Category._id} className="text-xs">
-                        {Category?.name}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className="p-1 text-center text-xs text-neutral-400">
-                      No Category available
-                    </div>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+            {renderFilterControls()}
           </div>
 
           {/* Table */}
-          <div className="rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800">
-            {loading ? (
-              <div className="flex items-center justify-center py-10 text-gray-500 dark:text-neutral-400">
-                <span className="loader2 " />
-              </div>
-            ) : error ? (
-              <div className="flex items-center justify-center py-10 text-red-500">
-                {error}
-              </div>
-            ) : filteredProperties?.length === 0 ? (
-              <div className="text-center py-10 text-gray-500 dark:text-neutral-400">
-                {searchQuery ? (
-                  <div className="space-y-2">
-                    <p>No properties matching &quot;{searchQuery}&quot;</p>
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="text-xs text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
-                    >
-                      Clear search
-                    </button>
-                  </div>
-                ) : (
-                  "No data available"
-                )}
-              </div>
-            ) : (
-              <Table>
-                <TableHeader className="bg-gray-50 dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
-                  <TableRow className="border-b border-gray-200 dark:border-neutral-800">
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Property Name
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Property Owner
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Category
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Location
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Phone No
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Promotion
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Status
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Action
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100 dark:divide-neutral-800/60">
-                  {filteredProperties?.map((application, index) => (
-                    <TableRow
-                      key={index}
-                      className="border-b border-gray-200 dark:border-neutral-800/60 hover:bg-gray-50/60 dark:hover:bg-neutral-800/30 h-12 transition-colors"
-                    >
-                      <TableCell className="font-semibold text-neutral-900 dark:text-white">
-                        <div className="flex flex-col">
-                          <span>{application?.name}</span>
-                          {application?.isPromoted && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 dark:text-slate-200">
-                              <Sparkles className="w-2.5 h-2.5" />
-                              {application?.customBadge || "Promoted"} (P{application?.promotionPriority || 0})
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.owner?.name}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.category?.name}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application.location?.area}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.Number}</TableCell>
-                      <TableCell>
-                        {application?.isPromoted ? (
-                          <div className="flex flex-col gap-0.5">
-                            <Badge className="bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white border-[#1E293B] dark:border-slate-600 text-[0.625rem] font-semibold px-2 py-0.5 gap-1 w-fit">
-                              <Sparkles className="w-2.5 h-2.5 text-white" />
-                              {application?.customBadge || "Spotlight"}
-                            </Badge>
-                            <span className="text-[10px] text-neutral-500 font-medium">
-                              Priority {application?.promotionPriority || 0}
-                              {application?.promotedUntil && ` · Ends ${new Date(application.promotedUntil).toLocaleDateString("en-IN")}`}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-neutral-400 font-normal">Standard</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={`font-semibold text-xs px-2.5 py-0.5 rounded-full capitalize ${
-                            application.isapproved === "pending"
-                              ? "text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40"
-                              : application.isapproved === "approved"
-                              ? "text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40"
-                              : application.isapproved === "rejected"
-                              ? "text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60"
-                              : "text-neutral-500 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900"
-                          }`}
-                        >
-                          {application?.isapproved}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenPromote(application)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-[#1E293B] border border-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-700 transition-all cursor-pointer shadow-2xs"
-                          >
-                            <Sparkles className="w-3 h-3 text-[#1E293B] dark:text-slate-200" />
-                            <span>{application?.isPromoted ? "Edit Promo" : "Promote"}</span>
-                          </button>
-                          <span
-                            onClick={() => {
-                              const selectedCategory = categories.find(
-                                (category) => category._id === selectedValue
-                              );
-                              if (selectedCategory) {
-                                router.push(
-                                  `/manage-property/View${selectedCategory?.name}details/${application._id}`
-                                );
-                              }
-                            }}
-                            className="text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white cursor-pointer hover:underline font-medium text-xs whitespace-nowrap"
-                          >
-                            View Details
-                          </span>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </div>
+          {renderPropertyTable()}
         </TabsContent>
 
         <TabsContent value="active">
@@ -607,7 +813,7 @@ export default function SellersManagement() {
             <div className="border-b border-gray-200 dark:border-neutral-800 w-full">
               <div className="flex -mb-px">
                 <button
-                  onClick={() => setisapproved("approved")}
+                  onClick={() => handleApprovalFilterChange("approved")}
                   className={`mr-8 py-3 text-xs font-semibold cursor-pointer transition-colors ${
                     isapproved === "approved"
                       ? "border-b-2 border-[#1E293B] dark:border-slate-200 text-[#1E293B] dark:text-white"
@@ -618,190 +824,10 @@ export default function SellersManagement() {
                 </button>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 ml-4 shrink-0">
-              <div className="relative w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Search properties, owner..."
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="pl-8 pr-8 h-9 text-xs bg-white dark:bg-neutral-900 border-gray-200 dark:border-neutral-800 rounded-xl"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-              <Select value={selectedValue} onValueChange={handleSelectChange}>
-                <SelectTrigger className="h-9 w-44 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white rounded-xl text-xs font-medium focus:ring-0 focus:ring-offset-0">
-                  <SelectValue placeholder="All Categories" />
-                </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white">
-                  {categories?.length > 0 ? (
-                    categories.map((location) => (
-                      <SelectItem key={location._id} value={location._id} className="text-xs">
-                        {location?.name}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className="p-1 text-center text-xs text-neutral-400">
-                      No Category available
-                    </div>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+            {renderFilterControls()}
           </div>
 
-          <div className="rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800">
-            {loading ? (
-              <div className="flex items-center justify-center py-10 text-gray-500 dark:text-neutral-400">
-                <span className="loader2 " />
-              </div>
-            ) : error ? (
-              <div className="flex items-center justify-center py-10 text-red-500">
-                {error}
-              </div>
-            ) : filteredProperties?.length === 0 ? (
-              <div className="text-center py-10 text-gray-500 dark:text-neutral-400">
-                {searchQuery ? (
-                  <div className="space-y-2">
-                    <p>No properties matching &quot;{searchQuery}&quot;</p>
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="text-xs text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
-                    >
-                      Clear search
-                    </button>
-                  </div>
-                ) : (
-                  "No data available"
-                )}
-              </div>
-            ) : (
-              <Table>
-                <TableHeader className="bg-gray-50 dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
-                  <TableRow className="border-b border-gray-200 dark:border-neutral-800">
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Property Name
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Property Owner
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Category
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Location
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Phone No
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Promotion
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Status
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Action
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100 dark:divide-neutral-800/60">
-                  {filteredProperties?.map((application, index) => (
-                    <TableRow
-                      key={index}
-                      className="border-b border-gray-200 dark:border-neutral-800/60 hover:bg-gray-50/60 dark:hover:bg-neutral-800/30 h-12 transition-colors"
-                    >
-                      <TableCell className="font-semibold text-neutral-900 dark:text-white">
-                        <div className="flex flex-col">
-                          <span>{application?.name}</span>
-                          {application?.isPromoted && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 dark:text-slate-200">
-                              <Sparkles className="w-2.5 h-2.5" />
-                              {application?.customBadge || "Promoted"} (P{application?.promotionPriority || 0})
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.owner?.name}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.category?.name}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application.location?.area}</TableCell>
-                      <TableCell className="text-neutral-600 dark:text-neutral-300">{application?.Number}</TableCell>
-                      <TableCell>
-                        {application?.isPromoted ? (
-                          <div className="flex flex-col gap-0.5">
-                            <Badge className="bg-[#1E293B] text-white dark:bg-[#334155] dark:text-white border-[#1E293B] dark:border-slate-600 text-[0.625rem] font-semibold px-2 py-0.5 gap-1 w-fit">
-                              <Sparkles className="w-2.5 h-2.5 text-white" />
-                              {application?.customBadge || "Spotlight"}
-                            </Badge>
-                            <span className="text-[10px] text-neutral-500 font-medium">
-                              Priority {application?.promotionPriority || 0}
-                              {application?.promotedUntil && ` · Ends ${new Date(application.promotedUntil).toLocaleDateString("en-IN")}`}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-neutral-400 font-normal">Standard</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={`font-semibold text-xs px-2.5 py-0.5 rounded-full capitalize ${
-                            application.isapproved === "pending"
-                              ? "text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40"
-                              : application.isapproved === "approved"
-                              ? "text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40"
-                              : application.isapproved === "rejected"
-                              ? "text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60"
-                              : "text-neutral-500 border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900"
-                          }`}
-                        >
-                          {application?.isapproved}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenPromote(application)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-[#1E293B] border border-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-700 transition-all cursor-pointer shadow-2xs"
-                          >
-                            <Sparkles className="w-3 h-3 text-[#1E293B] dark:text-slate-200" />
-                            <span>{application?.isPromoted ? "Edit Promo" : "Promote"}</span>
-                          </button>
-                          <span
-                            onClick={() => {
-                              const selectedCategory = categories.find(
-                                (category) => category._id === selectedValue
-                              );
-                              if (selectedCategory) {
-                                router.push(
-                                  `/manage-property/View${selectedCategory?.name}details/${application._id}`
-                                );
-                              }
-                            }}
-                            className="text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white cursor-pointer hover:underline font-medium text-xs whitespace-nowrap"
-                          >
-                            View Details
-                          </span>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </div>
+          {renderPropertyTable()}
         </TabsContent>
 
         {renderPaginationAlways()}
