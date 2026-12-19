@@ -9,8 +9,15 @@ import {
 import { StatusBadge } from "./StatusBadge";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
-import { Building2, Tent, Home, Hotel, Users, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Building2, Tent, Home, Hotel, Users, Eye, MoreVertical } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const propertyIcons = {
   Villa: <Home className="h-4 w-4" />,
@@ -68,7 +75,7 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
               <TableHead className="font-semibold">Status</TableHead>
               <TableHead className="font-semibold">Payment</TableHead>
               <TableHead className="font-semibold">Mode</TableHead>
-              <TableHead className="font-semibold text-right">
+              <TableHead className="font-semibold text-right w-14">
                 Actions
               </TableHead>
             </TableRow>
@@ -170,14 +177,34 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      onClick={() => onViewBooking && onViewBooking(booking)}
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0 cursor-pointer"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={`Actions for booking ${idStr}`}
+                          title="Actions"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                        >
+                          <MoreVertical className="w-3.5 h-3.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                      >
+                        <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                          Booking #{idStr}
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                        <DropdownMenuItem
+                          onSelect={() => onViewBooking && onViewBooking(booking)}
+                          className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                          <span>View Booking Details</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               );

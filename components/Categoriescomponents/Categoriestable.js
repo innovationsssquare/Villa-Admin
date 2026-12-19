@@ -7,7 +7,15 @@ import { useDispatch, useSelector } from "react-redux"
 import { useState, useEffect } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { CalendarDays, Tag, Plus, Edit, Trash2, Upload, X, Search, ChevronLeft, ChevronRight } from "lucide-react"
+import { CalendarDays, Tag, Plus, Edit, Trash2, Upload, X, Search, ChevronLeft, ChevronRight, MoreVertical } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Dialog,
   DialogContent,
@@ -29,6 +37,7 @@ export function Categoriestable() {
   const { addToast } = useToast()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isDialogOpen2, setIsDialogOpen2] = useState(false)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
 
   const [loadingg, setLoading] = useState(false)
   const [selectedFile, setSelectedFile] = useState(null)
@@ -280,6 +289,8 @@ export function Categoriestable() {
 
       if (result.success) {
         dispatch(fetchAllCategories())
+        setIsDeleteDialogOpen(false)
+        Setdeleteid("")
         addToast({
           title: "Category Deleted",
           description: "Category deleted successfully",
@@ -558,7 +569,7 @@ export function Categoriestable() {
                     <TableHead className="text-gray-700 dark:text-neutral-300">Category</TableHead>
                     <TableHead className="hidden md:table-cell text-gray-700 dark:text-neutral-300">Created</TableHead>
                     <TableHead className="hidden lg:table-cell text-gray-700 dark:text-neutral-300">Updated</TableHead>
-                    <TableHead className="text-right text-gray-700 dark:text-neutral-300">Actions</TableHead>
+                    <TableHead className="text-right text-gray-700 dark:text-neutral-300 w-14">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -600,273 +611,48 @@ export function Categoriestable() {
                           </div>
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
-                            <Dialog
-                              open={isDialogOpen2}
-                              onOpenChange={(open) => {
-                                setIsDialogOpen2(open)
-                                if (!open) {
-                                  resetForm()
-                                  Setupdatteid("")
-                                }
-                              }}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                aria-label={`Actions for ${subcategory?.name || "category"}`}
+                                title="Actions"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                              >
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-44 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
                             >
-                              <DialogTrigger asChild>
-                                <button
-                                  onClick={async () => {
-                                    Setupdatteid(subcategory._id)
-                                    setIsDialogOpen2(true)
-                                  }}
-                                  className="p-2 text-[#1E293B] dark:text-slate-200 cursor-pointer hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
-                                  title="Edit category"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </button>
-                              </DialogTrigger>
-                              <DialogContent className="sm:max-w-[600px] h-[95vh] overflow-hidden">
-                                <DialogHeader>
-                                  <DialogTitle>Update Category</DialogTitle>
-                                  <DialogDescription>Update existing category</DialogDescription>
-                                </DialogHeader>
-                                {singleloading ? (
-                                  <div className="flex justify-center items-center h-60">
-                                    <span className="loader2"></span>
-                                  </div>
-                                ) : (
-                                  <ScrollArea className="h-[70vh] w-full">
-                                    <form onSubmit={handleupdate} className="space-y-6 pr-4">
-                                      <div className="space-y-4">
-                                        {/* Category Name */}
-                                        <div className="space-y-2">
-                                          <Label htmlFor="categoryName">Category Name</Label>
-                                          <Input
-                                            id="categoryName"
-                                            placeholder="Enter category name"
-                                            value={formData.name}
-                                            onChange={(e) =>
-                                              setFormData((prev) => ({
-                                                ...prev,
-                                                name: e.target.value,
-                                              }))
-                                            }
-                                            required
-                                          />
-                                        </div>
-
-                                        {/* Image Upload */}
-                                        <div className="space-y-2">
-                                          <Label>Category Image</Label>
-                                          <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
-                                            {imagePreview ? (
-                                              <div className="relative">
-                                                <div className="relative h-32 w-full rounded-md overflow-hidden bg-muted">
-                                                  <Image
-                                                    src={imagePreview || "/placeholder.svg"}
-                                                    alt="Preview"
-                                                    fill
-                                                    className="object-cover"
-                                                  />
-                                                </div>
-                                                <Button
-                                                  type="button"
-                                                  variant="destructive"
-                                                  size="sm"
-                                                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0 bg-red-500"
-                                                  onClick={removeImage}
-                                                >
-                                                  <X className="h-3 w-3" />
-                                                </Button>
-                                              </div>
-                                            ) : (
-                                              <div className="text-center flex justify-center items-center gap-2 flex-col">
-                                                <Upload
-                                                  htmlFor="image-upload"
-                                                  className="mx-auto h-8 w-8 text-muted-foreground"
-                                                />
-                                                <div className="mt-2">
-                                                  <Label htmlFor="image-upload" className="cursor-pointer">
-                                                    <span className="text-sm text-center font-medium bg-[#1E293B] dark:bg-[#334155] p-2 rounded-full text-white hover:opacity-90">
-                                                      Click to upload
-                                                    </span>
-                                                  </Label>
-                                                  <Input
-                                                    id="image-upload"
-                                                    type="file"
-                                                    accept="image/*"
-                                                    className="hidden"
-                                                    onChange={handleImageChange}
-                                                  />
-                                                </div>
-                                                <p className="text-xs text-muted-foreground mt-1">
-                                                  PNG, JPG, GIF up to 10MB
-                                                </p>
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-
-                                        {/* Description */}
-                                        <div className="space-y-2">
-                                          <Label htmlFor="description">Description</Label>
-                                          <Textarea
-                                            id="description"
-                                            value={formData.description}
-                                            onChange={(e) => handleInputChange("description", e.target.value)}
-                                            placeholder="Enter category description"
-                                            className="min-h-[100px]"
-                                          />
-                                        </div>
-
-                                        {/* Seasonal Trends */}
-                                        <div className="space-y-4">
-                                          <Label>Seasonal Trends</Label>
-                                          <div className="grid grid-cols-1 md:grid-cols-3 gap-1">
-                                            <Select
-                                              value={newTrend.season}
-                                              onValueChange={(value) =>
-                                                setNewTrend((prev) => ({
-                                                  ...prev,
-                                                  season: value,
-                                                }))
-                                              }
-                                            >
-                                              <SelectTrigger>
-                                                <SelectValue placeholder="Select season" />
-                                              </SelectTrigger>
-                                              <SelectContent>
-                                                {seasons?.map((season) => (
-                                                  <SelectItem key={season} value={season}>
-                                                    {season}
-                                                  </SelectItem>
-                                                ))}
-                                              </SelectContent>
-                                            </Select>
-                                            <Select
-                                              value={newTrend.demand}
-                                              onValueChange={(value) =>
-                                                setNewTrend((prev) => ({
-                                                  ...prev,
-                                                  demand: value,
-                                                }))
-                                              }
-                                            >
-                                              <SelectTrigger>
-                                                <SelectValue placeholder="Select demand" />
-                                              </SelectTrigger>
-                                              <SelectContent>
-                                                {demandLevels?.map((level) => (
-                                                  <SelectItem key={level} value={level}>
-                                                    {level}
-                                                  </SelectItem>
-                                                ))}
-                                              </SelectContent>
-                                            </Select>
-                                            <Button
-                                              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-lg text-white h-9"
-                                              type="button"
-                                              onPress={addSeasonalTrend}
-                                              size="sm"
-                                            >
-                                              <Plus className="w-4 h-4 mr-2" />
-                                              Add Trend
-                                            </Button>
-                                          </div>
-                                          <div className="space-y-2">
-                                            {formData?.seasonalTrends?.map((trend, index) => (
-                                              <div
-                                                key={index}
-                                                className="flex items-center justify-between p-3 bg-muted rounded-lg"
-                                              >
-                                                <span className="text-sm">
-                                                  <strong>{trend.season}:</strong> {trend.demand} demand
-                                                </span>
-                                                <X
-                                                  className="w-4 h-4 cursor-pointer hover:text-red-500"
-                                                  onClick={() => removeSeasonalTrend(index)}
-                                                />
-                                              </div>
-                                            ))}
-                                          </div>
-                                        </div>
-
-                                        {/* Status */}
-                                        <div className="space-y-2">
-                                          <Label htmlFor="isActive">Status</Label>
-                                          <div className="flex items-center space-x-2 pt-2">
-                                            <Switch
-                                              id="isActive"
-                                              checked={formData.isActive}
-                                              onCheckedChange={(checked) => handleInputChange("isActive", checked)}
-                                            />
-                                            <Label htmlFor="isActive" className="text-sm">
-                                              {formData.isActive ? "Active" : "Inactive"}
-                                            </Label>
-                                          </div>
-                                        </div>
-                                      </div>
-
-                                      <DialogFooter>
-                                        <Button
-                                          type="button"
-                                          variant="outline"
-                                          onClick={() => {
-                                            resetForm()
-                                            setIsDialogOpen2(false)
-                                          }}
-                                          disabled={isSubmitting}
-                                        >
-                                          Cancel
-                                        </Button>
-                                        <Button
-                                          type="submit"
-                                          disabled={isSubmitting}
-                                          className="flex items-center gap-2 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-sm text-white cursor-pointer"
-                                        >
-                                          {isSubmitting ? (
-                                            <>
-                                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                              Updating...
-                                            </>
-                                          ) : (
-                                            <>
-                                              <Edit className="h-4 w-4 mr-2" />
-                                              Update
-                                            </>
-                                          )}
-                                        </Button>
-                                      </DialogFooter>
-                                    </form>
-                                  </ScrollArea>
-                                )}
-                              </DialogContent>
-                            </Dialog>
-                            <Dialog>
-                              <DialogTrigger asChild>
-                                <button
-                                  onClick={() => Setdeleteid(subcategory._id)}
-                                  className="p-2 text-red-600 cursor-pointer hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
-                                  title="Delete category"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </button>
-                              </DialogTrigger>
-                              <DialogContent className="sm:max-w-[425px]">
-                                <DialogHeader>
-                                  <DialogTitle>Confirm Delete!</DialogTitle>
-                                  <DialogDescription>Do you want delete it?</DialogDescription>
-                                </DialogHeader>
-
-                                <DialogFooter>
-                                  <Button
-                                    onClick={() => handleDelete(deleteid)} // Fixed to use onClick instead of onPress
-                                    className="bg-red-500 text-white rounded-md"
-                                  >
-                                    {isDeleting ? <span className="loader"></span> : "Delete"}
-                                  </Button>
-                                </DialogFooter>
-                              </DialogContent>
-                            </Dialog>
-                          </div>
+                              <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                {subcategory?.name || "Category Actions"}
+                              </DropdownMenuLabel>
+                              <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                              <DropdownMenuItem
+                                onSelect={() => {
+                                  Setupdatteid(subcategory._id)
+                                  setIsDialogOpen2(true)
+                                }}
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                              >
+                                <Edit className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>Edit Category</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                              <DropdownMenuItem
+                                onSelect={() => {
+                                  Setdeleteid(subcategory._id)
+                                  setIsDeleteDialogOpen(true)
+                                }}
+                                className="cursor-pointer text-xs font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-950/40"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete Category</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     ))
@@ -910,6 +696,272 @@ export function Categoriestable() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog
+        open={isDialogOpen2}
+        onOpenChange={(open) => {
+          setIsDialogOpen2(open)
+          if (!open) {
+            resetForm()
+            Setupdatteid("")
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[600px] h-[95vh] overflow-hidden">
+          <DialogHeader>
+            <DialogTitle>Update Category</DialogTitle>
+            <DialogDescription>Update existing category</DialogDescription>
+          </DialogHeader>
+          {singleloading ? (
+            <div className="flex justify-center items-center h-60">
+              <span className="loader2"></span>
+            </div>
+          ) : (
+            <ScrollArea className="h-[70vh] w-full">
+              <form onSubmit={handleupdate} className="space-y-6 pr-4">
+                <div className="space-y-4">
+                  {/* Category Name */}
+                  <div className="space-y-2">
+                    <Label htmlFor="categoryName">Category Name</Label>
+                    <Input
+                      id="categoryName"
+                      placeholder="Enter category name"
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          name: e.target.value,
+                        }))
+                      }
+                      required
+                    />
+                  </div>
+
+                  {/* Image Upload */}
+                  <div className="space-y-2">
+                    <Label>Category Image</Label>
+                    <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
+                      {imagePreview ? (
+                        <div className="relative">
+                          <div className="relative h-32 w-full rounded-md overflow-hidden bg-muted">
+                            <Image
+                              src={imagePreview || "/placeholder.svg"}
+                              alt="Preview"
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0 bg-red-500"
+                            onClick={removeImage}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="text-center flex justify-center items-center gap-2 flex-col">
+                          <Upload
+                            htmlFor="image-upload"
+                            className="mx-auto h-8 w-8 text-muted-foreground"
+                          />
+                          <div className="mt-2">
+                            <Label htmlFor="image-upload" className="cursor-pointer">
+                              <span className="text-sm text-center font-medium bg-[#1E293B] dark:bg-[#334155] p-2 rounded-full text-white hover:opacity-90">
+                                Click to upload
+                              </span>
+                            </Label>
+                            <Input
+                              id="image-upload"
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={handleImageChange}
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            PNG, JPG, GIF up to 10MB
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Description</Label>
+                    <Textarea
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) => handleInputChange("description", e.target.value)}
+                      placeholder="Enter category description"
+                      className="min-h-[100px]"
+                    />
+                  </div>
+
+                  {/* Seasonal Trends */}
+                  <div className="space-y-4">
+                    <Label>Seasonal Trends</Label>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-1">
+                      <Select
+                        value={newTrend.season}
+                        onValueChange={(value) =>
+                          setNewTrend((prev) => ({
+                            ...prev,
+                            season: value,
+                          }))
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select season" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {seasons?.map((season) => (
+                            <SelectItem key={season} value={season}>
+                              {season}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select
+                        value={newTrend.demand}
+                        onValueChange={(value) =>
+                          setNewTrend((prev) => ({
+                            ...prev,
+                            demand: value,
+                          }))
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select demand" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {demandLevels?.map((level) => (
+                            <SelectItem key={level} value={level}>
+                              {level}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-lg text-white h-9"
+                        type="button"
+                        onPress={addSeasonalTrend}
+                        size="sm"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Trend
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      {formData?.seasonalTrends?.map((trend, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-3 bg-muted rounded-lg"
+                        >
+                          <span className="text-sm">
+                            <strong>{trend.season}:</strong> {trend.demand} demand
+                          </span>
+                          <X
+                            className="w-4 h-4 cursor-pointer hover:text-red-500"
+                            onClick={() => removeSeasonalTrend(index)}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Status */}
+                  <div className="space-y-2">
+                    <Label htmlFor="isActive">Status</Label>
+                    <div className="flex items-center space-x-2 pt-2">
+                      <Switch
+                        id="isActive"
+                        checked={formData.isActive}
+                        onCheckedChange={(checked) => handleInputChange("isActive", checked)}
+                      />
+                      <Label htmlFor="isActive" className="text-sm">
+                        {formData.isActive ? "Active" : "Inactive"}
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      resetForm()
+                      setIsDialogOpen2(false)
+                    }}
+                    disabled={isSubmitting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex items-center gap-2 bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 rounded-sm text-white cursor-pointer"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Updating...
+                      </>
+                    ) : (
+                      <>
+                        <Edit className="h-4 w-4 mr-2" />
+                        Update
+                      </>
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </ScrollArea>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={isDeleteDialogOpen}
+        onOpenChange={(open) => {
+          if (!isDeleting) {
+            setIsDeleteDialogOpen(open)
+            if (!open) Setdeleteid("")
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Confirm Delete!</DialogTitle>
+            <DialogDescription>Do you want delete it?</DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeleting}
+              onClick={() => {
+                setIsDeleteDialogOpen(false)
+                Setdeleteid("")
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={isDeleting}
+              onClick={() => handleDelete(deleteid)}
+              className="bg-red-500 text-white rounded-md"
+            >
+              {isDeleting ? <span className="loader"></span> : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -25,7 +25,16 @@ import {
   Check,
   X,
   FileText,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   getAllSupportTickets,
   getSupportTicketById,
@@ -522,7 +531,7 @@ export default function SupportHelpdeskPage() {
                   <th className="py-2 px-3">Priority</th>
                   <th className="py-2 px-3">Status</th>
                   <th className="py-2 px-3">Created</th>
-                  <th className="py-2 px-3 text-right">Action</th>
+                  <th className="py-2 px-3 text-right w-14">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
@@ -630,12 +639,34 @@ export default function SupportHelpdeskPage() {
 
                         {/* Action */}
                         <td className="py-3.5 px-4 text-right">
-                          <Button
-                            onClick={() => openTicketDrawer(ticket)}
-                            className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-slate-800 dark:hover:bg-slate-100 dark:hover:text-[#0F172A] text-white text-xs font-semibold px-3.5 py-1.5 h-8 rounded-xl shadow-sm border border-slate-800 dark:border-slate-600 hover:border-transparent dark:hover:border-transparent transition-all cursor-pointer"
-                          >
-                            Review & Reply
-                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                aria-label={`Actions for ticket ${ticket.ticketId || ticket._id.slice(-8).toUpperCase()}`}
+                                title="Actions"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                              >
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                            >
+                              <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                #{ticket.ticketId || ticket._id.slice(-8).toUpperCase()}
+                              </DropdownMenuLabel>
+                              <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                              <DropdownMenuItem
+                                onSelect={() => openTicketDrawer(ticket)}
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>Review &amp; Reply</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </td>
                       </tr>
                     );

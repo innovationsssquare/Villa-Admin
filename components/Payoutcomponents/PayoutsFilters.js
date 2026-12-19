@@ -45,7 +45,7 @@ const PayoutsFilters = ({ filters, onFilterChange, onReset }) => {
   const handleDateChange = (key, date) => {
     onFilterChange({
       ...filters,
-      [key]: date ? date.toISOString().split("T")[0] : undefined,
+      [key]: date ? format(date, "yyyy-MM-dd") : undefined,
       page: 1,
     });
   };

@@ -38,7 +38,16 @@ import {
   Tent,
   Trees,
   Hotel,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -1222,7 +1231,7 @@ export default function OwnerDetailsClient() {
                             <TableHead>Upload Date</TableHead>
                             <TableHead>File Size</TableHead>
                             <TableHead>Review Status</TableHead>
-                            <TableHead className="text-right pr-3">Actions</TableHead>
+                            <TableHead className="text-right pr-3 w-16">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1293,75 +1302,81 @@ export default function OwnerDetailsClient() {
 
                                   {/* Actions */}
                                   <TableCell className="text-right pr-3">
-                                    <div className="flex items-center justify-end gap-1">
-                                      {/* View Modal */}
-                                      <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-7 px-2 gap-1 text-xs rounded-md border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                                        onClick={() => setPreviewDoc(d)}
-                                      >
-                                        <Eye className="h-3 w-3" />
-                                        <span>View</span>
-                                      </Button>
-
-                                      {/* Download Link */}
-                                      {(() => {
-                                        const safeUrl = getSafeDocumentUrl(d.downloadUrl);
-                                        if (!safeUrl) return null;
-                                        return (
-                                          <a href={safeUrl} target="_blank" rel="noopener noreferrer">
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              className="h-7 px-2 rounded-md border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                                              title="Download Document"
+                                    {(() => {
+                                      const safeUrl = getSafeDocumentUrl(d.downloadUrl);
+                                      return (
+                                        <DropdownMenu>
+                                          <DropdownMenuTrigger asChild>
+                                            <button
+                                              type="button"
+                                              aria-label={`Actions for ${d.title || "document"}`}
+                                              title="Actions"
+                                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
                                             >
-                                              <Download className="h-3 w-3" />
-                                            </Button>
-                                          </a>
-                                        );
-                                      })()}
-
-                                      {/* Approve Button */}
-                                      <Button
-                                        size="sm"
-                                        className={cn(
-                                          "h-7 px-2.5 gap-1 text-xs font-medium rounded-md transition-colors cursor-pointer",
-                                          isApproved
-                                            ? "bg-emerald-600/90 text-white cursor-default hover:bg-emerald-600/90"
-                                            : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                                        )}
-                                        disabled={actionLoading[d._id] || isApproved}
-                                        onClick={() => handleApproveDoc(d)}
-                                      >
-                                        {actionLoading[d._id] === "approving" ? (
-                                          <Loader2 className="h-3 w-3 animate-spin" />
-                                        ) : (
-                                          <Check className="h-3 w-3" />
-                                        )}
-                                        <span>{isApproved ? "Approved" : "Approve"}</span>
-                                      </Button>
-
-                                      {/* Reject Button */}
-                                      <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className={cn(
-                                          "h-7 px-2 gap-1 text-xs font-medium rounded-md border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer",
-                                          isRejected && "bg-rose-50/70 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700"
-                                        )}
-                                        disabled={!!actionLoading[d._id]}
-                                        onClick={() => handleOpenRejectModal(d)}
-                                      >
-                                        {actionLoading[d._id] === "rejecting" ? (
-                                          <Loader2 className="h-3 w-3 animate-spin text-rose-600" />
-                                        ) : (
-                                          <X className="h-3 w-3 text-rose-600 dark:text-rose-400" />
-                                        )}
-                                        <span>{isRejected ? "Reason" : "Reject"}</span>
-                                      </Button>
-                                    </div>
+                                              {actionLoading[d._id] ? (
+                                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                              ) : (
+                                                <MoreVertical className="w-3.5 h-3.5" />
+                                              )}
+                                            </button>
+                                          </DropdownMenuTrigger>
+                                          <DropdownMenuContent
+                                            align="end"
+                                            className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                                          >
+                                            <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                              {d.title || "Document Actions"}
+                                            </DropdownMenuLabel>
+                                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                                            <DropdownMenuItem
+                                              onSelect={() => setPreviewDoc(d)}
+                                              className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                                            >
+                                              <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                              <span>View Document</span>
+                                            </DropdownMenuItem>
+                                            {safeUrl ? (
+                                              <DropdownMenuItem asChild className="cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800">
+                                                <a
+                                                  href={safeUrl}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200"
+                                                >
+                                                  <Download className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                                  <span>Download</span>
+                                                </a>
+                                              </DropdownMenuItem>
+                                            ) : null}
+                                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                                            <DropdownMenuItem
+                                              disabled={actionLoading[d._id] || isApproved}
+                                              onSelect={() => handleApproveDoc(d)}
+                                              className="cursor-pointer text-xs font-medium text-emerald-700 dark:text-emerald-400 focus:bg-slate-100 dark:focus:bg-slate-800 data-[disabled]:opacity-50 data-[disabled]:pointer-events-none"
+                                            >
+                                              {actionLoading[d._id] === "approving" ? (
+                                                <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
+                                              ) : (
+                                                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                              )}
+                                              <span>{isApproved ? "Approved" : "Approve"}</span>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                              disabled={!!actionLoading[d._id]}
+                                              onSelect={() => handleOpenRejectModal(d)}
+                                              className="cursor-pointer text-xs font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-950/40 data-[disabled]:opacity-50 data-[disabled]:pointer-events-none"
+                                            >
+                                              {actionLoading[d._id] === "rejecting" ? (
+                                                <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-600 dark:text-rose-400" />
+                                              ) : (
+                                                <X className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                                              )}
+                                              <span>{isRejected ? "Reason" : "Reject"}</span>
+                                            </DropdownMenuItem>
+                                          </DropdownMenuContent>
+                                        </DropdownMenu>
+                                      );
+                                    })()}
                                   </TableCell>
                                 </TableRow>
                               );
@@ -1388,8 +1403,20 @@ export default function OwnerDetailsClient() {
                           {singleowner?.bankDetails?.bankName || "Official Bank Account"}
                         </span>
                       </div>
-                      <Badge className="bg-emerald-600 text-white font-semibold text-[0.625rem] uppercase shrink-0">
-                        {hasBankDetails ? "Verified IFSC" : "Missing Info"}
+                      <Badge
+                        className={`text-white font-semibold text-[0.625rem] uppercase shrink-0 ${
+                          singleowner?.bankDetails?.isVerified
+                            ? "bg-emerald-600"
+                            : hasBankDetails
+                            ? "bg-amber-600"
+                            : "bg-slate-600"
+                        }`}
+                      >
+                        {singleowner?.bankDetails?.isVerified
+                          ? "Penny-Drop Verified"
+                          : hasBankDetails
+                          ? "Pending Verification"
+                          : "Missing Info"}
                       </Badge>
                     </div>
 
@@ -1678,22 +1705,29 @@ export default function OwnerDetailsClient() {
 
                 {/* Preview Viewport */}
                 <div className="flex-1 min-h-[55vh] max-h-[65vh] flex items-center justify-center overflow-auto bg-neutral-100/70 dark:bg-neutral-900/60 rounded-xl border border-neutral-200 dark:border-neutral-800 p-2 my-2">
-                  {previewDoc ? (
-                    previewDoc.downloadUrl?.match(/\.(jpeg|jpg|png|webp|avif)($|\?)/i) ||
-                    previewDoc.downloadUrl?.includes("/image/upload/") ? (
+                  {(() => {
+                    const safePreviewUrl = previewDoc ? getSafeDocumentUrl(previewDoc.downloadUrl) : null;
+                    if (!previewDoc || !safePreviewUrl) {
+                      return previewDoc ? (
+                        <p className="text-xs text-slate-500">Preview unavailable: unsafe or missing document URL.</p>
+                      ) : null;
+                    }
+                    return safePreviewUrl.match(/\.(jpeg|jpg|png|webp|avif)($|\?)/i) ||
+                      safePreviewUrl.includes("/image/upload/") ? (
                       <img
-                        src={previewDoc.downloadUrl}
+                        src={safePreviewUrl}
                         alt={previewDoc.title}
                         className="max-h-full max-w-full object-contain rounded-lg shadow-sm"
                       />
                     ) : (
                       <iframe
-                        src={previewDoc.downloadUrl}
+                        src={safePreviewUrl}
+                        sandbox="allow-same-origin"
                         className="h-full w-full rounded-lg border bg-white dark:bg-neutral-900"
                         title={previewDoc.title}
                       />
-                    )
-                  ) : null}
+                    );
+                  })()}
                 </div>
 
                 {/* In-Modal Action Toolbar */}
@@ -1721,6 +1755,7 @@ export default function OwnerDetailsClient() {
                     <Button
                       variant="outline"
                       size="sm"
+                      disabled={Boolean(actionLoading[previewDoc?._id])}
                       className="h-9 px-3 gap-1.5 rounded-xl border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                       onClick={() => {
                         handleOpenRejectModal(previewDoc);

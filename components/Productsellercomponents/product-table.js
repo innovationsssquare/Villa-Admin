@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ChevronDown, Pencil } from "lucide-react";
+import { ChevronDown, Pencil, MoreVertical, Eye } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -138,7 +146,7 @@ export default function ProductTable() {
                           PRICE ON DISPLAY
                         </TableHead>
                         <TableHead className="text-gray-500 dark:text-neutral-400">STATUS</TableHead>
-                        <TableHead className="text-gray-500 dark:text-neutral-400">ACTIONS</TableHead>
+                        <TableHead className="text-gray-500 dark:text-neutral-400 text-right w-14">ACTIONS</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -176,36 +184,53 @@ export default function ProductTable() {
                               {product?.Status}
                             </span>
                           </TableCell>
-                          <TableCell>
-                            <div className="flex space-x-2">
-                              {product?.Status === "Pending" ? (
-                                <Button
-                                  onClick={() =>
-                                    router.push(
-                                      `/product-seller/Viewproduct/${product?._id}`
-                                    )
-                                  }
-                                  variant="outline"
-                                  className=" cursor-pointer"
+                          <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label={`Actions for ${product?.Name || "product"}`}
+                                  title="Actions"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
                                 >
-                                  View Product
-                                </Button>
-                              ) : (
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  className="h-8 w-8"
-                                >
-                                  <Pencil className="h-4 w-4" />
-                                </Button>
-                              )}
-                              {/* <Button variant="outline" size="icon" className="h-8 w-8">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button variant="outline" size="icon" className="h-8 w-8">
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button> */}
-                            </div>
+                                  <MoreVertical className="w-3.5 h-3.5" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                              >
+                                <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                  {product?.Name || "Product Actions"}
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                                {product?.Status === "Pending" ? (
+                                  <DropdownMenuItem
+                                    onSelect={() =>
+                                      router.push(
+                                        `/product-seller/Viewproduct/${product?._id}`
+                                      )
+                                    }
+                                    className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                                  >
+                                    <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                    <span>View Product</span>
+                                  </DropdownMenuItem>
+                                ) : (
+                                  <DropdownMenuItem
+                                    onSelect={() =>
+                                      router.push(
+                                        `/product-seller/Viewproduct/${product?._id}`
+                                      )
+                                    }
+                                    className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                    <span>Edit Product</span>
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </TableCell>
                         </TableRow>
                       ))}

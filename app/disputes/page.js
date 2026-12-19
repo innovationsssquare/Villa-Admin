@@ -22,7 +22,16 @@ import {
   Check,
   X,
   Radio,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   getAllDisputes,
   getDisputeById,
@@ -42,6 +51,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { getSafeDocumentUrl } from "@/lib/urlUtils";
 import { useToast } from "@/components/ui/toast-provider";
 import { subscribeAdminEvents } from "@/lib/Socket/socketClient";
 
@@ -143,7 +153,7 @@ export default function DisputesPage() {
   const openDisputeDetails = async (dispute) => {
     setSelectedDispute(dispute);
     setDetailModalOpen(true);
-    setResolutionAction("REFUNDED");
+    setResolutionAction("RESOLVED_PAYOUT_OWNER");
     setAmountRefunded((dispute.disputedAmount || 0).toString());
     setAmountPaidToOwner("0");
     setResolutionSummary("");
@@ -183,7 +193,9 @@ export default function DisputesPage() {
           variant: "success",
         });
         setNewNote("");
-        setSelectedDispute(res.data);
+        setSelectedDispute((prev) =>
+          prev ? { ...prev, adminNotes: Array.isArray(res.data) ? res.data : prev.adminNotes } : prev
+        );
         loadDisputes();
       }
     } catch (err) {
@@ -446,10 +458,12 @@ export default function DisputesPage() {
               >
                 <option value="ALL">All Statuses</option>
                 <option value="OPEN">Open</option>
-                <option value="INVESTIGATING">Investigating</option>
-                <option value="ESCALATED">Escalated</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="REJECTED">Dismissed</option>
+                <option value="UNDER_INVESTIGATION">Under Investigation</option>
+                <option value="AWAITING_EVIDENCE">Awaiting Evidence</option>
+                <option value="RESOLVED_REFUND_CUSTOMER">Refunded Customer</option>
+                <option value="RESOLVED_PAYOUT_OWNER">Paid to Host</option>
+                <option value="RESOLVED_SPLIT">Split Resolution</option>
+                <option value="DISMISSED">Dismissed</option>
               </select>
             </div>
 
@@ -482,7 +496,7 @@ export default function DisputesPage() {
                   <th className="py-2 px-3">Claimed Amount</th>
                   <th className="py-2 px-3">Priority</th>
                   <th className="py-2 px-3">Status</th>
-                  <th className="py-2 px-3 text-right">Arbitration</th>
+                  <th className="py-2 px-3 text-right w-14">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
@@ -546,9 +560,9 @@ export default function DisputesPage() {
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                             dsp.status === "OPEN"
                               ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60"
-                              : dsp.status === "INVESTIGATING"
+                              : dsp.status === "UNDER_INVESTIGATION" || dsp.status === "AWAITING_EVIDENCE"
                               ? "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60"
-                              : dsp.status === "ESCALATED"
+                              : dsp.status === "RESOLVED_REFUND_CUSTOMER"
                               ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60"
                               : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60"
                           }`}
@@ -557,12 +571,34 @@ export default function DisputesPage() {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-right">
-                        <Button
-                          onClick={() => openDisputeDetails(dsp)}
-                          className="bg-neutral-900 dark:bg-neutral-800 hover:bg-neutral-800 dark:hover:bg-neutral-700 text-white text-xs font-semibold px-3 py-1.5 h-8 rounded-xl transition-all cursor-pointer"
-                        >
-                          Review & Resolve
-                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`Actions for dispute ${dsp.disputeId || dsp._id}`}
+                              title="Actions"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                          >
+                            <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                              {dsp.disputeId || "Dispute Actions"}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                            <DropdownMenuItem
+                              onSelect={() => openDisputeDetails(dsp)}
+                              className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                            >
+                              <Scale className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                              <span>Review &amp; Resolve</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </td>
                     </tr>
                   ))
@@ -698,24 +734,28 @@ export default function DisputesPage() {
                       Attached Evidence Gallery ({selectedDispute.evidence.length})
                     </span>
                     <div className="grid grid-cols-3 gap-2">
-                      {selectedDispute.evidence.map((ev, idx) => (
-                        <a
-                          key={idx}
-                          href={ev.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="group relative rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 aspect-video block"
-                        >
-                          <img
-                            src={ev.url}
-                            alt={ev.caption || "Evidence"}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-semibold">
-                            Inspect
-                          </div>
-                        </a>
-                      ))}
+                      {selectedDispute.evidence.map((ev, idx) => {
+                        const safeEvUrl = getSafeDocumentUrl(ev?.url);
+                        if (!safeEvUrl) return null;
+                        return (
+                          <a
+                            key={idx}
+                            href={safeEvUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group relative rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 aspect-video block"
+                          >
+                            <img
+                              src={safeEvUrl}
+                              alt={ev.caption || "Evidence"}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-semibold">
+                              Inspect
+                            </div>
+                          </a>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

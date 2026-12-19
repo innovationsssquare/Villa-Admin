@@ -36,9 +36,15 @@ const initialDocuments = [
   },
 ];
 
-export default function DocumentApprovalPage({data}) {
-  console.log(data)
-  const [open, setOpen] = useState(false);
+export default function DocumentApprovalPage({
+  data,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  hideTrigger = false,
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = controlledOnOpenChange || setInternalOpen;
   const [documents, setDocuments] = useState(initialDocuments);
 
   const handleApproveDocument = (documentId) => {
@@ -65,16 +71,18 @@ export default function DocumentApprovalPage({data}) {
   };
 
   return (
-    <div className="container flex items-center justify-center">
-      <Button variant={"outline"} onClick={() => setOpen(true)}>
-        <span href="#" className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium">
-          View Details
-        </span>{" "}
-      </Button>
+    <div className={hideTrigger ? undefined : "container flex items-center justify-center"}>
+      {!hideTrigger && (
+        <Button variant={"outline"} onClick={() => setOpen(true)}>
+          <span href="#" className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium">
+            View Details
+          </span>{" "}
+        </Button>
+      )}
 
       <DocumentApprovalDialog
-        businessName="Business Name"
-        status="pending"
+        businessName={data?.BussinessName || "Business Name"}
+        status={data?.isCompanyVerified || "pending"}
         progress={{
           current: documents.filter((d) => d.status === "approved").length,
           total: documents.length,

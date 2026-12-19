@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   WalletCards,
   Search,
@@ -20,7 +20,16 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   getAdminPendingHosts,
   adminExecutePayout,
@@ -95,7 +104,10 @@ export default function HostPayoutsPage() {
   const [payoutMode, setPayoutMode] = useState("IMPS");
   const [narration, setNarration] = useState("");
   const [adminNotes, setAdminNotes] = useState("");
+  const [allowEarlyPendingPayout, setAllowEarlyPendingPayout] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const settlingRef = useRef(false);
+  const submittingRef = useRef(false);
 
   const { addToast } = useToast();
 
@@ -103,11 +115,14 @@ export default function HostPayoutsPage() {
     try {
       setBalanceLoading(true);
       const res = await getAdminRazorpayXBalance();
-      if (res?.success) {
+      if (res?.success && typeof res.balance === "number") {
         setRazorpayBalance(res.balance);
+      } else {
+        setRazorpayBalance(null);
       }
     } catch (err) {
       console.warn("Failed to load RazorpayX balance:", err);
+      setRazorpayBalance(null);
     } finally {
       setBalanceLoading(false);
     }
@@ -148,6 +163,8 @@ export default function HostPayoutsPage() {
   };
 
   const handleRunAutoSettlement = async () => {
+    if (settlingRef.current || settling) return;
+    settlingRef.current = true;
     try {
       setSettling(true);
       const res = await triggerAutoSettlement();
@@ -174,6 +191,7 @@ export default function HostPayoutsPage() {
         variant: "destructive",
       });
     } finally {
+      settlingRef.current = false;
       setSettling(false);
     }
   };
@@ -200,21 +218,34 @@ export default function HostPayoutsPage() {
   const paginatedLedger = ledger.slice((ledgerPage - 1) * ledgerLimit, ledgerPage * ledgerLimit);
   const totalLedgerPages = Math.max(1, Math.ceil(ledger.length / ledgerLimit));
 
-  const openPayoutModal = (host) => {
+  const openPayoutModal = (host, initialType = "direct") => {
     setSelectedHost(host);
-    const rawDisbursable = typeof host.disbursableBalance === "number" ? host.disbursableBalance : (host.pendingBalance || 0);
-    const disbursable = Math.round(rawDisbursable);
-    setPayoutAmount(disbursable > 0 ? disbursable.toString() : "0");
+    const rawDisbursable =
+      typeof host.disbursableBalance === "number"
+        ? host.disbursableBalance
+        : Math.max(0, (host.pendingBalance || 0) - (host.disputedHold || 0));
+    const disbursable = Math.floor(rawDisbursable);
+    const rawEligible =
+      typeof host.eligibleBalance === "number"
+        ? host.eligibleBalance
+        : Math.max(0, disbursable - (host.preCheckoutPendingBalance || 0));
+    const eligible = Math.floor(rawEligible);
+    const hasVerifiedBank = Boolean(
+      host.bankDetails?.isVerified && (host.bankDetails?.accountNumber || host.bankDetails?.upiId)
+    );
+    const defaultAmt = eligible > 0 ? eligible : disbursable;
+    setPayoutAmount(defaultAmt > 0 ? defaultAmt.toString() : "0");
+    setAllowEarlyPendingPayout(false);
     setNarration(`Host Settlement - ${host.name?.slice(0, 15) || "Host"}`);
     setAdminNotes("");
     setPayoutMode("IMPS");
-    setDisbursementType("direct");
+    setDisbursementType(initialType === "link" || !hasVerifiedBank ? "link" : "direct");
     setIsModalOpen(true);
   };
 
   const handleExecutePayout = async (e) => {
     e.preventDefault();
-    if (!selectedHost) return;
+    if (!selectedHost || submittingRef.current || submitting) return;
 
     const amt = Math.round(Number(payoutAmount));
     if (!amt || amt <= 0) {
@@ -229,7 +260,14 @@ export default function HostPayoutsPage() {
     const rawDisbursable = typeof selectedHost.disbursableBalance === "number"
       ? selectedHost.disbursableBalance
       : Math.max(0, (selectedHost.pendingBalance || 0) - (selectedHost.disputedHold || 0));
-    const disbursable = Math.round(rawDisbursable);
+    const disbursable = Math.floor(rawDisbursable);
+    const preCheckoutPending = Math.floor(selectedHost.preCheckoutPendingBalance || 0);
+    const eligible = Math.floor(
+      typeof selectedHost.eligibleBalance === "number"
+        ? selectedHost.eligibleBalance
+        : Math.max(0, disbursable - preCheckoutPending)
+    );
+    const effectiveLimit = allowEarlyPendingPayout ? disbursable : eligible;
 
     if (disbursable <= 0) {
       if ((selectedHost.pendingBalance || 0) <= 0) {
@@ -241,22 +279,39 @@ export default function HostPayoutsPage() {
       } else {
         addToast({
           title: "Disbursement Blocked by Dispute",
-          description: `All pending funds (₹${Math.round(selectedHost.pendingBalance || 0).toLocaleString()}) are currently frozen on hold due to active guest disputes.`,
+          description: `All pending funds (₹${Math.round(selectedHost.pendingBalance || 0).toLocaleString("en-IN")}) are currently frozen on hold due to active guest disputes.`,
           variant: "destructive",
         });
       }
       return;
     }
 
-    if (amt > disbursable) {
+    if (amt > effectiveLimit) {
       addToast({
-        title: "Amount Exceeds Disbursable Balance",
-        description: `Cannot disburse ₹${amt.toLocaleString()}. Maximum allowable disbursement backed by verified bookings is ₹${disbursable.toLocaleString()}${selectedHost.disputedHold > 0 ? ` (₹${Math.round(selectedHost.disputedHold).toLocaleString()} frozen in dispute)` : ""}.`,
+        title: allowEarlyPendingPayout ? "Amount Exceeds Disbursable Balance" : "Pre-Checkout Early Payout Opt-In Required",
+        description: allowEarlyPendingPayout
+          ? `Cannot disburse ₹${amt.toLocaleString("en-IN")}. Maximum allowable disbursement backed by non-disputed bookings is ₹${disbursable.toLocaleString("en-IN")}${selectedHost.disputedHold > 0 ? ` (₹${Math.round(selectedHost.disputedHold).toLocaleString("en-IN")} frozen in dispute)` : ""}.`
+          : `Only ₹${eligible.toLocaleString("en-IN")} is post-checkout eligible. Enable "Allow early payout of pre-checkout pending bookings" to include ₹${preCheckoutPending.toLocaleString("en-IN")} in pending stays.`,
         variant: "destructive",
       });
       return;
     }
 
+    if (
+      disbursementType === "direct" &&
+      typeof razorpayBalance === "number" &&
+      amt > razorpayBalance
+    ) {
+      addToast({
+        title: "Insufficient RazorpayX Balance",
+        description: `Requested ₹${amt.toLocaleString("en-IN")} exceeds live RazorpayX balance (₹${razorpayBalance.toLocaleString("en-IN")}). Top up your RazorpayX account first or switch mode.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    submittingRef.current = true;
+    let toastId = null;
     try {
       setSubmitting(true);
       if (disbursementType === "link") {
@@ -266,6 +321,7 @@ export default function HostPayoutsPage() {
           description: narration || `Host Settlement - ${selectedHost.name}`,
           sendSms: true,
           sendEmail: true,
+          allowEarlyPendingPayout: Boolean(allowEarlyPendingPayout && amt > eligible),
         });
 
         if (res?.success) {
@@ -275,6 +331,7 @@ export default function HostPayoutsPage() {
             variant: "success",
           });
           setIsModalOpen(false);
+          setSelectedHost(null);
           loadHostsData();
         } else {
           addToast({
@@ -284,7 +341,7 @@ export default function HostPayoutsPage() {
           });
         }
       } else {
-        const toastId = toast.loading(`Processing transfer of ₹${amt.toLocaleString()}...`, {
+        toastId = toast.loading(`Processing transfer of ₹${amt.toLocaleString("en-IN")}...`, {
           description: `Disbursing to ${selectedHost.name} via RazorpayX...`,
         });
 
@@ -294,41 +351,40 @@ export default function HostPayoutsPage() {
           mode: payoutMode,
           narration,
           adminNotes,
+          allowEarlyPendingPayout: Boolean(allowEarlyPendingPayout && amt > eligible),
         });
 
         if (res?.success) {
-          const utr = res.data?.utr || res.data?.payoutId;
-          toast.success("Payout Disbursed Successfully! 🎉", {
+          const ref = res.data?.utr || res.data?.payoutId || "Pending";
+          const isCompleted = res.data?.status === "completed";
+          toast.success(isCompleted ? "Payout Disbursed Successfully" : "Payout Initiated (Processing)", {
             id: toastId,
-            description: `₹${amt.toLocaleString()} transferred to ${selectedHost.name} (UTR: ${utr})`,
+            description: isCompleted
+              ? `₹${amt.toLocaleString("en-IN")} credited to ${selectedHost.name} (UTR: ${ref})`
+              : `₹${amt.toLocaleString("en-IN")} queued/processing for ${selectedHost.name} (Ref: ${ref})`,
             duration: 6000,
           });
-          addToast({
-            title: "Payout Disbursed Successfully",
-            description: `Disbursed ₹${amt.toLocaleString()} to ${selectedHost.name}. Ref / UTR: ${utr}`,
-            variant: "success",
-          });
           setIsModalOpen(false);
+          setSelectedHost(null);
           loadHostsData();
         } else {
           toast.error(res?.message || "Failed to process RazorpayX transfer.", {
             id: toastId,
           });
-          addToast({
-            title: "Disbursement Failed",
-            description: res?.message || "Failed to process RazorpayX transfer.",
-            variant: "destructive",
-          });
         }
       }
     } catch (err) {
-      toast.error(err.message || "Disbursement Error");
-      addToast({
-        title: "Disbursement Error",
-        description: err.message,
-        variant: "destructive",
-      });
+      if (toastId) {
+        toast.error(err.message || "Disbursement Error", { id: toastId });
+      } else {
+        addToast({
+          title: "Disbursement Error",
+          description: err.message,
+          variant: "destructive",
+        });
+      }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -411,15 +467,27 @@ export default function HostPayoutsPage() {
               <span className="text-[0.625rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 RazorpayX Bal
               </span>
-              <span className="text-[0.625rem] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
-                Live
+              <span className={`text-[0.625rem] px-1.5 py-0.5 rounded font-semibold ${
+                typeof razorpayBalance === "number"
+                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+              }`}>
+                {typeof razorpayBalance === "number" ? "Live" : "Unavailable"}
               </span>
             </div>
             <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight block tabular-nums">
               {balanceLoading ? (
                 <span className="text-xs font-normal text-slate-400">Fetching...</span>
+              ) : typeof razorpayBalance === "number" ? (
+                formatCurrency(razorpayBalance)
               ) : (
-                formatCurrency(razorpayBalance ?? 98626.16)
+                <button
+                  type="button"
+                  onClick={loadBalanceData}
+                  className="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                >
+                  Retry balance
+                </button>
               )}
             </span>
             <span className="text-[0.625rem] text-slate-400 dark:text-slate-500 mt-0.5 block truncate">
@@ -521,6 +589,7 @@ export default function HostPayoutsPage() {
                   <option value="all">All Hosts</option>
                   <option value="ready">Ready for Payout</option>
                   <option value="unverified">Unverified Bank Details</option>
+                  <option value="dispute_held">Held by Dispute</option>
                   <option value="settled">Settled / Zero Balance</option>
                 </select>
               </div>
@@ -538,7 +607,7 @@ export default function HostPayoutsPage() {
                       <th className="py-3.5 px-4">Gross Balance</th>
                       <th className="py-3.5 px-4">Dispute Hold</th>
                       <th className="py-3.5 px-4">Net Disbursable</th>
-                      <th className="py-3.5 px-4 text-right">Disbursement</th>
+                      <th className="py-3.5 px-4 text-right w-14">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
@@ -610,6 +679,11 @@ export default function HostPayoutsPage() {
                                 {host.pendingCount} booking{host.pendingCount > 1 ? "s" : ""}
                               </div>
                             )}
+                            {(host.failedCount || 0) > 0 && (
+                              <div className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
+                                {host.failedCount} failed (reset in Revenue)
+                              </div>
+                            )}
                           </td>
                           <td className="py-3.5 px-4">
                             {(host.disputedHold || 0) > 0 ? (
@@ -628,24 +702,87 @@ export default function HostPayoutsPage() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="font-black text-sm text-emerald-600 dark:text-emerald-400">
-                              {formatCurrency(host.disbursableBalance ?? host.pendingBalance)}
+                              {formatCurrency(host.eligibleBalance ?? host.disbursableBalance ?? host.pendingBalance)}
                             </span>
                             <div className="text-[10px] text-neutral-400 dark:text-neutral-500">
-                              Max allowable
+                              Eligible (post-checkout)
                             </div>
+                            {(host.preCheckoutPendingBalance || 0) > 0 && (
+                              <div className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">
+                                +{formatCurrency(host.preCheckoutPendingBalance)} pre-checkout
+                              </div>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 text-right">
-                            <Button
-                              onClick={() => openPayoutModal(host)}
-                              disabled={
-                                (!host.bankDetails?.accountNumber && !host.bankDetails?.upiId) ||
-                                (host.disbursableBalance ?? host.pendingBalance) <= 0
-                              }
-                              className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white text-xs font-semibold px-3.5 py-1.5 h-8 rounded-xl shadow-sm shadow-slate-900/15 transition-all cursor-pointer disabled:opacity-40"
-                            >
-                              <Send className="w-3 h-3 mr-1.5" />
-                              Disburse
-                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label={`Actions for ${host.name || "host"}`}
+                                  title="Actions"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                                >
+                                  <MoreVertical className="w-3.5 h-3.5" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                              >
+                                <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                  {host.name || "Host Actions"}
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                                {(() => {
+                                  const hostDisbursable =
+                                    typeof host.disbursableBalance === "number"
+                                      ? host.disbursableBalance
+                                      : Math.max(0, (host.pendingBalance || 0) - (host.disputedHold || 0));
+                                  const hasBankInfo = Boolean(
+                                    host.bankDetails?.accountNumber || host.bankDetails?.upiId
+                                  );
+                                  const isBankVerified = Boolean(host.bankDetails?.isVerified);
+                                  const directDisabled = !hasBankInfo || !isBankVerified || hostDisbursable <= 0;
+                                  const linkDisabled = hostDisbursable <= 0;
+                                  const reason =
+                                    hostDisbursable <= 0
+                                      ? (host.pendingBalance || 0) > 0 && (host.disputedHold || 0) > 0
+                                        ? "Blocked: Dispute hold"
+                                        : "No pending balance"
+                                      : !hasBankInfo
+                                      ? "No bank/UPI (use Payout Link)"
+                                      : !isBankVerified
+                                      ? "Bank unverified (use Payout Link)"
+                                      : null;
+
+                                  return (
+                                    <>
+                                      <DropdownMenuItem
+                                        disabled={directDisabled}
+                                        onSelect={() => openPayoutModal(host, "direct")}
+                                        className="cursor-pointer text-xs font-medium text-emerald-700 dark:text-emerald-400 focus:bg-slate-100 dark:focus:bg-slate-800 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none"
+                                      >
+                                        <Send className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                        <span>Disburse Payout</span>
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        disabled={linkDisabled}
+                                        onSelect={() => openPayoutModal(host, "link")}
+                                        className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none"
+                                      >
+                                        <LinkIcon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                        <span>Send Payout Link</span>
+                                      </DropdownMenuItem>
+                                      {reason && (
+                                        <div className="px-2 py-1 text-[0.625rem] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700 mt-1">
+                                          {reason}
+                                        </div>
+                                      )}
+                                    </>
+                                  );
+                                })()}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </td>
                         </tr>
                       ))
@@ -760,7 +897,7 @@ export default function HostPayoutsPage() {
                       </tr>
                     ) : (
                       paginatedLedger.map((txn, idx) => (
-                        <tr key={idx} className="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/30 transition-colors">
+                        <tr key={`${txn.payoutDocId || "p"}-${txn.transactionId || "t"}-${idx}`} className="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/30 transition-colors">
                           <td className="py-3.5 px-4 font-mono font-bold text-[#1E293B] dark:text-slate-200">
                             {txn.transactionId}
                           </td>
@@ -846,7 +983,18 @@ export default function HostPayoutsPage() {
         )}
 
         {/* PAYOUT EXECUTION MODAL */}
-        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <Dialog
+          open={isModalOpen}
+          onOpenChange={(open) => {
+            if (!submitting) {
+              setIsModalOpen(open);
+              if (!open) {
+                setSelectedHost(null);
+                setAllowEarlyPendingPayout(false);
+              }
+            }
+          }}
+        >
           <DialogContent className="max-w-[96vw] sm:max-w-3xl md:max-w-4xl lg:max-w-5xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-2xl rounded-2xl">
             {/* Header */}
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-slate-900/40 pr-12">
@@ -874,9 +1022,17 @@ export default function HostPayoutsPage() {
               const rawDisbursable = typeof selectedHost.disbursableBalance === "number"
                 ? selectedHost.disbursableBalance
                 : Math.max(0, (selectedHost.pendingBalance || 0) - (selectedHost.disputedHold || 0));
-              const disbursable = Math.round(rawDisbursable);
+              const disbursable = Math.floor(rawDisbursable);
+              const preCheckoutPending = Math.floor(selectedHost.preCheckoutPendingBalance || 0);
+              const eligible = Math.floor(
+                typeof selectedHost.eligibleBalance === "number"
+                  ? selectedHost.eligibleBalance
+                  : Math.max(0, disbursable - preCheckoutPending)
+              );
+              const effectiveMax = allowEarlyPendingPayout ? disbursable : eligible;
               const numAmt = Math.round(Number(payoutAmount || 0));
-              const isAmountExceeded = numAmt > disbursable;
+              const isAmountExceeded = numAmt > effectiveMax;
+              const needsEarlyOverride = numAmt > eligible && preCheckoutPending > 0 && !allowEarlyPendingPayout;
               const isDisburseDisabled = submitting || disbursable <= 0 || numAmt <= 0 || isAmountExceeded;
 
               return (
@@ -911,28 +1067,44 @@ export default function HostPayoutsPage() {
                           <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                                Net Disbursable Balance
+                                {allowEarlyPendingPayout ? "Net Allowable (incl. Early)" : "Post-Checkout Eligible Balance"}
                               </span>
                               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
-                                Verified
+                                {allowEarlyPendingPayout ? "Early Override" : "Verified"}
                               </span>
                             </div>
                             <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
-                              {formatCurrency(disbursable)}
+                              {formatCurrency(effectiveMax)}
                             </div>
                             <p className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5">
-                              Available for immediate on-demand settlement
+                              {preCheckoutPending > 0 && !allowEarlyPendingPayout
+                                ? `Plus ${formatCurrency(preCheckoutPending)} pre-checkout pending (opt-in required)`
+                                : "Available for immediate on-demand settlement"}
                             </p>
                           </div>
 
                           {/* Financial Breakdown Table */}
                           <div className="space-y-1.5 pt-1 text-xs">
                             <div className="flex justify-between items-center text-neutral-600 dark:text-neutral-400">
-                              <span>Gross Completed Stays:</span>
+                              <span>Gross Pending Stays:</span>
                               <span className="font-semibold text-neutral-900 dark:text-neutral-200">
                                 {formatCurrency(Math.round(selectedHost.pendingBalance || 0))}
                               </span>
                             </div>
+                            <div className="flex justify-between items-center text-neutral-600 dark:text-neutral-400">
+                              <span>Eligible (Post-Checkout):</span>
+                              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                {formatCurrency(eligible)}
+                              </span>
+                            </div>
+                            {preCheckoutPending > 0 && (
+                              <div className="flex justify-between items-center text-neutral-600 dark:text-neutral-400">
+                                <span>Pre-Checkout Pending:</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">
+                                  {formatCurrency(preCheckoutPending)}
+                                </span>
+                              </div>
+                            )}
                             <div className="flex justify-between items-center text-neutral-600 dark:text-neutral-400">
                               <span>Dispute Frozen Hold:</span>
                               <span className={`font-semibold ${(selectedHost.disputedHold || 0) > 0 ? "text-rose-600 dark:text-rose-400" : "text-neutral-500"}`}>
@@ -940,9 +1112,9 @@ export default function HostPayoutsPage() {
                               </span>
                             </div>
                             <div className="border-t border-neutral-200 dark:border-neutral-800 pt-1.5 flex justify-between items-center font-bold text-neutral-900 dark:text-white">
-                              <span>Net Allowable Payout:</span>
+                              <span>Net Allowable ({allowEarlyPendingPayout ? "incl. Early" : "Eligible"}):</span>
                               <span className="text-emerald-600 dark:text-emerald-400 font-black">
-                                {formatCurrency(disbursable)}
+                                {formatCurrency(effectiveMax)}
                               </span>
                             </div>
                           </div>
@@ -1029,22 +1201,22 @@ export default function HostPayoutsPage() {
                             <label className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
                               Disbursement Amount (₹ - Round Figure)
                             </label>
-                            {disbursable > 0 && (
+                            {effectiveMax > 0 && (
                               <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => setPayoutAmount(String(disbursable))}
+                                  onClick={() => setPayoutAmount(String(effectiveMax))}
                                   className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                                 >
-                                  Full (₹{disbursable.toLocaleString()})
+                                  Full (₹{effectiveMax.toLocaleString()})
                                 </button>
-                                {disbursable >= 200 && (
+                                {effectiveMax >= 200 && (
                                   <button
                                     type="button"
-                                    onClick={() => setPayoutAmount(String(Math.round(disbursable / 2)))}
+                                    onClick={() => setPayoutAmount(String(Math.round(effectiveMax / 2)))}
                                     className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
                                   >
-                                    50% (₹{Math.round(disbursable / 2).toLocaleString()})
+                                    50% (₹{Math.round(effectiveMax / 2).toLocaleString()})
                                   </button>
                                 )}
                               </div>
@@ -1072,22 +1244,50 @@ export default function HostPayoutsPage() {
                               className={`pl-8 h-11 font-bold text-base bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white ${
                                 isAmountExceeded ? "border-rose-500 focus-visible:ring-rose-500 text-rose-600" : ""
                               }`}
-                              max={disbursable}
+                              max={effectiveMax}
                               min={1}
                               disabled={disbursable <= 0}
                               required
                             />
                           </div>
 
-                          {isAmountExceeded ? (
+                          {needsEarlyOverride ? (
+                            <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                              Only {formatCurrency(eligible)} is post-checkout eligible. Check the early pre-checkout override below to disburse {formatCurrency(numAmt)}.
+                            </p>
+                          ) : isAmountExceeded ? (
                             <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-1">
                               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                              Amount exceeds allowable limit of {formatCurrency(disbursable)}. Random/arbitrary payouts are blocked.
+                              Amount exceeds allowable limit of {formatCurrency(effectiveMax)}. Random/arbitrary payouts are blocked.
                             </p>
                           ) : (
                             <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                              Maximum allowable round-figure disbursement backed by verified bookings is <strong className="text-neutral-800 dark:text-neutral-200">{formatCurrency(disbursable)}</strong>.
+                              Maximum allowable round-figure disbursement ({allowEarlyPendingPayout ? "incl. pre-checkout override" : "post-checkout eligible"}) is <strong className="text-neutral-800 dark:text-neutral-200">{formatCurrency(effectiveMax)}</strong>.
                             </p>
+                          )}
+
+                          {preCheckoutPending > 0 && (
+                            <label className="mt-2 flex items-start gap-2.5 p-2.5 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={allowEarlyPendingPayout}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setAllowEarlyPendingPayout(checked);
+                                  if (!checked && numAmt > eligible) {
+                                    setPayoutAmount(eligible > 0 ? String(eligible) : "0");
+                                  } else if (checked && eligible === 0 && numAmt <= 0) {
+                                    setPayoutAmount(String(disbursable));
+                                  }
+                                }}
+                                className="mt-0.5 h-4 w-4 accent-amber-600 rounded cursor-pointer"
+                              />
+                              <span className="text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
+                                <strong className="font-semibold">Allow early payout of pre-checkout pending bookings</strong>{" "}
+                                (includes up to {formatCurrency(preCheckoutPending)} from stays that have not finished checkout hold period yet).
+                              </span>
+                            </label>
                           )}
                         </div>
 

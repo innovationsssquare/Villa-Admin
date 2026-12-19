@@ -19,7 +19,15 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
+  RotateCcw,
+  ExternalLink,
 } from "lucide-react";
+
+const extractSafePayoutLink = (remarks = "") => {
+  if (typeof remarks !== "string") return null;
+  const match = remarks.match(/https:\/\/rzp\.io\/[A-Za-z0-9_-]+/);
+  return match ? match[0] : null;
+};
 
 const formatCurrency = (amount, currency = "INR") => {
   return new Intl.NumberFormat("en-IN", {
@@ -29,7 +37,7 @@ const formatCurrency = (amount, currency = "INR") => {
   }).format(amount || 0);
 };
 
-const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout }) => {
+const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetFailedPayout }) => {
   if (!payout) return null;
 
   const financials = payout?.financials || {};
@@ -358,62 +366,101 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout }) => {
             </div>
           </div>
 
-          {/* Completed Transaction Details if available */}
+          {/* Transaction Details */}
           {payout?.payoutTransactions && payout.payoutTransactions.length > 0 && (
-            <div className="bg-success/10 border border-success/30 rounded-lg p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-success" />
-                  <span className="text-sm font-semibold text-foreground">
-                    Payout Disbursement Transaction
-                  </span>
-                </div>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-success/20 text-success font-semibold uppercase">
-                  {payout.payoutTransactions[0]?.status || "Completed"}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="text-xs text-muted-foreground">UTR / Transaction ID</p>
-                  <p className="font-mono text-xs font-semibold text-foreground mt-0.5">
-                    {payout.payoutTransactions[0]?.transactionId || "N/A"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Payment Method</p>
-                  <p className="text-xs font-medium text-foreground capitalize mt-0.5">
-                    {payout.payoutTransactions[0]?.paymentMethod?.replace("_", " ") || "Bank Transfer"}
-                  </p>
-                </div>
-                {payout.payoutTransactions[0]?.transactionDate && (
-                  <div>
-                    <p className="text-xs text-muted-foreground">Disbursed At</p>
-                    <p className="text-xs font-medium text-foreground mt-0.5">
-                      {format(new Date(payout.payoutTransactions[0].transactionDate), "dd MMM yyyy, hh:mm a")}
-                    </p>
+            <div className="space-y-2.5">
+              {payout.payoutTransactions.map((txn, idx) => (
+                <div
+                  key={`${txn.razorpayPayoutId || txn.transactionId || "txn"}-${idx}`}
+                  className="bg-slate-50 dark:bg-[#0F172A]/60 border border-slate-200 dark:border-slate-700 rounded-lg p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-xs font-semibold text-foreground">
+                        Payout Transaction #{idx + 1} — ₹{Number(txn.amount || 0).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-foreground font-semibold uppercase">
+                      {txn.status || "processing"}
+                    </span>
                   </div>
-                )}
-                {payout.payoutTransactions[0]?.remarks && (
-                  <div>
-                    <p className="text-xs text-muted-foreground">Remarks</p>
-                    <p className="text-xs font-medium text-foreground mt-0.5">
-                      {payout.payoutTransactions[0].remarks}
-                    </p>
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="text-xs text-muted-foreground">UTR / Transaction ID</p>
+                      <p className="font-mono text-xs font-semibold text-foreground mt-0.5 break-all">
+                        {txn.utr || txn.transactionId || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Payment Method</p>
+                      <p className="text-xs font-medium text-foreground capitalize mt-0.5">
+                        {txn.paymentMethod?.replace("_", " ") || "Bank Transfer"}
+                      </p>
+                    </div>
+                    {txn.transactionDate && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Disbursed At</p>
+                        <p className="text-xs font-medium text-foreground mt-0.5">
+                          {format(new Date(txn.transactionDate), "dd MMM yyyy, hh:mm a")}
+                        </p>
+                      </div>
+                    )}
+                    {txn.remarks && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Remarks</p>
+                        <p className="text-xs font-medium text-foreground mt-0.5 break-words">
+                          {txn.remarks}
+                        </p>
+                        {extractSafePayoutLink(txn.remarks) && (
+                          <a
+                            href={extractSafePayoutLink(txn.remarks)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 mt-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            Open Payout Link
+                          </a>
+                        )}
+                      </div>
+                    )}
+                    {txn.failureReason && (
+                      <div className="col-span-2">
+                        <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                          Failure Reason: {txn.failureReason}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </div>
+              ))}
             </div>
           )}
 
           {/* Action Button */}
-          {payout?.payoutStatus === "pending" && (
+          {["pending", "eligible"].includes(payout?.payoutStatus) && (
             <div className="pt-4">
               <Button
                 onClick={() => onRequestPayout && onRequestPayout(payout)}
                 className="w-full bg-success hover:bg-success/90 text-success-foreground"
               >
                 <Send className="h-4 w-4 mr-2" />
-                Request Payout via Razorpay
+                {payout?.payoutStatus === "pending"
+                  ? "Early Payout via RazorpayX (Requires Override)"
+                  : "Request Payout via Razorpay"}
+              </Button>
+            </div>
+          )}
+          {payout?.payoutStatus === "failed" && onResetFailedPayout && (
+            <div className="pt-4">
+              <Button
+                variant="outline"
+                onClick={() => onResetFailedPayout(payout)}
+                className="w-full border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40"
+              >
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Reset Failed Payout for Retry
               </Button>
             </div>
           )}

@@ -16,9 +16,19 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchAllSellars } from "@/lib/Redux/Slices/sellarSlice";
 import { useRouter } from "next/navigation";
 import DocumentApprovalPage from "../Productsellercomponents/document-approval";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MoreVertical, ExternalLink, FileCheck2 } from "lucide-react";
 
 export default function SellerApplicationsTable() {
   const [activeTab, setActiveTab] = useState("seller");
+  const [selectedApprovalApp, setSelectedApprovalApp] = useState(null);
   const dispatch = useDispatch();
   const { data, loading, error } = useSelector((state) => state.sellar);
   const router = useRouter();
@@ -91,7 +101,7 @@ export default function SellerApplicationsTable() {
                     <TableHead className="text-[#9C9C9C] dark:text-neutral-400 text-sm font-medium">
                       STATUS
                     </TableHead>
-                    <TableHead className="text-[#9C9C9C] dark:text-neutral-400 text-sm font-medium">
+                    <TableHead className="text-[#9C9C9C] dark:text-neutral-400 text-sm font-medium text-right w-14">
                       ACTION
                     </TableHead>
                   </TableRow>
@@ -130,21 +140,49 @@ export default function SellerApplicationsTable() {
                           {application?.isCompanyVerified}
                         </Badge>
                       </TableCell>
-                      <TableCell>
-                        {application.isCompanyVerified === "Approved" ? (
-                          <span
-                            onClick={() =>
-                              router.push(
-                                `/product-seller/profile/${application?._id}`
-                              )
-                            }
-                            className="text-[#1E293B] dark:text-slate-200 hover:underline cursor-pointer font-medium"
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`Actions for ${application?.BussinessName || "seller"}`}
+                              title="Actions"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
                           >
-                            View Profile
-                          </span>
-                        ) : (
-                          <DocumentApprovalPage/>
-                        )}
+                            <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                              {application?.BussinessName || "Seller Actions"}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                            {application.isCompanyVerified === "Approved" ? (
+                              <DropdownMenuItem
+                                onSelect={() =>
+                                  router.push(
+                                    `/product-seller/profile/${application?._id}`
+                                  )
+                                }
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>View Profile</span>
+                              </DropdownMenuItem>
+                            ) : (
+                              <DropdownMenuItem
+                                onSelect={() => setSelectedApprovalApp(application)}
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                              >
+                                <FileCheck2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>View Details</span>
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -160,6 +198,14 @@ export default function SellerApplicationsTable() {
           </TabsContent>
         </Tabs>
       </div>
+      <DocumentApprovalPage
+        data={selectedApprovalApp}
+        open={Boolean(selectedApprovalApp)}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setSelectedApprovalApp(null);
+        }}
+        hideTrigger
+      />
     </div>
   );
 }

@@ -10,6 +10,10 @@ import {
   Star,
   ExternalLink,
   X,
+  MoreVertical,
+  Send,
+  UserPlus,
+  UserMinus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,6 +21,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -52,6 +58,8 @@ import Image from "next/image";
 export default function ProjectTable() {
   const [activeTab, setActiveTab] = useState("all-works");
   const [statusFilter, setStatusFilter] = useState("Quote Sent");
+  const [sendQuoteProject, setSendQuoteProject] = useState(null);
+  const [assignProviderProject, setAssignProviderProject] = useState(null);
 
   const projects = [
     {
@@ -197,7 +205,7 @@ export default function ProjectTable() {
                       <TableHead className="text-gray-700 dark:text-neutral-300 font-semibold">REQUESTED DATE</TableHead>
                       <TableHead className="text-gray-700 dark:text-neutral-300 font-semibold">REQUIREMENTS</TableHead>
                       <TableHead className="text-gray-700 dark:text-neutral-300 font-semibold">STATUS</TableHead>
-                      <TableHead className="text-right text-gray-700 dark:text-neutral-300 font-semibold">ACTIONS</TableHead>
+                      <TableHead className="text-right text-gray-700 dark:text-neutral-300 font-semibold w-14">ACTIONS</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="divide-y divide-gray-100 dark:divide-neutral-800/60">
@@ -237,20 +245,50 @@ export default function ProjectTable() {
                           )}
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <SendQuoteModal />
-                            {project.status === "Assigned Provider" ? (
-                              <Button
-                                variant="destructive"
-                                className="bg-[#F1000B] hover:bg-red-600 w-32"
-                                size="sm"
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                aria-label={`Actions for ${project.name}`}
+                                title="Actions"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
                               >
-                                Unassign
-                              </Button>
-                            ) : (
-                              <AssignProviderModal />
-                            )}
-                          </div>
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                            >
+                              <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                {project.name}
+                              </DropdownMenuLabel>
+                              <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                              <DropdownMenuItem
+                                onSelect={() => setSendQuoteProject(project)}
+                                className="cursor-pointer text-xs font-medium text-emerald-700 dark:text-emerald-400 focus:bg-slate-100 dark:focus:bg-slate-800"
+                              >
+                                <Send className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                <span>Send Quote</span>
+                              </DropdownMenuItem>
+                              {project.status === "Assigned Provider" ? (
+                                <DropdownMenuItem
+                                  className="cursor-pointer text-xs font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-950/40"
+                                >
+                                  <UserMinus className="w-3.5 h-3.5" />
+                                  <span>Unassign Provider</span>
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onSelect={() => setAssignProviderProject(project)}
+                                  className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                                >
+                                  <UserPlus className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                  <span>Assign Provider</span>
+                                </DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -265,6 +303,20 @@ export default function ProjectTable() {
           </TabsContent>
         </Tabs>
       </div>
+      <SendQuoteModal
+        open={Boolean(sendQuoteProject)}
+        onOpenChange={(open) => {
+          if (!open) setSendQuoteProject(null);
+        }}
+        hideTrigger
+      />
+      <AssignProviderModal
+        open={Boolean(assignProviderProject)}
+        onOpenChange={(open) => {
+          if (!open) setAssignProviderProject(null);
+        }}
+        hideTrigger
+      />
     </div>
   );
 }
@@ -329,18 +381,20 @@ function ViewRequirementModal() {
   );
 }
 
-function SendQuoteModal() {
+function SendQuoteModal({ open, onOpenChange, hideTrigger = false }) {
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          variant="default"
-          className="bg-[#34A853] hover:bg-[#34A853] text-white w-24"
-          size="sm"
-        >
-          Send Quote
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button
+            variant="default"
+            className="bg-[#34A853] hover:bg-[#34A853] text-white w-24"
+            size="sm"
+          >
+            Send Quote
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[600px] bg-white dark:bg-[#1E293B] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-neutral-100">Send Quote</DialogTitle>
@@ -398,18 +452,20 @@ function SendQuoteModal() {
   );
 }
 
-function AssignProviderModal() {
+function AssignProviderModal({ open, onOpenChange, hideTrigger = false }) {
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          variant="default"
-          className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white w-32 cursor-pointer"
-          size="sm"
-        >
-          Assign Provider
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button
+            variant="default"
+            className="bg-[#1E293B] hover:bg-[#0F172A] dark:bg-[#334155] dark:hover:bg-slate-600 text-white w-32 cursor-pointer"
+            size="sm"
+          >
+            Assign Provider
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[700px] bg-white dark:bg-[#1E293B] border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-neutral-900 dark:text-neutral-100">

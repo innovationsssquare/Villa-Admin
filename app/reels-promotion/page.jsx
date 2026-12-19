@@ -17,7 +17,16 @@ import {
   TrendingUp,
   Calendar,
   Zap,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   FetchAdminReels,
   ReorderAdminReels,
@@ -612,7 +621,7 @@ export default function ReelsYieldEnginePage() {
                     <th className="py-3 px-3 w-24">Pin to Top</th>
                     <th className="py-3 px-3 w-24">Priority Pts</th>
                     <th className="py-3 px-3 w-32">Display Badge</th>
-                    <th className="py-3 px-3.5 w-24 text-right">Reorder</th>
+                    <th className="py-3 px-3.5 w-14 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
@@ -780,37 +789,61 @@ export default function ReelsYieldEnginePage() {
                           />
                         </td>
 
-                        {/* Reorder Buttons */}
+                        {/* Actions */}
                         <td className="py-3.5 px-3.5 text-right">
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleMoveToTop(index)}
-                              disabled={index === 0}
-                              title="Move to top"
-                              className="p-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                aria-label={`Actions for ${reel.name || "reel"}`}
+                                title="Actions"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                              >
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
                             >
-                              <TrendingUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleMove(index, -1)}
-                              disabled={index === 0}
-                              title="Move up"
-                              className="p-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
-                            >
-                              <ArrowUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleMove(index, 1)}
-                              disabled={index === reels.length - 1}
-                              title="Move down"
-                              className="p-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
-                            >
-                              <ArrowDown className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                              <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                                {reel.name || "Reel Actions"}
+                              </DropdownMenuLabel>
+                              <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                              <DropdownMenuItem
+                                onSelect={() => setPreviewVideo(reel)}
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                              >
+                                <Play className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>Preview Video</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                              <DropdownMenuItem
+                                disabled={index === 0}
+                                onSelect={() => handleMoveToTop(index)}
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none"
+                              >
+                                <TrendingUp className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>Move to Top</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                disabled={index === 0}
+                                onSelect={() => handleMove(index, -1)}
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>Move Up</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                disabled={index === reels.length - 1}
+                                onSelect={() => handleMove(index, 1)}
+                                className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span>Move Down</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </td>
                       </tr>
                     );

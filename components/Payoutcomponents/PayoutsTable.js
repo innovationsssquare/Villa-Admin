@@ -6,8 +6,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Eye, Send, Building2, Tent, Home, Hotel, Loader2 } from "lucide-react";
+import { Eye, Send, RotateCcw, Building2, Tent, Home, Hotel, Loader2, MoreVertical } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { format } from "date-fns";
 import PayoutStatusBadge from "./PayoutStatusBadge";
 
@@ -35,7 +42,7 @@ const formatCurrency = (amount, currency = "INR") => {
   }).format(amount || 0);
 };
 
-const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, isLoading = false }) => {
+const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, onResetFailedPayout, isLoading = false }) => {
   const safePayouts = Array.isArray(payouts) ? payouts : [];
 
   return (
@@ -67,7 +74,7 @@ const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, isLoading = fals
             <TableHead className="font-semibold text-foreground">
               Status
             </TableHead>
-            <TableHead className="font-semibold text-foreground text-center">
+            <TableHead className="font-semibold text-foreground text-right w-14">
               Actions
             </TableHead>
           </TableRow>
@@ -182,26 +189,53 @@ const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, isLoading = fals
                       status={payout?.payoutStatus || "pending"}
                     />
                   </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onViewPayout && onViewPayout(payout)}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      {payout?.payoutStatus === "pending" && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => onRequestPayout && onRequestPayout(payout)}
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={`Actions for payout ${payout?.bookingReference || "N/A"}`}
+                          title="Actions"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
                         >
-                          <Send className="h-4 w-4 mr-1" />
-                          Pay
-                        </Button>
-                      )}
-                    </div>
+                          <MoreVertical className="w-3.5 h-3.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                      >
+                        <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                          #{payout?.bookingReference || "N/A"}
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                        <DropdownMenuItem
+                          onSelect={() => onViewPayout && onViewPayout(payout)}
+                          className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                          <span>View Payout Details</span>
+                        </DropdownMenuItem>
+                        {["pending", "eligible"].includes(payout?.payoutStatus) && (
+                          <DropdownMenuItem
+                            onSelect={() => onRequestPayout && onRequestPayout(payout)}
+                            className="cursor-pointer text-xs font-medium text-emerald-700 dark:text-emerald-400 focus:bg-slate-100 dark:focus:bg-slate-800"
+                          >
+                            <Send className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <span>{payout?.payoutStatus === "pending" ? "Early Payout (Override)" : "Pay / Request Payout"}</span>
+                          </DropdownMenuItem>
+                        )}
+                        {payout?.payoutStatus === "failed" && onResetFailedPayout && (
+                          <DropdownMenuItem
+                            onSelect={() => onResetFailedPayout(payout)}
+                            className="cursor-pointer text-xs font-medium text-amber-700 dark:text-amber-400 focus:bg-slate-100 dark:focus:bg-slate-800"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                            <span>Reset for Retry</span>
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               );

@@ -50,7 +50,16 @@ import {
   Loader2,
   AlertCircle,
   RefreshCw,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import LocationForm from "./LocationForm";
 import { toast } from "sonner";
 
@@ -268,7 +277,7 @@ const LocationTable = () => {
                 <TableHead className="font-semibold text-gray-700 dark:text-neutral-300 hidden lg:table-cell">
                   Features
                 </TableHead>
-                <TableHead className="font-semibold text-gray-700 dark:text-neutral-300 text-right">
+                <TableHead className="font-semibold text-gray-700 dark:text-neutral-300 text-right w-14">
                   Actions
                 </TableHead>
               </TableRow>
@@ -347,24 +356,42 @@ const LocationTable = () => {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1.5">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openEditDialog(location)}
-                            className="h-8 w-8 p-0 cursor-pointer"
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`Actions for ${location?.name || "location"}`}
+                              title="Actions"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-44 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
                           >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setDeletingId(location._id)}
-                            className="h-8 w-8 p-0 text-destructive hover:text-destructive cursor-pointer"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                            <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                              {location?.name || "Location Actions"}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                            <DropdownMenuItem
+                              onSelect={() => openEditDialog(location)}
+                              className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                            >
+                              <Pencil className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                              <span>Edit Location</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                            <DropdownMenuItem
+                              onSelect={() => setDeletingId(location._id)}
+                              className="cursor-pointer text-xs font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-50 dark:focus:bg-rose-950/40"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Delete Location</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   );

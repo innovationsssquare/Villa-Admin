@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { IndianRupee, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { useToast } from "@/components/ui/toast-provider";
@@ -13,7 +13,7 @@ import PayoutSuccessModal from "@/components/Payoutcomponents/PayoutSuccessModal
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAllpayout } from "@/lib/Redux/Slices/payoutSlice";
-import { adminExecutePayout } from "@/lib/API/Payout/AdminPayout";
+import { adminExecutePayout, adminResetFailedPayout } from "@/lib/API/Payout/AdminPayout";
 
 const AdminPayouts = () => {
   const dispatch = useDispatch();
@@ -24,6 +24,7 @@ const AdminPayouts = () => {
   const [payoutToRequest, setPayoutToRequest] = useState(null);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [allowEarlyPending, setAllowEarlyPending] = useState(false);
   const [payoutResult, setPayoutResult] = useState(null);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const { payouts, loading, error, pagination, stats: serverStats } = useSelector(
@@ -60,12 +61,42 @@ const AdminPayouts = () => {
 
   const handleRequestPayout = (payout) => {
     setPayoutToRequest(payout);
+    setAllowEarlyPending(false);
     setIsRequestModalOpen(true);
+  };
+
+  const processingRef = useRef(false);
+  const resettingRef = useRef(false);
+
+  const handleResetFailedPayout = async (payout) => {
+    if (!payout?._id || resettingRef.current) return;
+    resettingRef.current = true;
+    const refLabel = payout.bookingReference || payout._id?.slice(-8);
+    const toastId = toast.loading(`Resetting failed payout #${refLabel}...`);
+    try {
+      const res = await adminResetFailedPayout(
+        payout._id,
+        "Admin reset from Revenue & Commission console"
+      );
+      if (res?.success) {
+        toast.success(res.message || "Payout reset for retry.", { id: toastId });
+        setIsDetailsModalOpen(false);
+        setSelectedPayout(null);
+        dispatch(fetchAllpayout(filters));
+      } else {
+        toast.error(res?.message || "Failed to reset payout.", { id: toastId });
+      }
+    } catch (err) {
+      toast.error(err?.message || "Unexpected error resetting payout.", { id: toastId });
+    } finally {
+      resettingRef.current = false;
+    }
   };
 
   // Live dynamic payout execution via backend & RazorpayX
   const handleConfirmPayout = async (payout) => {
-    if (!payout) return;
+    if (!payout || processingRef.current || isProcessing) return;
+    processingRef.current = true;
 
     const netPayout = payout.financials?.netPayout || 0;
     const hostName = payout.ownerDetails?.name || "Host";
@@ -83,10 +114,12 @@ const AdminPayouts = () => {
         mode: "IMPS",
         narration: `Payout Ref #${payout.bookingReference || payout._id?.slice(-8)}`,
         adminNotes: `Admin processed payout via RazorpayX for ${propertyName}`,
+        allowEarlyPendingPayout: payout.payoutStatus === "pending" && allowEarlyPending,
       });
 
       if (res?.success) {
-        const utr = res.data?.utr || `UTR${Date.now()}`;
+        const ref = res.data?.utr || res.data?.payoutId || "Pending";
+        const isCompleted = res.data?.status === "completed";
         const bankAcc = payout.ownerDetails?.bankAccount;
         const destinationAccount = bankAcc?.accountNumber
           ? `•••• ${String(bankAcc.accountNumber).slice(-4)} (${bankAcc.bankName || "Bank"})`
@@ -95,7 +128,7 @@ const AdminPayouts = () => {
         // Store result for the confirmation success alert dialog
         setPayoutResult({
           amount: netPayout,
-          utr: utr,
+          utr: ref,
           payoutId: res.data?.payoutId || payout._id,
           hostName: hostName,
           propertyName: propertyName,
@@ -103,27 +136,21 @@ const AdminPayouts = () => {
           mode: res.data?.mode || "IMPS",
         });
 
-        // 1. Toast notification (rich sonner notification)
-        toast.success("Payout Disbursed Successfully! 🎉", {
+        // Toast notification with truthful status
+        toast.success(isCompleted ? "Payout Disbursed Successfully" : "Payout Initiated (Processing)", {
           id: toastId,
-          description: `₹${Number(netPayout).toLocaleString("en-IN")} transferred to ${hostName} (UTR: ${utr})`,
+          description: isCompleted
+            ? `₹${Number(netPayout).toLocaleString("en-IN")} transferred to ${hostName} (UTR: ${ref})`
+            : `₹${Number(netPayout).toLocaleString("en-IN")} queued/processing for ${hostName} (Ref: ${ref})`,
           duration: 6000,
         });
-
-        // 2. Secondary toast provider notification
-        if (addToast) {
-          addToast({
-            title: "Payout Disbursed Successfully! 🎉",
-            description: `₹${Number(netPayout).toLocaleString("en-IN")} disbursed to ${hostName}. UTR: ${utr}`,
-            variant: "success",
-          });
-        }
 
         // 3. Close the request prompt and trigger the rich Alert Modal
         setIsRequestModalOpen(false);
         setIsDetailsModalOpen(false);
         setPayoutToRequest(null);
         setSelectedPayout(null);
+        setAllowEarlyPending(false);
         setIsSuccessModalOpen(true);
 
         // Refresh live data and overall platform statistics
@@ -153,6 +180,7 @@ const AdminPayouts = () => {
         });
       }
     } finally {
+      processingRef.current = false;
       setIsProcessing(false);
     }
   };
@@ -213,6 +241,7 @@ const AdminPayouts = () => {
           payouts={safePayouts}
           onViewPayout={handleViewPayout}
           onRequestPayout={handleRequestPayout}
+          onResetFailedPayout={handleResetFailedPayout}
           isLoading={loading}
         />
 
@@ -235,6 +264,7 @@ const AdminPayouts = () => {
             setSelectedPayout(null);
           }}
           onRequestPayout={handleRequestPayout}
+          onResetFailedPayout={handleResetFailedPayout}
         />
 
         <RequestPayoutModal
@@ -243,9 +273,12 @@ const AdminPayouts = () => {
           onClose={() => {
             setIsRequestModalOpen(false);
             setPayoutToRequest(null);
+            setAllowEarlyPending(false);
           }}
           onConfirm={handleConfirmPayout}
           isLoading={isProcessing}
+          allowEarlyPending={allowEarlyPending}
+          onAllowEarlyPendingChange={setAllowEarlyPending}
         />
 
         {/* Payout Disbursed Success Alert Modal */}

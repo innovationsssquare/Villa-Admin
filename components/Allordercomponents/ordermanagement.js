@@ -21,7 +21,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { MapPin, Mail, Phone, Store, ChevronRight, Search, X } from "lucide-react";
+import { MapPin, Mail, Phone, Store, ChevronRight, Search, X, MoreVertical, ExternalLink } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import dashiconsstore from "@/public/Asset/dashiconsstore.png";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
@@ -263,7 +271,7 @@ export default function Ordersmanagement() {
                     <TableHead className="text-xs font-medium text-gray-500 dark:text-neutral-400 uppercase">
                       status
                     </TableHead>
-                    <TableHead className="text-xs font-medium text-gray-500 dark:text-neutral-400 uppercase">
+                    <TableHead className="text-xs font-medium text-gray-500 dark:text-neutral-400 uppercase text-right w-14">
                       Actions
                     </TableHead>
                   </TableRow>
@@ -304,13 +312,35 @@ export default function Ordersmanagement() {
                           {application?.subOrderStatus}
                         </span>
                       </TableCell>
-                      <TableCell>
-                        <span
-                         onClick={()=>router.push(`/orders/Vieworder/${application?.orderId}`)}
-                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium cursor-pointer"
-                        >
-                          View Details
-                        </span>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`Actions for order ${application?.orderId?.slice(-8) || ""}`}
+                              title="Actions"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                          >
+                            <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                              Order #{application?.orderId?.slice(-8) || "N/A"}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                            <DropdownMenuItem
+                              onSelect={() => router.push(`/orders/Vieworder/${application?.orderId}`)}
+                              className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                              <span>View Details</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -473,7 +503,7 @@ export default function Ordersmanagement() {
                     <TableHead className="text-xs font-medium text-gray-500 uppercase">
                       status
                     </TableHead>
-                    <TableHead className="text-xs font-medium text-gray-500 uppercase">
+                    <TableHead className="text-xs font-medium text-gray-500 uppercase text-right w-14">
                       Actions
                     </TableHead>
                   </TableRow>
@@ -509,21 +539,39 @@ export default function Ordersmanagement() {
                           {application.isCompanyVerified}
                         </span>
                       </TableCell>
-                      <TableCell>
-                        <span
-                          href="#"
-                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
-                        >
-                          View Details
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          href="#"
-                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
-                        >
-                          View Details
-                        </span>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`Actions for ${application?.BussinessName || "application"}`}
+                              title="Actions"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                          >
+                            <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                              {application?.BussinessName || "Order Actions"}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                            <DropdownMenuItem
+                              onSelect={() => {
+                                if (application?.orderId || application?._id) {
+                                  router.push(`/orders/Vieworder/${application?.orderId || application?._id}`);
+                                }
+                              }}
+                              className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                              <span>View Details</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -686,7 +734,7 @@ export default function Ordersmanagement() {
                     <TableHead className="text-xs font-medium text-gray-500 uppercase">
                       status
                     </TableHead>
-                    <TableHead className="text-xs font-medium text-gray-500 uppercase">
+                    <TableHead className="text-xs font-medium text-gray-500 uppercase text-right w-14">
                       Actions
                     </TableHead>
                   </TableRow>
@@ -722,21 +770,39 @@ export default function Ordersmanagement() {
                           {application.isCompanyVerified}
                         </span>
                       </TableCell>
-                      <TableCell>
-                        <span
-                          href="#"
-                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
-                        >
-                          View Details
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          href="#"
-                          className="text-[#1E293B] dark:text-slate-200 hover:underline font-medium"
-                        >
-                          View Details
-                        </span>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              aria-label={`Actions for ${application?.BussinessName || "application"}`}
+                              title="Actions"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A]/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-48 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 shadow-lg"
+                          >
+                            <DropdownMenuLabel className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                              {application?.BussinessName || "Order Actions"}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
+                            <DropdownMenuItem
+                              onSelect={() => {
+                                if (application?.orderId || application?._id) {
+                                  router.push(`/orders/Vieworder/${application?.orderId || application?._id}`);
+                                }
+                              }}
+                              className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                              <span>View Details</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
