@@ -68,7 +68,6 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
   const [localBooking, setLocalBooking] = useState(booking);
   const [refundAmount, setRefundAmount] = useState(0);
   const [adminNotes, setAdminNotes] = useState("");
-  const [processRazorpay, setProcessRazorpay] = useState(false);
   const [transactionId, setTransactionId] = useState("");
   const [rejectedReason, setRejectedReason] = useState("");
   const [showRejectBox, setShowRejectBox] = useState(false);
@@ -106,7 +105,6 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
       );
       setAdminNotes(booking?.cancellation?.adminNotes || "");
       setTransactionId(booking?.cancellation?.refundTransactionId || "");
-      setProcessRazorpay(false);
     }
   }, [booking]);
 
@@ -129,7 +127,6 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
 
   const successfulPayments = payments.filter((p) => p.status === "successful");
   const totalPaid = successfulPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
-  const hasGatewayPayment = successfulPayments.some((p) => p.transactionId);
 
   const daysUntilCheckIn = checkInDate && !isNaN(checkInDate)
     ? Math.ceil((checkInDate - new Date()) / (1000 * 60 * 60 * 24))
@@ -163,7 +160,6 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
         refundAmount: Number(refundAmount) || 0,
         reason: activeBooking?.cancellation?.reason || "Admin Approved Cancellation",
         adminNotes: adminNotes.trim(),
-        processRazorpayRefund: processRazorpay,
         transactionId: transactionId.trim(),
       });
 
@@ -340,35 +336,21 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
 
                   {Number(refundAmount) > 0 && (
                     <div className="pt-2 border-t border-border space-y-2">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          id="processRazorpay"
-                          checked={processRazorpay}
-                          disabled={!hasGatewayPayment}
-                          onChange={(e) => setProcessRazorpay(e.target.checked)}
-                          className="rounded border-slate-300 dark:border-slate-600 text-[#1E293B] focus:ring-slate-500 h-4 w-4"
-                        />
-                        <label htmlFor="processRazorpay" className="text-xs font-medium cursor-pointer">
-                          Trigger Real-time Razorpay Gateway Refund API
-                          {!hasGatewayPayment && " (No gateway payment found — manual refund required)"}
+                      <p className="text-[11px] text-muted-foreground">
+                        Manual refund only: transfer the refund via bank/UPI/Razorpay Dashboard, then enter the reference ID below to mark it processed.
+                      </p>
+                      <div>
+                        <label className="text-xs text-muted-foreground block mb-1">
+                          Manual / Bank / UPI Reference ID (Optional)
                         </label>
+                        <Input
+                          type="text"
+                          value={transactionId}
+                          onChange={(e) => setTransactionId(e.target.value)}
+                          placeholder="e.g. UTR123456789, rfnd_xxx, or Cash"
+                          className="h-8 text-xs"
+                        />
                       </div>
-
-                      {!processRazorpay && (
-                        <div>
-                          <label className="text-xs text-muted-foreground block mb-1">
-                            Manual / Bank / UPI Reference ID (Optional)
-                          </label>
-                          <Input
-                            type="text"
-                            value={transactionId}
-                            onChange={(e) => setTransactionId(e.target.value)}
-                            placeholder="e.g. UTR123456789 or Cash"
-                            className="h-8 text-xs"
-                          />
-                        </div>
-                      )}
                     </div>
                   )}
 

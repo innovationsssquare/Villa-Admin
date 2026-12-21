@@ -37,7 +37,11 @@ import {
   triggerAutoSettlement,
   getAdminRazorpayXBalance,
   adminCreatePayoutLink,
+  getAdminEarningsTotal,
+  getAdminTaxExport,
 } from "@/lib/API/Payout/AdminPayout";
+import { escapeCsvCell } from "@/lib/urlUtils";
+import { Download } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
@@ -72,6 +76,12 @@ export default function HostPayoutsPage() {
   // RazorpayX Live Balance state
   const [razorpayBalance, setRazorpayBalance] = useState(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
+  const [statutoryLiab, setStatutoryLiab] = useState(null);
+  const [exportMonth, setExportMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  });
+  const [exportingCsv, setExportingCsv] = useState(false);
 
   // Auto settlement state
   const [settling, setSettling] = useState(false);
@@ -114,17 +124,88 @@ export default function HostPayoutsPage() {
   const loadBalanceData = async () => {
     try {
       setBalanceLoading(true);
-      const res = await getAdminRazorpayXBalance();
-      if (res?.success && typeof res.balance === "number") {
-        setRazorpayBalance(res.balance);
+      const [res, earnRes] = await Promise.allSettled([
+        getAdminRazorpayXBalance(),
+        getAdminEarningsTotal(),
+      ]);
+      if (res.status === "fulfilled" && res.value?.success && typeof res.value.balance === "number") {
+        setRazorpayBalance(res.value.balance);
       } else {
         setRazorpayBalance(null);
+      }
+      if (earnRes.status === "fulfilled" && earnRes.value?.success && earnRes.value.statutoryLiabilities) {
+        setStatutoryLiab(earnRes.value.statutoryLiabilities);
       }
     } catch (err) {
       console.warn("Failed to load RazorpayX balance:", err);
       setRazorpayBalance(null);
     } finally {
       setBalanceLoading(false);
+    }
+  };
+
+  const handleExportCaCsv = async () => {
+    if (exportingCsv) return;
+    setExportingCsv(true);
+    try {
+      const res = await getAdminTaxExport({ month: exportMonth, type: "all" });
+      if (!res?.success || !Array.isArray(res.data)) {
+        addToast({
+          title: "Export Failed",
+          description: res?.message || "Could not load monthly CA tax register.",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (res.data.length === 0) {
+        addToast({
+          title: "No Records",
+          description: `No non-cancelled payouts found for ${exportMonth}.`,
+        });
+        return;
+      }
+      const headers = [
+        "Booking Ref", "Check-Out", "Host Name", "Tax Profile", "Tax Regime", "Entity Type",
+        "GSTIN", "PAN (Masked)", "Supply Type", "Taxable Stay Value", "Accomm GST %",
+        "GST Withheld (Sec 9(5))", "GST Passed to Host (Sec 52)", "CGST", "SGST", "IGST",
+        "Commission", "Commission GST 18%", "TCS 0.5% (Sec 52)", "TDS %", "TDS Amount",
+        "TDS Reason", "FY Threshold Crossed", "PG Fee", "Net Payout", "Total Remittable", "Status",
+      ];
+      const csvLines = [
+        headers.map(escapeCsvCell).join(","),
+        ...res.data.map((r) =>
+          [
+            r.bookingReference, r.checkOut, r.hostName, r.hostTaxProfile, r.taxRegime, r.entityType,
+            r.gstin, r.panMasked, r.supplyType, r.taxableStayValue, r.accommGstRate,
+            r.accommGstWithheldSec95, r.accommGstPassedToHostSec52, r.accommCgst, r.accommSgst, r.accommIgst,
+            r.commissionAmount, r.commissionGst18, r.tcsSec52Amount, r.tdsRate, r.tdsAmount,
+            r.tdsReason, r.fyThresholdCrossed ? "YES" : "NO", r.pgFeeAmount, r.netPayout,
+            r.totalStatutoryRemittable, r.payoutStatus,
+          ].map(escapeCsvCell).join(",")
+        ),
+      ];
+      const blob = new Blob([csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `thevillacamp-tax-register-${exportMonth}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      addToast({
+        title: "CA Tax CSV Downloaded",
+        description: `Exported ${res.data.length} booking row(s) for ${exportMonth}.`,
+        variant: "success",
+      });
+    } catch (err) {
+      addToast({
+        title: "Export Error",
+        description: err.message || "Failed to export CSV.",
+        variant: "destructive",
+      });
+    } finally {
+      setExportingCsv(false);
     }
   };
 
@@ -417,6 +498,25 @@ export default function HostPayoutsPage() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] px-1.5 py-0.5">
+              <input
+                type="month"
+                value={exportMonth}
+                onChange={(e) => setExportMonth(e.target.value)}
+                aria-label="CA tax export month"
+                className="bg-transparent text-xs text-slate-700 dark:text-slate-200 outline-none px-1 py-0.5"
+              />
+              <button
+                type="button"
+                onClick={handleExportCaCsv}
+                disabled={exportingCsv}
+                className="flex items-center gap-1 px-2 py-1 rounded bg-slate-100 dark:bg-[#0F172A] hover:bg-slate-200 dark:hover:bg-slate-800 text-[0.6875rem] font-semibold text-slate-800 dark:text-slate-200 cursor-pointer disabled:opacity-50"
+                title="Download monthly CA tax register CSV (Sec 9(5), Sec 52 TCS, Commission GST, TDS)"
+              >
+                <Download className="w-3 h-3" />
+                <span>{exportingCsv ? "Exporting..." : "CA Tax CSV"}</span>
+              </button>
+            </div>
             <button
               onClick={handleRunAutoSettlement}
               disabled={settling}
@@ -564,6 +664,32 @@ export default function HostPayoutsPage() {
           </div>
         </div>
 
+        {/* Statutory Tax Liabilities Strip (Separate from Platform Revenue) */}
+        {statutoryLiab && (
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-[#1E293B]/70 border border-slate-200 dark:border-slate-700/80 text-xs">
+            <div>
+              <span className="text-[0.625rem] uppercase font-semibold text-slate-500 dark:text-slate-400 block">Sec 9(5) GST</span>
+              <span className="font-bold text-slate-900 dark:text-white tabular-nums">{formatCurrency(statutoryLiab.accommodationGst)}</span>
+            </div>
+            <div>
+              <span className="text-[0.625rem] uppercase font-semibold text-slate-500 dark:text-slate-400 block">Comm GST (18%)</span>
+              <span className="font-bold text-slate-900 dark:text-white tabular-nums">{formatCurrency(statutoryLiab.commissionGst)}</span>
+            </div>
+            <div>
+              <span className="text-[0.625rem] uppercase font-semibold text-slate-500 dark:text-slate-400 block">TCS (Sec 52)</span>
+              <span className="font-bold text-sky-700 dark:text-sky-300 tabular-nums">{formatCurrency(statutoryLiab.tcs)}</span>
+            </div>
+            <div>
+              <span className="text-[0.625rem] uppercase font-semibold text-slate-500 dark:text-slate-400 block">TDS (194-O / 393)</span>
+              <span className="font-bold text-amber-700 dark:text-amber-300 tabular-nums">{formatCurrency(statutoryLiab.tds)}</span>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <span className="text-[0.625rem] uppercase font-semibold text-slate-500 dark:text-slate-400 block">Total Remittable</span>
+              <span className="font-black text-rose-700 dark:text-rose-400 tabular-nums">{formatCurrency(statutoryLiab.totalRemittable)}</span>
+            </div>
+          </div>
+        )}
+
         {/* TAB 1: HOSTS BALANCES */}
         {activeTab === "hosts" && (
           <div className="space-y-2.5">
@@ -633,6 +759,21 @@ export default function HostPayoutsPage() {
                             {host.phone && host.phone !== "N/A" && (
                               <div className="text-neutral-500 dark:text-neutral-400 text-[11px]">{host.phone}</div>
                             )}
+                            <div className="mt-1 flex items-center gap-1 flex-wrap">
+                              {host.hostTaxProfile === "GST_REGISTERED" ? (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                                  Sec 52 · Reg{host.gstin ? ` (${host.gstin.slice(0, 6)}…)` : ""}
+                                </span>
+                              ) : host.hostTaxProfile === "GST_UNREGISTERED" ? (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                  Sec 9(5) · Unreg
+                                </span>
+                              ) : (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                                  GST Profile Not Set
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="py-3.5 px-4">
                             {host.bankDetails?.accountNumber ? (

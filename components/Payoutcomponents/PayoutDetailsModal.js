@@ -84,6 +84,11 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetF
               <p className="text-sm text-muted-foreground">
                 {payout?.ownerDetails?.email || ""}
               </p>
+              {payout?.ownerDetails?.gstin && (
+                <p className="text-[11px] font-mono text-sky-700 dark:text-sky-300 mt-0.5">
+                  GSTIN: {payout.ownerDetails.gstin}
+                </p>
+              )}
             </div>
           </div>
 
@@ -167,23 +172,44 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetF
                 </div>
               </div>
 
-              {/* Tax on Commission */}
-              <div className="border border-border rounded-lg p-3">
-                <p className="font-medium text-foreground mb-2">
-                  Tax on Commission
-                </p>
+              {/* Tax on Commission & Statutory Breakdown */}
+              <div className="border border-border rounded-lg p-3 space-y-2">
+                <div className="flex items-center justify-between flex-wrap gap-1">
+                  <p className="font-medium text-foreground">
+                    Tax &amp; Statutory Breakdown
+                  </p>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                    {financials?.accommodationGst?.treatment === "SEC_52_TCS"
+                      ? "Sec 52 · Registered (0.5% TCS)"
+                      : financials?.accommodationGst?.treatment === "SEC_9_5_ECO"
+                      ? "Sec 9(5) · Unregistered"
+                      : "Legacy"}
+                  </span>
+                </div>
                 <div className="space-y-1 text-sm">
+                  {(financials?.taxableBookingAmount || 0) > 0 && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Taxable Stay Value (excl. GST)</span>
+                      <span className="font-medium text-foreground">
+                        {formatCurrency(financials.taxableBookingAmount, financials?.currency)}
+                      </span>
+                    </div>
+                  )}
+                  {(financials?.accommodationGst?.totalAmount || 0) > 0 && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>
+                        Accomm. GST ({financials.accommodationGst.rate || 0}%) —{" "}
+                        {financials.accommodationGst.treatment === "SEC_52_TCS"
+                          ? "Passed to Host"
+                          : "Withheld (Sec 9(5))"}
+                      </span>
+                      <span>
+                        {formatCurrency(financials.accommodationGst.totalAmount, financials?.currency)}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-muted-foreground">
-                    <span>TDS ({financials?.taxOnCommission?.tdsRate || 0}%)</span>
-                    <span>
-                      {formatCurrency(
-                        financials?.taxOnCommission?.tdsAmount || 0,
-                        financials?.currency
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>GST ({financials?.taxOnCommission?.gstRate || 0}%)</span>
+                    <span>GST on Commission ({financials?.taxOnCommission?.gstRate || 0}% · SAC 998599)</span>
                     <span>
                       {formatCurrency(
                         financials?.taxOnCommission?.gstAmount || 0,
@@ -191,9 +217,38 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetF
                       )}
                     </span>
                   </div>
+                  {(financials?.tcs?.amount || 0) > 0 && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>GST TCS Sec 52 ({financials.tcs.rate || 0.5}%)</span>
+                      <span>
+                        {formatCurrency(financials.tcs.amount, financials?.currency)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>
+                      TDS Sec 393(1)/194-O ({financials?.tdsDetails?.rate ?? financials?.taxOnCommission?.tdsRate ?? 0}%)
+                      {financials?.tdsDetails?.reason === "individual_huf_below_5l"
+                        ? " · ≤ ₹5L Exempt"
+                        : financials?.tdsDetails?.reason === "no_pan_5pct"
+                        ? " · No PAN"
+                        : ""}
+                    </span>
+                    <span>
+                      {formatCurrency(
+                        financials?.taxOnCommission?.tdsAmount || 0,
+                        financials?.currency
+                      )}
+                    </span>
+                  </div>
+                  {financials?.tdsDetails?.fyThresholdCrossed && (
+                    <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                      FY ₹5L TDS threshold crossed on this booking — review catch-up deduction with CA.
+                    </p>
+                  )}
                   <Separator className="my-2" />
                   <div className="flex justify-between font-medium text-foreground">
-                    <span>Total Tax</span>
+                    <span>Total Taxes Deducted from Payout</span>
                     <span>
                       {formatCurrency(
                         financials?.taxOnCommission?.totalTax || 0,
@@ -201,6 +256,17 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetF
                       )}
                     </span>
                   </div>
+                  {(financials?.statutoryLiabilities?.totalRemittable || 0) > 0 && (
+                    <div className="flex justify-between text-xs font-semibold text-sky-700 dark:text-sky-300 pt-1">
+                      <span>Statutory Remittable to Govt</span>
+                      <span>
+                        {formatCurrency(
+                          financials.statutoryLiabilities.totalRemittable,
+                          financials?.currency
+                        )}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 

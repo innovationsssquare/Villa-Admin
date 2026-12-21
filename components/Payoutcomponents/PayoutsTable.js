@@ -185,9 +185,32 @@ const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, onResetFailedPay
                     </span>
                   </TableCell>
                   <TableCell>
-                    <PayoutStatusBadge
-                      status={payout?.payoutStatus || "pending"}
-                    />
+                    <div className="flex flex-col gap-1 items-start">
+                      <PayoutStatusBadge
+                        status={payout?.payoutStatus || "pending"}
+                      />
+                      {(() => {
+                        const regime =
+                          payout?.financials?.accommodationGst?.treatment ||
+                          payout?.ownerDetails?.taxRegime ||
+                          "LEGACY";
+                        if (regime === "SEC_52_TCS") {
+                          return (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/70">
+                              Sec 52 · TCS
+                            </span>
+                          );
+                        }
+                        if (regime === "SEC_9_5_ECO") {
+                          return (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/70">
+                              Sec 9(5)
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
+                    </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>

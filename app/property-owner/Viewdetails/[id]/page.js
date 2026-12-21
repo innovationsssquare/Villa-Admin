@@ -95,6 +95,7 @@ import { useParams, useRouter } from "next/navigation";
 import { fetchownerbyid } from "@/lib/Redux/Slices/ownerSlice";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { verifyowner, updateDocumentStatus, GetOwnerProperties } from "@/lib/API/Owner/Owner";
+import OwnerGstProfileCard from "@/components/OwnerGstProfileCard";
 import { useToast } from "@/components/ui/toast-provider";
 
 function formatDate(iso) {
@@ -1147,6 +1148,9 @@ export default function OwnerDetailsClient() {
                 />
               </div>
             </div>
+
+            {/* Business & GST Tax Profile Card */}
+            <OwnerGstProfileCard ownerId={id} />
 
             {/* Main Tabs Container */}
             <Tabs defaultValue="documents" className="w-full space-y-2.5">
