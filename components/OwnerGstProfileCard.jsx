@@ -20,6 +20,7 @@ import {
   getOwnerGstProfile,
   lookupOwnerGstin,
   reviewOwnerGstProfile,
+  reviewOwnerIdentity,
 } from "@/lib/API/Owner/Owner";
 import { useToast } from "@/components/ui/toast-provider";
 
@@ -125,6 +126,33 @@ export default function OwnerGstProfileCard({ ownerId }) {
   const isRegistered = profile === "GST_REGISTERED" || details.isRegistered;
   const certUrl = getSafeDocumentUrl(details.gstCertificateUrl || snapshot.gstCertificateUrl || "");
   const panUrl = getSafeDocumentUrl(data?.panDocumentUrl || snapshot.panDocumentUrl || "");
+  const identityDocUrl = getSafeDocumentUrl(data?.identity?.documentUrl || "");
+  const identityStatus = data?.identity?.status || "pending";
+  const isManualGst = data?.gstMode === "manual";
+
+  const handleIdentityReview = async (action) => {
+    setActing(true);
+    try {
+      const reasonText = action === "reject" ? rejectReason.trim() || "Identity document rejected by admin." : "";
+      const res = await reviewOwnerIdentity(ownerId, { action, reason: reasonText });
+      if (res?.success) {
+        addToast({
+          title: action === "approve" ? "Owner Identity Approved" : "Owner Identity Rejected",
+          description: res.message,
+          variant: "success",
+        });
+        await load();
+      } else {
+        addToast({
+          title: "Action Failed",
+          description: res?.message || "Could not update owner identity status.",
+          variant: "destructive",
+        });
+      }
+    } finally {
+      setActing(false);
+    }
+  };
 
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#1E293B] p-3 shadow-2xs space-y-2.5">
@@ -193,7 +221,7 @@ export default function OwnerGstProfileCard({ ownerId }) {
               <ExternalLink className="h-2.5 w-2.5 ml-1 opacity-70" />
             </a>
           )}
-          {isRegistered && (details.gstin || snapshot.gstin) && (
+          {!isManualGst && isRegistered && (details.gstin || snapshot.gstin) && (
             <Button
               type="button"
               size="sm"
@@ -317,6 +345,76 @@ export default function OwnerGstProfileCard({ ownerId }) {
         <div className="flex items-start gap-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-[0.6875rem] text-amber-800 dark:text-amber-200">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <div>{snapshot.warnings.join(" • ")}</div>
+        </div>
+      )}
+
+      {!loading && (identityDocUrl || identityStatus === "pending_review") && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-[#0F172A]/60 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold text-slate-900 dark:text-white">
+                Owner Identity ({String(data?.identity?.documentType || "pan").toUpperCase()})
+              </span>
+              <span
+                className={`text-[0.625rem] px-2 py-0.5 rounded-full font-semibold border ${
+                  identityStatus === "verified"
+                    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                    : identityStatus === "rejected"
+                    ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                }`}
+              >
+                {identityStatus === "verified"
+                  ? "Verified"
+                  : identityStatus === "rejected"
+                  ? "Rejected"
+                  : "Under Verification"}
+              </span>
+            </div>
+            <div className="text-[0.6875rem] text-slate-500">
+              {data?.identity?.verifiedName || data?.name || "—"}
+              {data?.identity?.maskedIdNumber ? ` · ${data.identity.maskedIdNumber}` : ""}
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {identityDocUrl && (
+              <a
+                href={identityDocUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center h-7 px-2.5 text-[0.6875rem] font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <FileText className="h-3 w-3 mr-1" />
+                View ID Doc
+                <ExternalLink className="h-2.5 w-2.5 ml-1 opacity-70" />
+              </a>
+            )}
+            {identityStatus !== "verified" && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={acting}
+                onClick={() => handleIdentityReview("approve")}
+                className="h-7 px-2.5 text-[0.6875rem] bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+              >
+                <CheckCircle2 className="h-3 w-3 mr-1" />
+                Approve ID
+              </Button>
+            )}
+            {identityStatus !== "rejected" && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={acting}
+                onClick={() => handleIdentityReview("reject")}
+                className="h-7 px-2.5 text-[0.6875rem] border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 cursor-pointer"
+              >
+                <XCircle className="h-3 w-3 mr-1" />
+                Reject ID
+              </Button>
+            )}
+          </div>
         </div>
       )}
 

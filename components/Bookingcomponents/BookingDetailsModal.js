@@ -605,7 +605,11 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
                     </div>
                   )}
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Tax</span>
+                    <span className="text-muted-foreground">
+                      {activeBooking?.pricing?.taxRate != null
+                        ? `GST (${activeBooking.pricing.taxRate}%)`
+                        : "Tax"}
+                    </span>
                     <span className="text-foreground">
                       {formatCurrency(activeBooking?.pricing?.taxAmount || 0)}
                     </span>

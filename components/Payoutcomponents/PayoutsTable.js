@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Eye, Send, RotateCcw, Building2, Tent, Home, Hotel, Loader2, MoreVertical } from "lucide-react";
+import { Eye, Send, RotateCcw, Scale, Building2, Tent, Home, Hotel, Loader2, MoreVertical } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,7 +42,14 @@ const formatCurrency = (amount, currency = "INR") => {
   }).format(amount || 0);
 };
 
-const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, onResetFailedPayout, isLoading = false }) => {
+const PayoutsTable = ({
+  payouts,
+  onViewPayout,
+  onRequestPayout,
+  onResetFailedPayout,
+  onReconcileTax,
+  isLoading = false,
+}) => {
   const safePayouts = Array.isArray(payouts) ? payouts : [];
 
   return (
@@ -239,6 +246,19 @@ const PayoutsTable = ({ payouts, onViewPayout, onRequestPayout, onResetFailedPay
                           <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                           <span>View Payout Details</span>
                         </DropdownMenuItem>
+                        {onReconcileTax && (
+                          <DropdownMenuItem
+                            onSelect={() => onReconcileTax(payout)}
+                            className="cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-200 focus:bg-slate-100 dark:focus:bg-slate-800"
+                          >
+                            <Scale className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                            <span>
+                              {payout?.payoutStatus === "completed" || payout?.payoutStatus === "cancelled"
+                                ? "View Tax Reconciliation"
+                                : "Reconcile Tax / GST"}
+                            </span>
+                          </DropdownMenuItem>
+                        )}
                         {["pending", "eligible"].includes(payout?.payoutStatus) && (
                           <DropdownMenuItem
                             onSelect={() => onRequestPayout && onRequestPayout(payout)}

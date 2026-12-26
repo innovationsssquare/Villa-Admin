@@ -8,6 +8,7 @@ import PayoutsFilters from "@/components/Payoutcomponents/PayoutsFilters";
 import PayoutsTable from "@/components/Payoutcomponents/PayoutsTable";
 import PayoutsPagination from "@/components/Payoutcomponents/PayoutsPagination";
 import PayoutDetailsModal from "@/components/Payoutcomponents/PayoutDetailsModal";
+import ReconcileTaxModal from "@/components/Payoutcomponents/ReconcileTaxModal";
 import RequestPayoutModal from "@/components/Payoutcomponents/RequestPayoutModal";
 import PayoutSuccessModal from "@/components/Payoutcomponents/PayoutSuccessModal";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -21,6 +22,8 @@ const AdminPayouts = () => {
   const [filters, setFilters] = useState({ page: 1, limit: 10 });
   const [selectedPayout, setSelectedPayout] = useState(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [payoutToReconcile, setPayoutToReconcile] = useState(null);
+  const [isReconcileModalOpen, setIsReconcileModalOpen] = useState(false);
   const [payoutToRequest, setPayoutToRequest] = useState(null);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -30,6 +33,20 @@ const AdminPayouts = () => {
   const { payouts, loading, error, pagination, stats: serverStats } = useSelector(
     (state) => state.payout
   );
+
+  // Apply ?status= query param safely on client (avoids SSR Suspense & cascading effect warnings)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const statusParam = params.get("status");
+    if (statusParam && ["pending", "eligible", "processing", "completed", "failed", "on_hold"].includes(statusParam)) {
+      const timer = setTimeout(() => {
+        setFilters((prev) => ({ ...prev, payoutStatus: statusParam, page: 1 }));
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, []);
 
   // Fetch paginated data & overall platform stats on filter/page change
   useEffect(() => {
@@ -63,6 +80,25 @@ const AdminPayouts = () => {
     setPayoutToRequest(payout);
     setAllowEarlyPending(false);
     setIsRequestModalOpen(true);
+  };
+
+  const handleOpenReconcileTax = (payout) => {
+    setPayoutToReconcile(payout);
+    setIsReconcileModalOpen(true);
+  };
+
+  const handleReconciled = async (_reconData, payoutId) => {
+    const action = await dispatch(fetchAllpayout(filters));
+    const refreshedRows = action?.payload?.data;
+    if (Array.isArray(refreshedRows)) {
+      const updated = refreshedRows.find((r) => String(r._id) === String(payoutId));
+      if (updated) {
+        setPayoutToReconcile(updated);
+        if (selectedPayout && String(selectedPayout._id) === String(payoutId)) {
+          setSelectedPayout(updated);
+        }
+      }
+    }
   };
 
   const processingRef = useRef(false);
@@ -242,6 +278,7 @@ const AdminPayouts = () => {
           onViewPayout={handleViewPayout}
           onRequestPayout={handleRequestPayout}
           onResetFailedPayout={handleResetFailedPayout}
+          onReconcileTax={handleOpenReconcileTax}
           isLoading={loading}
         />
 
@@ -265,6 +302,17 @@ const AdminPayouts = () => {
           }}
           onRequestPayout={handleRequestPayout}
           onResetFailedPayout={handleResetFailedPayout}
+          onReconcileTax={handleOpenReconcileTax}
+        />
+
+        <ReconcileTaxModal
+          payout={payoutToReconcile}
+          isOpen={isReconcileModalOpen}
+          onClose={() => {
+            setIsReconcileModalOpen(false);
+            setPayoutToReconcile(null);
+          }}
+          onReconciled={handleReconciled}
         />
 
         <RequestPayoutModal

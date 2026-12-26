@@ -21,6 +21,7 @@ import {
   XCircle,
   RotateCcw,
   ExternalLink,
+  Scale,
 } from "lucide-react";
 
 const extractSafePayoutLink = (remarks = "") => {
@@ -37,10 +38,20 @@ const formatCurrency = (amount, currency = "INR") => {
   }).format(amount || 0);
 };
 
-const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetFailedPayout }) => {
+const PayoutDetailsModal = ({
+  payout,
+  isOpen,
+  onClose,
+  onRequestPayout,
+  onResetFailedPayout,
+  onReconcileTax,
+}) => {
   if (!payout) return null;
 
   const financials = payout?.financials || {};
+  const pgFee = financials?.paymentGatewayFee || {};
+  const eligibility = payout?.releaseEligibility || null;
+  const recon = payout?.reconciliation || {};
   const checkInDate = payout?.checkIn ? new Date(payout.checkIn) : null;
   const checkOutDate = payout?.checkOut ? new Date(payout.checkOut) : null;
 
@@ -113,10 +124,17 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetF
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Booking Status</p>
-                <PayoutStatusBadge
-                  status={payout?.bookingStatus || "confirmed"}
-                  type="booking"
-                />
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <PayoutStatusBadge
+                    status={payout?.bookingStatus || "confirmed"}
+                    type="booking"
+                  />
+                  {payout?.liveBookingPayoutStatus && (
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      payout: {payout.liveBookingPayoutStatus}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -270,20 +288,75 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetF
                 </div>
               </div>
 
-              {/* Payment Gateway Fee */}
-              {(financials?.paymentGatewayFee?.amount || 0) > 0 && (
-                <div className="flex justify-between items-center py-2 px-3 bg-muted/20 rounded">
-                  <span className="text-muted-foreground">
-                    Gateway Fee ({financials?.paymentGatewayFee?.rate || 0}%)
+              {/* Payment Gateway Fee & Platform Recovery (Separated Fields) */}
+              <div className="border border-border rounded-lg p-3 space-y-1.5 text-sm">
+                <div className="flex items-center justify-between flex-wrap gap-1">
+                  <span className="font-medium text-foreground">
+                    Gateway Fee &amp; Platform Recovery
                   </span>
-                  <span className="text-foreground">
-                    {formatCurrency(
-                      financials?.paymentGatewayFee?.amount || 0,
-                      financials?.currency
-                    )}
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                    {pgFee.recoveryPolicy || "unclassified_disabled"} · Tax: {pgFee.providerTaxStatus || "unknown"}
                   </span>
                 </div>
-              )}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Gateway Fee (excl. GST)</span>
+                    <span className="text-foreground font-medium">
+                      {pgFee.gatewayFeeExclGst !== null && pgFee.gatewayFeeExclGst !== undefined
+                        ? formatCurrency(pgFee.gatewayFeeExclGst, financials?.currency)
+                        : "Unknown"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Provider GST</span>
+                    <span className="text-foreground font-medium">
+                      {pgFee.gatewayProviderGst !== null && pgFee.gatewayProviderGst !== undefined
+                        ? formatCurrency(pgFee.gatewayProviderGst, financials?.currency)
+                        : "Unknown"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Total Gateway Deduction</span>
+                    <span className="text-foreground font-medium">
+                      {pgFee.totalGatewayDeduction !== null && pgFee.totalGatewayDeduction !== undefined
+                        ? formatCurrency(pgFee.totalGatewayDeduction, financials?.currency)
+                        : "Unknown"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Recovery Taxable Base</span>
+                    <span className="text-foreground font-medium">
+                      {formatCurrency(pgFee.platformRecoveryTaxableAmount || 0, financials?.currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Recovery Output GST</span>
+                    <span className="text-foreground font-medium">
+                      {formatCurrency(pgFee.platformRecoveryOutputGst || 0, financials?.currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Total Host Recovery</span>
+                    <span className="text-foreground font-semibold">
+                      {formatCurrency(pgFee.totalRecoveryFromHost ?? pgFee.amount ?? 0, financials?.currency)}
+                    </span>
+                  </div>
+                </div>
+                {eligibility && !eligibility.allowed && (
+                  <p className="text-[11px] font-mono text-rose-600 dark:text-rose-400 pt-1">
+                    Release blocked: {(eligibility.blockers || []).join(", ")}
+                  </p>
+                )}
+                {recon?.status && recon.status !== "none" && (
+                  <p className="text-[11px] text-muted-foreground pt-0.5">
+                    Reconciliation: <strong className="capitalize">{recon.status}</strong>
+                    {recon.approvedTaxTreatment ? ` (${recon.approvedTaxTreatment})` : ""}
+                    {Array.isArray(recon.history) && recon.history.length > 0
+                      ? ` · ${recon.history.length} history entry(ies)`
+                      : ""}
+                  </p>
+                )}
+              </div>
 
               {/* Admin Earnings */}
               <div className="bg-info/10 border border-info/30 rounded-lg p-3">
@@ -504,7 +577,21 @@ const PayoutDetailsModal = ({ payout, isOpen, onClose, onRequestPayout, onResetF
             </div>
           )}
 
-          {/* Action Button */}
+          {/* Action Buttons */}
+          {onReconcileTax && !["completed", "cancelled"].includes(payout?.payoutStatus) && (
+            <div className="pt-2">
+              <Button
+                variant="outline"
+                onClick={() => onReconcileTax(payout)}
+                className="w-full border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <Scale className="h-4 w-4 mr-2" />
+                {payout?.payoutStatus === "on_hold" || payout?.reconciliation?.status === "review_required"
+                  ? "Reconcile Tax / GST (Required)"
+                  : "Reconcile Tax / GST"}
+              </Button>
+            </div>
+          )}
           {["pending", "eligible"].includes(payout?.payoutStatus) && (
             <div className="pt-4">
               <Button

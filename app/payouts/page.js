@@ -825,6 +825,14 @@ export default function HostPayoutsPage() {
                                 {host.failedCount} failed (reset in Revenue)
                               </div>
                             )}
+                            {(host.reviewRequiredCount || 0) > 0 && (
+                              <a
+                                href="/revenue?status=on_hold"
+                                className="inline-block text-[10px] font-semibold text-amber-600 dark:text-amber-400 hover:underline mt-0.5"
+                              >
+                                {host.reviewRequiredCount} tax review →
+                              </a>
+                            )}
                           </td>
                           <td className="py-3.5 px-4">
                             {(host.disputedHold || 0) > 0 ? (
