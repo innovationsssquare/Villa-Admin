@@ -61,7 +61,14 @@ export const AdminLoginForm = ({ onSuccess }) => {
       const refreshed = await refreshAdminSession();
       if (!cancelled && refreshed) {
         onSuccess?.();
-        router.push("/");
+        let nextPath = "/";
+        try {
+          const from = new URLSearchParams(window.location.search).get("from");
+          if (from && from.startsWith("/") && !from.startsWith("//") && !from.startsWith("/\\")) {
+            nextPath = from;
+          }
+        } catch {}
+        router.push(nextPath);
         router.refresh();
       }
     })();

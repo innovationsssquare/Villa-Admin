@@ -112,7 +112,7 @@ export async function POST(req) {
       return NextResponse.json(
         {
           success: false,
-          error: `Access Denied: The Google account (${email}) is not authorized to access the Admin Console.`,
+          error: "Access Denied: This Google account is not authorized to access the Admin Console.",
         },
         { status: 403 }
       );

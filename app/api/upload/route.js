@@ -65,8 +65,13 @@ export async function POST(req) {
       );
     }
 
+    const uploadFolder =
+      String(process.env.CLOUDINARY_UPLOAD_FOLDER || "villacamp-admin")
+        .trim()
+        .replace(/[^a-zA-Z0-9/_-]/g, "") || "villacamp-admin";
+
     const result = await cloudinary.uploader.upload(normalizedFile, {
-      folder: "xyz",
+      folder: uploadFolder,
       resource_type: "image",
     });
 

@@ -109,7 +109,7 @@ export default function AiAgentWorkspacePage() {
     setLoading(false);
   }, []);
 
-  const loadApprovals = useCallback(async () => {
+  const loadApprovals = useCallback(async ({ preserveEdits = false } = {}) => {
     const res = await listAgentApprovals({
       status: approvalFilter,
       page: approvalPage,
@@ -122,14 +122,28 @@ export default function AiAgentWorkspacePage() {
       setApprovals(items);
       if (res.pagination) setApprovalPagination(res.pagination);
       if (res.counts) setApprovalCounts(res.counts);
-      const nextDrafts = {};
-      const nextDates = {};
-      for (const it of items) {
-        nextDrafts[it._id] = it.draftContent || "";
-        if (it.proposedDate) nextDates[it._id] = new Date(it.proposedDate).toISOString().slice(0, 10);
-      }
-      setDraftEdits(nextDrafts);
-      setDateEdits(nextDates);
+      setDraftEdits((prev) => {
+        const next = {};
+        for (const it of items) {
+          if (preserveEdits && it.status === "pending" && Object.prototype.hasOwnProperty.call(prev, it._id)) {
+            next[it._id] = prev[it._id];
+          } else {
+            next[it._id] = it.draftContent || "";
+          }
+        }
+        return next;
+      });
+      setDateEdits((prev) => {
+        const next = {};
+        for (const it of items) {
+          if (preserveEdits && it.status === "pending" && Object.prototype.hasOwnProperty.call(prev, it._id)) {
+            next[it._id] = prev[it._id];
+          } else if (it.proposedDate) {
+            next[it._id] = new Date(it.proposedDate).toISOString().slice(0, 10);
+          }
+        }
+        return next;
+      });
     }
   }, [approvalFilter, approvalPage, approvalLimit]);
 
@@ -157,7 +171,7 @@ export default function AiAgentWorkspacePage() {
     const unsub = subscribeAdminEvents(({ event }) => {
       if (event === "ai_agent_updated") {
         loadOverview();
-        loadApprovals();
+        loadApprovals({ preserveEdits: true });
       }
     });
     return () => {
@@ -245,7 +259,7 @@ export default function AiAgentWorkspacePage() {
         description: res?.message || "Could not save decision.",
         variant: "destructive",
       });
-      loadApprovals();
+      loadApprovals({ preserveEdits: true });
     }
     busyRef.current = false;
     setBusyKey(null);
