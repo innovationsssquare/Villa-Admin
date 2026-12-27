@@ -25,6 +25,7 @@ export default function BusinessFinancialTally({ refreshTrigger }) {
   const [timeframe, setTimeframe] = useState("all_time");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const formatCurrency = (val) => {
@@ -46,12 +47,16 @@ export default function BusinessFinancialTally({ refreshTrigger }) {
   const loadTallyData = async (selectedTimeframe = timeframe) => {
     try {
       setLoading(true);
+      setError(null);
       const res = await getBusinessFinancialTally({ timeframe: selectedTimeframe });
       if (res?.success && res?.data) {
         setData(res.data);
+      } else {
+        setError(res?.message || "Could not load financial tally");
       }
     } catch (err) {
       console.error("Failed to load financial tally:", err);
+      setError(err?.message || "Failed to load financial tally");
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -84,11 +89,21 @@ export default function BusinessFinancialTally({ refreshTrigger }) {
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
                 Business Financial Tally & Actual Revenue
               </h2>
-              {reconciliation?.isBalanced && (
+              {!loading && !error && data && reconciliation?.isBalanced === true && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
                   <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                   100% Reconciled
                 </span>
+              )}
+              {!loading && error && (
+                <button
+                  type="button"
+                  onClick={handleManualRefresh}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 cursor-pointer"
+                >
+                  <AlertCircle className="w-3 h-3" />
+                  Retry Tally
+                </button>
               )}
             </div>
             <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -302,12 +317,28 @@ export default function BusinessFinancialTally({ refreshTrigger }) {
             </div>
             <div className="flex items-center gap-1.5 text-xs">
               <span className="text-slate-500 dark:text-slate-400">Variance:</span>
-              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                {formatCurrency(reconciliation.variance)}
+              <span
+                className={`font-mono font-bold tabular-nums ${
+                  loading || !data
+                    ? "text-slate-400"
+                    : reconciliation?.isBalanced
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400"
+                }`}
+              >
+                {loading || !data ? "—" : formatCurrency(reconciliation.variance)}
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
-                BALANCED
-              </span>
+              {!loading && data && (
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[0.625rem] font-bold ${
+                    reconciliation?.isBalanced
+                      ? "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300"
+                      : "bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300"
+                  }`}
+                >
+                  {reconciliation?.isBalanced ? "BALANCED" : "REVIEW VARIANCE"}
+                </span>
+              )}
             </div>
           </div>
 
@@ -389,7 +420,8 @@ export default function BusinessFinancialTally({ refreshTrigger }) {
                 <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                   <span className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
-                    Platform Commission Retained (15%)
+                    Platform Commission Retained
+                    {commission?.effectiveRate ? ` (${commission.effectiveRate}%)` : ""}
                   </span>
                   <span className="font-mono text-slate-900 dark:text-white tabular-nums">
                     {formatCurrency(reconciliation.platformShare)}
@@ -434,9 +466,21 @@ export default function BusinessFinancialTally({ refreshTrigger }) {
                 <strong>Tally Equation:</strong> Inflow ({formatCurrencyCompact(reconciliation.grossInflow)}) = Host ({formatCurrencyCompact(reconciliation.hostShare)}) + Comm ({formatCurrencyCompact(reconciliation.platformShare)}) + Tax ({formatCurrencyCompact(reconciliation.statutoryTaxShare)}) + Fees ({formatCurrencyCompact(reconciliation.gatewayFeeShare)})
               </span>
             </div>
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold text-[0.625rem] shrink-0">
+            <div
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-white font-semibold text-[0.625rem] shrink-0 ${
+                loading || !data
+                  ? "bg-slate-400"
+                  : reconciliation?.isBalanced
+                  ? "bg-emerald-600"
+                  : "bg-amber-600"
+              }`}
+            >
               <CheckCircle2 className="w-3 h-3" />
-              Zero Discrepancy
+              {loading || !data
+                ? "Pending Sync"
+                : reconciliation?.isBalanced
+                ? "Zero Discrepancy"
+                : "Needs Reconciliation"}
             </div>
           </div>
         </div>

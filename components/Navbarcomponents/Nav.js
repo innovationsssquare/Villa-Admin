@@ -2,6 +2,8 @@
 
 import React from "react";
 import NotificationSheet from "./notification-sheet";
+import GlobalSearchDialog from "./GlobalSearchDialog";
+import AskVillaAiDialog from "./AskVillaAiDialog";
 import ThemeToggle from "@/components/ThemeToggle";
 import { MobileSidenavDrawer } from "./Sidenav";
 import { PanelLeft } from "lucide-react";
@@ -34,6 +36,8 @@ const Nav = () => {
         </button>
       </div>
       <div className="flex items-center gap-2">
+        <GlobalSearchDialog />
+        <AskVillaAiDialog />
         <ThemeToggle compact />
         <NotificationSheet />
       </div>

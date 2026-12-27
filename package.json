@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:operations": "node --test tests/operations-behavior.test.js"
   },
   "dependencies": {
     "@heroui/react": "^2.8.2",

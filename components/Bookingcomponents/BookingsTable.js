@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SortableTableHead } from "@/components/ui/data-table-controls";
 import { StatusBadge } from "./StatusBadge";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +38,14 @@ const formatCurrency = (amount, currency = "INR") => {
   }).format(amount);
 };
 
-export function BookingsTable({ bookings, isLoading, onViewBooking }) {
+export function BookingsTable({
+  bookings,
+  isLoading,
+  onViewBooking,
+  sortBy = "createdAt",
+  sortOrder = "desc",
+  onSort,
+}) {
   const safeBookings = Array.isArray(bookings) ? bookings : [];
 
   if (isLoading) {
@@ -66,14 +74,44 @@ export function BookingsTable({ bookings, isLoading, onViewBooking }) {
         <Table>
           <TableHeader>
             <TableRow className="bg-slate-50 dark:bg-[#0F172A]/70 hover:bg-slate-50 dark:hover:bg-[#0F172A]/70 border-b border-slate-200 dark:border-slate-700/80">
-              <TableHead className="font-semibold">Booking ID</TableHead>
+              <SortableTableHead
+                label="Booking ID"
+                sortKey="createdAt"
+                activeSortBy={sortBy}
+                activeSortOrder={sortOrder}
+                onSort={onSort}
+              />
               <TableHead className="font-semibold">Property</TableHead>
               <TableHead className="font-semibold">Customer</TableHead>
-              <TableHead className="font-semibold">Dates</TableHead>
+              <SortableTableHead
+                label="Dates"
+                sortKey="checkIn"
+                activeSortBy={sortBy}
+                activeSortOrder={sortOrder}
+                onSort={onSort}
+              />
               <TableHead className="font-semibold">Guests</TableHead>
-              <TableHead className="font-semibold">Amount</TableHead>
-              <TableHead className="font-semibold">Status</TableHead>
-              <TableHead className="font-semibold">Payment</TableHead>
+              <SortableTableHead
+                label="Amount"
+                sortKey="totalAmount"
+                activeSortBy={sortBy}
+                activeSortOrder={sortOrder}
+                onSort={onSort}
+              />
+              <SortableTableHead
+                label="Status"
+                sortKey="status"
+                activeSortBy={sortBy}
+                activeSortOrder={sortOrder}
+                onSort={onSort}
+              />
+              <SortableTableHead
+                label="Payment"
+                sortKey="paymentStatus"
+                activeSortBy={sortBy}
+                activeSortOrder={sortOrder}
+                onSort={onSort}
+              />
               <TableHead className="font-semibold">Mode</TableHead>
               <TableHead className="font-semibold text-right w-14">
                 Actions

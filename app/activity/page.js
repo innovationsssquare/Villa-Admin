@@ -35,7 +35,11 @@ import {
   Users,
   Wifi,
   X,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
 } from "lucide-react";
+import { TablePaginationBar } from "@/components/ui/data-table-controls";
 
 function formatRelativeTime(iso) {
   if (!iso) return "Never";
@@ -79,6 +83,10 @@ export default function UserOwnerActivityPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [activityPage, setActivityPage] = useState(1);
+  const [activityLimit, setActivityLimit] = useState(20);
+  const [activitySortBy, setActivitySortBy] = useState("createdAt");
+  const [activitySortOrder, setActivitySortOrder] = useState("desc");
   const [activityData, setActivityData] = useState(null);
   const debounceTimerRef = useRef(null);
   const { addToast } = useToast();
@@ -116,6 +124,10 @@ export default function UserOwnerActivityPage() {
       channel = channelFilter,
       timeframe = timeframeFilter,
       search = searchQuery,
+      page = activityPage,
+      limit = activityLimit,
+      sortBy = activitySortBy,
+      sortOrder = activitySortOrder,
     } = {}) => {
       const res = await getUserOwnerActivity({
         role,
@@ -123,11 +135,25 @@ export default function UserOwnerActivityPage() {
         channel,
         timeframe,
         search: search.trim(),
-        limit: 80,
+        page,
+        limit,
+        sortBy,
+        sortOrder,
       });
       applyResponse(res);
     },
-    [roleFilter, statusFilter, channelFilter, timeframeFilter, searchQuery, applyResponse]
+    [
+      roleFilter,
+      statusFilter,
+      channelFilter,
+      timeframeFilter,
+      searchQuery,
+      activityPage,
+      activityLimit,
+      activitySortBy,
+      activitySortOrder,
+      applyResponse,
+    ]
   );
 
   useEffect(() => {
@@ -139,7 +165,10 @@ export default function UserOwnerActivityPage() {
         channel: channelFilter,
         timeframe: timeframeFilter,
         search: searchQuery.trim(),
-        limit: 80,
+        page: activityPage,
+        limit: activityLimit,
+        sortBy: activitySortBy,
+        sortOrder: activitySortOrder,
       }).then((res) => {
         if (!active) return;
         applyResponse(res);
@@ -150,7 +179,18 @@ export default function UserOwnerActivityPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [roleFilter, statusFilter, channelFilter, timeframeFilter, searchQuery, applyResponse]);
+  }, [
+    roleFilter,
+    statusFilter,
+    channelFilter,
+    timeframeFilter,
+    searchQuery,
+    activityPage,
+    activityLimit,
+    activitySortBy,
+    activitySortOrder,
+    applyResponse,
+  ]);
 
   useEffect(() => {
     const unsubscribe = subscribeAdminEvents((evt) => {
@@ -508,12 +548,32 @@ export default function UserOwnerActivityPage() {
               </caption>
               <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-700 text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="py-2.5 px-3 whitespace-nowrap">Account</th>
-                  <th className="py-2.5 px-2.5 whitespace-nowrap">Role</th>
-                  <th className="py-2.5 px-2.5 whitespace-nowrap">Session State</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">
+                    <button type="button" onClick={() => { setActivitySortBy("name"); setActivitySortOrder(activitySortBy === "name" && activitySortOrder === "asc" ? "desc" : "asc"); setActivityPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Account {activitySortBy === "name" ? (activitySortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2.5 px-2.5 whitespace-nowrap">
+                    <button type="button" onClick={() => { setActivitySortBy("role"); setActivitySortOrder(activitySortBy === "role" && activitySortOrder === "asc" ? "desc" : "asc"); setActivityPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Role {activitySortBy === "role" ? (activitySortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2.5 px-2.5 whitespace-nowrap">
+                    <button type="button" onClick={() => { setActivitySortBy("isOnlineNow"); setActivitySortOrder(activitySortBy === "isOnlineNow" && activitySortOrder === "desc" ? "asc" : "desc"); setActivityPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Session State {activitySortBy === "isOnlineNow" ? (activitySortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
                   <th className="py-2.5 px-2.5 whitespace-nowrap">Platform &amp; Device</th>
-                  <th className="py-2.5 px-2.5 whitespace-nowrap">Last Active</th>
-                  <th className="py-2.5 px-2.5 whitespace-nowrap">Last Login</th>
+                  <th className="py-2.5 px-2.5 whitespace-nowrap">
+                    <button type="button" onClick={() => { setActivitySortBy("lastActiveAt"); setActivitySortOrder(activitySortBy === "lastActiveAt" && activitySortOrder === "desc" ? "asc" : "desc"); setActivityPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Last Active {activitySortBy === "lastActiveAt" ? (activitySortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2.5 px-2.5 whitespace-nowrap">
+                    <button type="button" onClick={() => { setActivitySortBy("createdAt"); setActivitySortOrder(activitySortBy === "createdAt" && activitySortOrder === "desc" ? "asc" : "desc"); setActivityPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Joined / Last Login {activitySortBy === "createdAt" ? (activitySortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
                   <th className="py-2.5 px-2.5 w-12 whitespace-nowrap text-right">
                     <span className="sr-only">Actions</span>
                   </th>
@@ -684,6 +744,17 @@ export default function UserOwnerActivityPage() {
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="p-2.5 border-t border-slate-200 dark:border-slate-700/80">
+            <TablePaginationBar
+              page={activityData?.pagination?.page || activityPage}
+              limit={activityData?.pagination?.limit || activityLimit}
+              total={activityData?.pagination?.total ?? activityData?.totalMatching ?? rows.length}
+              totalPages={activityData?.pagination?.totalPages || 1}
+              itemLabel="accounts"
+              onPageChange={(p) => setActivityPage(p)}
+              onLimitChange={(l) => { setActivityLimit(l); setActivityPage(1); }}
+            />
           </div>
         </div>
       </div>

@@ -21,7 +21,11 @@ import {
   ChevronRight,
   X,
   MoreVertical,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
 } from "lucide-react";
+import { TablePaginationBar } from "@/components/ui/data-table-controls";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,7 +75,10 @@ export default function HostPayoutsPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [hostPage, setHostPage] = useState(1);
-  const hostLimit = 20;
+  const [hostLimit, setHostLimit] = useState(20);
+  const [hostSortBy, setHostSortBy] = useState("createdAt");
+  const [hostSortOrder, setHostSortOrder] = useState("desc");
+  const [hostPagination, setHostPagination] = useState({ total: 0, page: 1, limit: 20, totalPages: 1 });
 
   // RazorpayX Live Balance state
   const [razorpayBalance, setRazorpayBalance] = useState(null);
@@ -93,7 +100,34 @@ export default function HostPayoutsPage() {
   const [debouncedLedgerSearch, setDebouncedLedgerSearch] = useState("");
   const [ledgerStatusFilter, setLedgerStatusFilter] = useState("all");
   const [ledgerPage, setLedgerPage] = useState(1);
-  const ledgerLimit = 20;
+  const [ledgerLimit, setLedgerLimit] = useState(20);
+  const [ledgerSortBy, setLedgerSortBy] = useState("createdAt");
+  const [ledgerSortOrder, setLedgerSortOrder] = useState("desc");
+  const [ledgerPagination, setLedgerPagination] = useState({ total: 0, page: 1, limit: 20, totalPages: 1 });
+
+  // Initialize filter/search from URL query params (e.g. ?filter=ready or ?search=BK-...)
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const f = sp.get("filter");
+        const q = sp.get("search");
+        if (f && ["all", "ready", "unverified", "dispute_held", "settled"].includes(f)) {
+          setStatusFilter(f);
+        }
+        if (q) {
+          setLedgerSearch(q);
+          setDebouncedLedgerSearch(q.trim());
+          setActiveTab("ledger");
+        }
+      } catch {}
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Debounce search inputs by 400ms to avoid firing requests on every keystroke
   useEffect(() => {
@@ -213,10 +247,18 @@ export default function HostPayoutsPage() {
     try {
       loadBalanceData();
       setLoading(true);
-      const res = await getAdminPendingHosts({ search: debouncedSearch, statusFilter });
+      const res = await getAdminPendingHosts({
+        search: debouncedSearch,
+        statusFilter,
+        page: hostPage,
+        limit: hostLimit,
+        sortBy: hostSortBy,
+        sortOrder: hostSortOrder,
+      });
       if (res?.success) {
         setHosts(res.data || []);
         setStats(res.stats || null);
+        if (res.pagination) setHostPagination(res.pagination);
       }
     } catch (err) {
       console.error("Failed to load host payouts:", err);
@@ -231,10 +273,19 @@ export default function HostPayoutsPage() {
       const res = await getAdminPayoutLedger({
         search: debouncedLedgerSearch,
         status: ledgerStatusFilter,
-        limit: 100,
+        page: ledgerPage,
+        limit: ledgerLimit,
+        sortBy: ledgerSortBy,
+        sortOrder: ledgerSortOrder,
       });
       if (res?.success) {
         setLedger(res.data || []);
+        setLedgerPagination({
+          total: res.total ?? (res.data || []).length,
+          page: res.page ?? ledgerPage,
+          limit: ledgerLimit,
+          totalPages: Math.max(1, res.totalPages || 1),
+        });
       }
     } catch (err) {
       console.error("Failed to load ledger:", err);
@@ -291,13 +342,27 @@ export default function HostPayoutsPage() {
     } else {
       loadLedgerData();
     }
-  }, [activeTab, debouncedSearch, statusFilter, debouncedLedgerSearch, ledgerStatusFilter]);
+  }, [
+    activeTab,
+    debouncedSearch,
+    statusFilter,
+    hostPage,
+    hostLimit,
+    hostSortBy,
+    hostSortOrder,
+    debouncedLedgerSearch,
+    ledgerStatusFilter,
+    ledgerPage,
+    ledgerLimit,
+    ledgerSortBy,
+    ledgerSortOrder,
+  ]);
 
-  const paginatedHosts = hosts.slice((hostPage - 1) * hostLimit, hostPage * hostLimit);
-  const totalHostPages = Math.max(1, Math.ceil(hosts.length / hostLimit));
+  const paginatedHosts = hosts;
+  const totalHostPages = Math.max(1, hostPagination.totalPages || 1);
 
-  const paginatedLedger = ledger.slice((ledgerPage - 1) * ledgerLimit, ledgerPage * ledgerLimit);
-  const totalLedgerPages = Math.max(1, Math.ceil(ledger.length / ledgerLimit));
+  const paginatedLedger = ledger;
+  const totalLedgerPages = Math.max(1, ledgerPagination.totalPages || 1);
 
   const openPayoutModal = (host, initialType = "direct") => {
     setSelectedHost(host);
@@ -727,12 +792,28 @@ export default function HostPayoutsPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-neutral-50/80 dark:bg-neutral-900/80 border-b border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold uppercase tracking-wider">
                     <tr>
-                      <th className="py-3.5 px-4">Host Profile</th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setHostSortBy("name"); setHostSortOrder(hostSortBy === "name" && hostSortOrder === "asc" ? "desc" : "asc"); setHostPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Host Profile {hostSortBy === "name" ? (hostSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
                       <th className="py-3.5 px-4">Bank / VPA Details</th>
-                      <th className="py-3.5 px-4">Verification</th>
-                      <th className="py-3.5 px-4">Gross Balance</th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setHostSortBy("payoutState"); setHostSortOrder(hostSortBy === "payoutState" && hostSortOrder === "asc" ? "desc" : "asc"); setHostPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Verification {hostSortBy === "payoutState" ? (hostSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setHostSortBy("pendingBalance"); setHostSortOrder(hostSortBy === "pendingBalance" && hostSortOrder === "desc" ? "asc" : "desc"); setHostPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Gross Balance {hostSortBy === "pendingBalance" ? (hostSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
                       <th className="py-3.5 px-4">Dispute Hold</th>
-                      <th className="py-3.5 px-4">Net Disbursable</th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setHostSortBy("disbursableBalance"); setHostSortOrder(hostSortBy === "disbursableBalance" && hostSortOrder === "desc" ? "asc" : "desc"); setHostPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Net Disbursable {hostSortBy === "disbursableBalance" ? (hostSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
                       <th className="py-3.5 px-4 text-right w-14">Actions</th>
                     </tr>
                   </thead>
@@ -941,41 +1022,17 @@ export default function HostPayoutsPage() {
               </div>
 
               {/* Hosts Pagination */}
-              {hosts.length > 0 && (
-                <div className="flex items-center justify-between px-3 py-2 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-700/80">
-                  <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Showing {(hostPage - 1) * hostLimit + 1} to{" "}
-                    {Math.min(hostPage * hostLimit, hosts.length)} of {hosts.length} hosts
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setHostPage((p) => Math.max(1, p - 1))}
-                      disabled={hostPage === 1}
-                      className="h-8 px-2.5 text-xs text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5 mr-1" />
-                      Previous
-                    </Button>
-                    <span className="px-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                      {hostPage} / {totalHostPages}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setHostPage((p) => Math.min(totalHostPages, p + 1))
-                      }
-                      disabled={hostPage >= totalHostPages}
-                      className="h-8 px-2.5 text-xs text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      Next
-                      <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                    </Button>
-                  </div>
-                </div>
-              )}
+              <div className="p-2.5 border-t border-slate-200 dark:border-slate-700/80">
+                <TablePaginationBar
+                  page={hostPage}
+                  limit={hostLimit}
+                  total={hostPagination.total || hosts.length}
+                  totalPages={totalHostPages}
+                  itemLabel="hosts"
+                  onPageChange={(p) => setHostPage(p)}
+                  onLimitChange={(l) => { setHostLimit(l); setHostPage(1); }}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -1022,12 +1079,36 @@ export default function HostPayoutsPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-neutral-50/80 dark:bg-neutral-900/80 border-b border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 font-semibold uppercase tracking-wider">
                     <tr>
-                      <th className="py-3.5 px-4">UTR / Transaction ID</th>
-                      <th className="py-3.5 px-4">Beneficiary Host</th>
-                      <th className="py-3.5 px-4">Amount</th>
-                      <th className="py-3.5 px-4">Method / Mode</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4">Timestamp</th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setLedgerSortBy("bookingReference"); setLedgerSortOrder(ledgerSortBy === "bookingReference" && ledgerSortOrder === "asc" ? "desc" : "asc"); setLedgerPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          UTR / Transaction ID {ledgerSortBy === "bookingReference" ? (ledgerSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setLedgerSortBy("ownerName"); setLedgerSortOrder(ledgerSortBy === "ownerName" && ledgerSortOrder === "asc" ? "desc" : "asc"); setLedgerPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Beneficiary Host {ledgerSortBy === "ownerName" ? (ledgerSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setLedgerSortBy("amount"); setLedgerSortOrder(ledgerSortBy === "amount" && ledgerSortOrder === "desc" ? "asc" : "desc"); setLedgerPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Amount {ledgerSortBy === "amount" ? (ledgerSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setLedgerSortBy("paymentMethod"); setLedgerSortOrder(ledgerSortBy === "paymentMethod" && ledgerSortOrder === "asc" ? "desc" : "asc"); setLedgerPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Method / Mode {ledgerSortBy === "paymentMethod" ? (ledgerSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setLedgerSortBy("status"); setLedgerSortOrder(ledgerSortBy === "status" && ledgerSortOrder === "asc" ? "desc" : "asc"); setLedgerPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Status {ledgerSortBy === "status" ? (ledgerSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
+                      <th className="py-3.5 px-4">
+                        <button type="button" onClick={() => { setLedgerSortBy("createdAt"); setLedgerSortOrder(ledgerSortBy === "createdAt" && ledgerSortOrder === "desc" ? "asc" : "desc"); setLedgerPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                          Timestamp {ledgerSortBy === "createdAt" ? (ledgerSortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                        </button>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800/60">
@@ -1092,41 +1173,17 @@ export default function HostPayoutsPage() {
               </div>
 
               {/* Ledger Pagination */}
-              {ledger.length > 0 && (
-                <div className="flex items-center justify-between px-3 py-2 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-700/80">
-                  <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Showing {(ledgerPage - 1) * ledgerLimit + 1} to{" "}
-                    {Math.min(ledgerPage * ledgerLimit, ledger.length)} of {ledger.length} records
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
-                      disabled={ledgerPage === 1}
-                      className="h-8 px-2.5 text-xs text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5 mr-1" />
-                      Previous
-                    </Button>
-                    <span className="px-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                      {ledgerPage} / {totalLedgerPages}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setLedgerPage((p) => Math.min(totalLedgerPages, p + 1))
-                      }
-                      disabled={ledgerPage >= totalLedgerPages}
-                      className="h-8 px-2.5 text-xs text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      Next
-                      <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                    </Button>
-                  </div>
-                </div>
-              )}
+              <div className="p-2.5 border-t border-slate-200 dark:border-slate-700/80">
+                <TablePaginationBar
+                  page={ledgerPage}
+                  limit={ledgerLimit}
+                  total={ledgerPagination.total || ledger.length}
+                  totalPages={totalLedgerPages}
+                  itemLabel="transactions"
+                  onPageChange={(p) => setLedgerPage(p)}
+                  onLimitChange={(l) => { setLedgerLimit(l); setLedgerPage(1); }}
+                />
+              </div>
             </div>
           </div>
         )}

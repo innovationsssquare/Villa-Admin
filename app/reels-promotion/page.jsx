@@ -33,6 +33,7 @@ import {
   BoostVacantWeekendReels,
 } from "@/lib/API/Reels/Reels";
 import { Badge } from "@/components/ui/badge";
+import { TablePaginationBar, sortRows } from "@/components/ui/data-table-controls";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -54,6 +55,10 @@ export default function ReelsYieldEnginePage() {
   const [weekendRange, setWeekendRange] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all"); // "all", "vacant", "booked", "pinned", "promoted"
+  const [sortBy, setSortBy] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(15);
 
   // Video preview modal
   const [previewVideo, setPreviewVideo] = useState(null);
@@ -206,9 +211,9 @@ export default function ReelsYieldEnginePage() {
     }
   };
 
-  // Filtered reels for presentation
+  // Filtered & sorted reels for presentation (newest DB entry first by default)
   const filteredReels = useMemo(() => {
-    return reels.filter((r) => {
+    const base = reels.filter((r) => {
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !query ||
@@ -225,7 +230,21 @@ export default function ReelsYieldEnginePage() {
 
       return true;
     });
-  }, [reels, searchQuery, statusFilter]);
+    return sortRows(base, sortBy, sortOrder, {
+      createdAt: (r) => r?.createdAt || "",
+      name: (r) => r?.name || "",
+      totalBookingsCount: (r) => Number(r?.totalBookingsCount || 0),
+      effectiveScore: (r) => Number(r?.effectiveScore || 0),
+      reelPriority: (r) => Number(r?.reelPriority || 0),
+    });
+  }, [reels, searchQuery, statusFilter, sortBy, sortOrder]);
+
+  const totalReelPages = Math.max(1, Math.ceil(filteredReels.length / limit));
+  const safeReelPage = Math.min(page, totalReelPages);
+  const paginatedReels = useMemo(
+    () => filteredReels.slice((safeReelPage - 1) * limit, safeReelPage * limit),
+    [filteredReels, safeReelPage, limit]
+  );
 
   const formattedWeekendDates = useMemo(() => {
     if (!weekendRange || !weekendRange.start || !weekendRange.end) {
@@ -421,14 +440,34 @@ export default function ReelsYieldEnginePage() {
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
 
-        <div className="relative w-full md:w-64 shrink-0">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search stay..."
-            className="pl-8 h-8 text-xs rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
-          />
+        <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
+          <select
+            aria-label="Sort reels"
+            value={`${sortBy}:${sortOrder}`}
+            onChange={(e) => {
+              const [k, o] = e.target.value.split(":");
+              setSortBy(k);
+              setSortOrder(o);
+              setPage(1);
+            }}
+            className="h-8 px-2.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-800 dark:text-slate-200 cursor-pointer"
+          >
+            <option value="createdAt:desc">Sort: Newest First</option>
+            <option value="createdAt:asc">Sort: Oldest First</option>
+            <option value="effectiveScore:desc">Sort: Yield Score</option>
+            <option value="reelPriority:desc">Sort: Priority Pts</option>
+            <option value="totalBookingsCount:desc">Sort: Most Booked</option>
+            <option value="name:asc">Sort: Name (A–Z)</option>
+          </select>
+          <div className="relative w-full md:w-64 shrink-0">
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+              placeholder="Search stay..."
+              className="pl-8 h-8 text-xs rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+            />
+          </div>
         </div>
       </div>
 
@@ -453,8 +492,10 @@ export default function ReelsYieldEnginePage() {
           <>
             {/* Mobile Card Layout (< md) */}
             <div className="md:hidden divide-y divide-neutral-200 dark:divide-neutral-800">
-              {filteredReels.map((reel, index) => {
-                const isTopRanked = index === 0;
+              {paginatedReels.map((reel, pageIdx) => {
+                const index = reels.findIndex((r) => r.id === reel.id);
+                const rankDisplay = (safeReelPage - 1) * limit + pageIdx + 1;
+                const isTopRanked = rankDisplay === 1;
                 return (
                   <div
                     key={reel.id}
@@ -476,7 +517,7 @@ export default function ReelsYieldEnginePage() {
                             : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
                         }`}
                       >
-                        {reel.isReelPinned ? <Pin className="w-3.5 h-3.5 fill-white" /> : index + 1}
+                        {reel.isReelPinned ? <Pin className="w-3.5 h-3.5 fill-white" /> : rankDisplay}
                       </span>
 
                       <div
@@ -614,19 +655,37 @@ export default function ReelsYieldEnginePage() {
                   <tr>
                     <th className="py-3 px-3.5 w-12 text-center">Rank</th>
                     <th className="py-3 px-3 w-16">Preview</th>
-                    <th className="py-3 px-3.5">Stay &amp; Category</th>
+                    <th className="py-3 px-3.5">
+                      <button type="button" onClick={() => { setSortBy("name"); setSortOrder(sortBy === "name" && sortOrder === "asc" ? "desc" : "asc"); setPage(1); }} className="uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                        Stay &amp; Category {sortBy === "name" ? (sortOrder === "asc" ? "↑" : "↓") : "↕"}
+                      </button>
+                    </th>
                     <th className="py-3 px-3.5">Upcoming Weekend Status</th>
-                    <th className="py-3 px-3.5">Bookings Performance</th>
-                    <th className="py-3 px-3.5">Yield Score</th>
+                    <th className="py-3 px-3.5">
+                      <button type="button" onClick={() => { setSortBy("totalBookingsCount"); setSortOrder(sortBy === "totalBookingsCount" && sortOrder === "desc" ? "asc" : "desc"); setPage(1); }} className="uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                        Bookings Performance {sortBy === "totalBookingsCount" ? (sortOrder === "asc" ? "↑" : "↓") : "↕"}
+                      </button>
+                    </th>
+                    <th className="py-3 px-3.5">
+                      <button type="button" onClick={() => { setSortBy("effectiveScore"); setSortOrder(sortBy === "effectiveScore" && sortOrder === "desc" ? "asc" : "desc"); setPage(1); }} className="uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                        Yield Score {sortBy === "effectiveScore" ? (sortOrder === "asc" ? "↑" : "↓") : "↕"}
+                      </button>
+                    </th>
                     <th className="py-3 px-3 w-24">Pin to Top</th>
-                    <th className="py-3 px-3 w-24">Priority Pts</th>
+                    <th className="py-3 px-3 w-24">
+                      <button type="button" onClick={() => { setSortBy("reelPriority"); setSortOrder(sortBy === "reelPriority" && sortOrder === "desc" ? "asc" : "desc"); setPage(1); }} className="uppercase cursor-pointer hover:text-neutral-900 dark:hover:text-white">
+                        Priority Pts {sortBy === "reelPriority" ? (sortOrder === "asc" ? "↑" : "↓") : "↕"}
+                      </button>
+                    </th>
                     <th className="py-3 px-3 w-32">Display Badge</th>
                     <th className="py-3 px-3.5 w-14 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-                  {filteredReels.map((reel, index) => {
-                    const isTopRanked = index === 0;
+                  {paginatedReels.map((reel, pageIdx) => {
+                    const index = reels.findIndex((r) => r.id === reel.id);
+                    const rankDisplay = (safeReelPage - 1) * limit + pageIdx + 1;
+                    const isTopRanked = rankDisplay === 1;
 
                     return (
                       <tr
@@ -650,7 +709,7 @@ export default function ReelsYieldEnginePage() {
                                 : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
                             }`}
                           >
-                            {reel.isReelPinned ? <Pin className="w-3.5 h-3.5 fill-white" /> : index + 1}
+                            {reel.isReelPinned ? <Pin className="w-3.5 h-3.5 fill-white" /> : rankDisplay}
                           </span>
                         </td>
 
@@ -852,6 +911,18 @@ export default function ReelsYieldEnginePage() {
               </table>
               <ScrollBar orientation="horizontal" />
             </ScrollArea>
+            <div className="p-2.5 border-t border-slate-200 dark:border-slate-700/80">
+              <TablePaginationBar
+                page={safeReelPage}
+                limit={limit}
+                total={filteredReels.length}
+                totalPages={totalReelPages}
+                itemLabel="reels"
+                pageSizeOptions={[10, 15, 25, 50, 100]}
+                onPageChange={(p) => setPage(p)}
+                onLimitChange={(l) => { setLimit(l); setPage(1); }}
+              />
+            </div>
           </>
         )}
       </div>

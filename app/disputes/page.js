@@ -23,7 +23,11 @@ import {
   X,
   Radio,
   MoreVertical,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
 } from "lucide-react";
+import { TablePaginationBar } from "@/components/ui/data-table-controls";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +44,7 @@ import {
   resolveDispute,
   createDispute,
 } from "@/lib/API/Dispute/Dispute";
+import { summarizeDisputeCase } from "@/lib/API/Ai/AiAssistant";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
@@ -62,7 +67,11 @@ export default function DisputesPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");
+  const [urlBootstrapped, setUrlBootstrapped] = useState(false);
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [sortBy, setSortBy] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1, limit: 10 });
 
   // Drawer / Detail Modal
@@ -84,6 +93,8 @@ export default function DisputesPage() {
   // Status Change
   const [newStatus, setNewStatus] = useState("");
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [aiSummary, setAiSummary] = useState(null);
+  const [aiBusy, setAiBusy] = useState(false);
 
   // Create Dispute Modal
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -111,7 +122,9 @@ export default function DisputesPage() {
         status: statusFilter,
         priority: priorityFilter,
         page,
-        limit: 10,
+        limit,
+        sortBy,
+        sortOrder,
       });
 
       if (res?.success) {
@@ -129,10 +142,31 @@ export default function DisputesPage() {
   };
 
   useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const s = sp.get("status");
+        const p = sp.get("priority");
+        const q = sp.get("search");
+        if (s) setStatusFilter(s);
+        if (p) setPriorityFilter(p);
+        if (q) setSearch(q);
+      } catch {}
+      setUrlBootstrapped(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     setPage(1);
   }, [search, statusFilter, priorityFilter]);
 
   useEffect(() => {
+    if (!urlBootstrapped) return;
     loadDisputes();
 
     const unsubscribe = subscribeAdminEvents(({ event }) => {
@@ -148,7 +182,7 @@ export default function DisputesPage() {
     return () => {
       if (typeof unsubscribe === "function") unsubscribe();
     };
-  }, [search, statusFilter, priorityFilter, page]);
+  }, [urlBootstrapped, search, statusFilter, priorityFilter, page, limit, sortBy, sortOrder]);
 
   const openDisputeDetails = async (dispute) => {
     setSelectedDispute(dispute);
@@ -158,6 +192,7 @@ export default function DisputesPage() {
     setAmountPaidToOwner("0");
     setResolutionSummary("");
     setNewNote("");
+    setAiSummary(null);
     setNewStatus(dispute.status);
 
     // Fetch fresh detailed record
@@ -173,6 +208,22 @@ export default function DisputesPage() {
     } finally {
       setDetailLoading(false);
     }
+  };
+
+  const handleSummarizeDispute = async () => {
+    if (!selectedDispute?._id || aiBusy) return;
+    setAiBusy(true);
+    const res = await summarizeDisputeCase(selectedDispute._id);
+    if (res?.success && res?.data?.summary) {
+      setAiSummary(res.data.summary);
+    } else {
+      addToast({
+        title: "Case Summary Unavailable",
+        description: res?.message || "Configure GEMINI_API_KEY in villa-backend.",
+        variant: "destructive",
+      });
+    }
+    setAiBusy(false);
   };
 
   const handleAddNote = async (e) => {
@@ -490,12 +541,28 @@ export default function DisputesPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-[#0F172A]/80 border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-[0.6875rem] font-semibold uppercase tracking-wider">
                 <tr>
-                  <th className="py-2 px-3">Dispute ID & Case</th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("createdAt"); setSortOrder(sortBy === "createdAt" && sortOrder === "desc" ? "asc" : "desc"); setPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Dispute ID &amp; Case {sortBy === "createdAt" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
                   <th className="py-2 px-3">Raised By</th>
                   <th className="py-2 px-3">Category</th>
-                  <th className="py-2 px-3">Claimed Amount</th>
-                  <th className="py-2 px-3">Priority</th>
-                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("disputedAmount"); setSortOrder(sortBy === "disputedAmount" && sortOrder === "desc" ? "asc" : "desc"); setPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Claimed Amount {sortBy === "disputedAmount" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("priority"); setSortOrder(sortBy === "priority" && sortOrder === "desc" ? "asc" : "desc"); setPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Priority {sortBy === "priority" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("status"); setSortOrder(sortBy === "status" && sortOrder === "asc" ? "desc" : "asc"); setPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Status {sortBy === "status" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
                   <th className="py-2 px-3 text-right w-14">Actions</th>
                 </tr>
               </thead>
@@ -609,38 +676,16 @@ export default function DisputesPage() {
 
           {/* Disputes Pagination */}
           {pagination.total > 0 && (
-            <div className="flex items-center justify-between px-3 py-2 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-700/80 rounded-b-xl">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Showing {(page - 1) * pagination.limit + 1} to{" "}
-                {Math.min(page * pagination.limit, pagination.total)} of {pagination.total} disputes
-              </span>
-              <div className="flex items-center gap-1.5">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="h-8 px-2.5 text-xs text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5 mr-1" />
-                  Previous
-                </Button>
-                <span className="px-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                  {page} / {pagination.totalPages || 1}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setPage((p) => Math.min(pagination.totalPages || 1, p + 1))
-                  }
-                  disabled={page >= (pagination.totalPages || 1)}
-                  className="h-8 px-2.5 text-xs text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 cursor-pointer disabled:cursor-not-allowed"
-                >
-                  Next
-                  <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                </Button>
-              </div>
+            <div className="p-2.5 bg-white dark:bg-[#1E293B] border-t border-slate-200 dark:border-slate-700/80 rounded-b-xl">
+              <TablePaginationBar
+                page={page}
+                limit={limit}
+                total={pagination.total}
+                totalPages={pagination.totalPages || 1}
+                itemLabel="disputes"
+                onPageChange={(p) => setPage(p)}
+                onLimitChange={(l) => { setLimit(l); setPage(1); }}
+              />
             </div>
           )}
         </div>
@@ -719,13 +764,53 @@ export default function DisputesPage() {
 
                 {/* Complaint Description */}
                 <div className="p-4 rounded-xl bg-neutral-50/80 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800 space-y-1">
-                  <span className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500 tracking-wider block">
-                    Claim Description & Details
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase text-neutral-400 dark:text-neutral-500 tracking-wider block">
+                      Claim Description & Details
+                    </span>
+                    <button
+                      type="button"
+                      disabled={aiBusy}
+                      onClick={handleSummarizeDispute}
+                      className="px-2.5 py-1 rounded-md bg-[#1E293B] hover:bg-[#334155] dark:bg-[#334155] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      {aiBusy ? "Summarizing..." : "Summarize Case (AI)"}
+                    </button>
+                  </div>
                   <p className="text-neutral-800 dark:text-neutral-200 text-xs leading-relaxed whitespace-pre-wrap">
                     {selectedDispute.description}
                   </p>
                 </div>
+
+                {aiSummary && (
+                  <div className="p-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-[#0F172A]/70 space-y-2 text-[11px]">
+                    <p className="font-bold text-slate-900 dark:text-white">
+                      AI Investigator Brief (Advisory — Human Decision Required)
+                    </p>
+                    <p><strong>Verified Booking Record:</strong> {aiSummary.verifiedBookingSummary}</p>
+                    <p><strong>Reported Issue (Claim):</strong> {aiSummary.reportedIssue}</p>
+                    {aiSummary.guestOrReporterAccount && (
+                      <p><strong>Reporter Account:</strong> {aiSummary.guestOrReporterAccount}</p>
+                    )}
+                    {aiSummary.ownerOrCounterpartyAccount && (
+                      <p><strong>Counterparty Account:</strong> {aiSummary.ownerOrCounterpartyAccount}</p>
+                    )}
+                    <p><strong>Evidence:</strong> {aiSummary.availableEvidenceSummary}</p>
+                    {aiSummary.missingInformation?.length > 0 && (
+                      <p><strong>Missing Info:</strong> {aiSummary.missingInformation.join("; ")}</p>
+                    )}
+                    {aiSummary.investigatorQuestions?.length > 0 && (
+                      <div>
+                        <strong>Questions for Investigator:</strong>
+                        <ul className="list-disc pl-4 mt-0.5 space-y-0.5">
+                          {aiSummary.investigatorQuestions.map((q, i) => (
+                            <li key={i}>{q}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Evidence Gallery if present */}
                 {selectedDispute.evidence && selectedDispute.evidence.length > 0 && (

@@ -12,7 +12,7 @@ import {
   Wifi,
 } from "lucide-react";
 
-export default function UserOwnerActivityStrip({ activitySummary, loading }) {
+export default function UserOwnerActivityStrip({ activitySummary, loading, error = null, onRetry = null }) {
   if (loading) {
     return (
       <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs animate-pulse flex items-center justify-between gap-3">
@@ -52,16 +52,26 @@ export default function UserOwnerActivityStrip({ activitySummary, loading }) {
                 <Wifi className="w-2.5 h-2.5" />
                 {onlineNow.total} Online
               </span>
+            ) : error ? (
+              <button
+                type="button"
+                onClick={() => onRetry?.()}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-[0.625rem] font-semibold cursor-pointer"
+              >
+                Unavailable · Retry
+              </button>
             ) : (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-[0.625rem] font-semibold">
-                Backend Deploy Needed
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[0.625rem] font-semibold">
+                No Snapshot Yet
               </span>
             )}
           </div>
           <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate">
             {hasLiveSummary
               ? `Active signed-in sessions across website & mobile apps (${totals.users} users · ${totals.owners} owners registered)`
-              : "Deploy Villaproject-Backend to stream live signed-in user and owner counts"}
+              : error
+              ? `Activity refresh failed: ${error}`
+              : "Waiting for live signed-in user and owner snapshot"}
           </p>
         </div>
       </div>

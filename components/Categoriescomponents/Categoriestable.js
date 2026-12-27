@@ -6,6 +6,7 @@ import { fetchAllCategories, fetchCategorybyid } from "@/lib/Redux/Slices/master
 import { useDispatch, useSelector } from "react-redux"
 import { useState, useEffect } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { SortableTableHead, TablePaginationBar, sortRows } from "@/components/ui/data-table-controls"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CalendarDays, Tag, Plus, Edit, Trash2, Upload, X, Search, ChevronLeft, ChevronRight, MoreVertical } from "lucide-react"
 import {
@@ -67,11 +68,13 @@ export function Categoriestable() {
 
   const [searchQuery, setSearchQuery] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 10
+  const [itemsPerPage, setItemsPerPage] = useState(10)
+  const [sortBy, setSortBy] = useState("createdAt")
+  const [sortOrder, setSortOrder] = useState("desc")
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [searchQuery])
+  }, [searchQuery, sortBy, sortOrder])
 
   const filteredCategories = (categories || []).filter((cat) => {
     if (!searchQuery.trim()) return true
@@ -83,8 +86,14 @@ export function Categoriestable() {
     )
   })
 
-  const totalPages = Math.max(1, Math.ceil(filteredCategories.length / itemsPerPage))
-  const paginatedCategories = filteredCategories.slice(
+  const sortedCategories = sortRows(filteredCategories, sortBy, sortOrder, {
+    name: (c) => c?.name || "",
+    createdAt: (c) => c?.createdAt || "",
+    updatedAt: (c) => c?.updatedAt || "",
+  })
+
+  const totalPages = Math.max(1, Math.ceil(sortedCategories.length / itemsPerPage))
+  const paginatedCategories = sortedCategories.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   )
@@ -566,9 +575,31 @@ export function Categoriestable() {
                 <TableHeader>
                   <TableRow className="bg-gray-50 dark:bg-neutral-900/60 border-b border-gray-200 dark:border-neutral-800">
                     <TableHead className="w-[80px] text-gray-700 dark:text-neutral-300">Image</TableHead>
-                    <TableHead className="text-gray-700 dark:text-neutral-300">Category</TableHead>
-                    <TableHead className="hidden md:table-cell text-gray-700 dark:text-neutral-300">Created</TableHead>
-                    <TableHead className="hidden lg:table-cell text-gray-700 dark:text-neutral-300">Updated</TableHead>
+                    <SortableTableHead
+                      label="Category"
+                      sortKey="name"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1) }}
+                      defaultOrder="asc"
+                      className="text-gray-700 dark:text-neutral-300"
+                    />
+                    <SortableTableHead
+                      label="Created"
+                      sortKey="createdAt"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1) }}
+                      className="hidden md:table-cell text-gray-700 dark:text-neutral-300"
+                    />
+                    <SortableTableHead
+                      label="Updated"
+                      sortKey="updatedAt"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1) }}
+                      className="hidden lg:table-cell text-gray-700 dark:text-neutral-300"
+                    />
                     <TableHead className="text-right text-gray-700 dark:text-neutral-300 w-14">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -660,36 +691,17 @@ export function Categoriestable() {
                 </TableBody>
               </Table>
 
-              {filteredCategories.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-gray-200 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-900/30">
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                    Showing <span className="font-semibold text-neutral-700 dark:text-neutral-300">{(currentPage - 1) * itemsPerPage + 1}</span> to{" "}
-                    <span className="font-semibold text-neutral-700 dark:text-neutral-300">{Math.min(currentPage * itemsPerPage, filteredCategories.length)}</span> of{" "}
-                    <span className="font-semibold text-neutral-700 dark:text-neutral-300">{filteredCategories.length}</span> categories
-                  </p>
-                  {totalPages > 1 && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        disabled={currentPage <= 1}
-                        className="inline-flex items-center justify-center px-2.5 py-1 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5 mr-1" /> Previous
-                      </button>
-                      <span className="text-xs font-semibold px-2 text-neutral-600 dark:text-neutral-300">
-                        Page {currentPage} of {totalPages}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                        disabled={currentPage >= totalPages}
-                        className="inline-flex items-center justify-center px-2.5 py-1 text-xs font-medium rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
-                      >
-                        Next <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                      </button>
-                    </div>
-                  )}
+              {sortedCategories.length > 0 && (
+                <div className="p-2.5 border-t border-gray-200 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-900/30">
+                  <TablePaginationBar
+                    page={currentPage}
+                    limit={itemsPerPage}
+                    total={sortedCategories.length}
+                    totalPages={totalPages}
+                    itemLabel="categories"
+                    onPageChange={(p) => setCurrentPage(p)}
+                    onLimitChange={(l) => { setItemsPerPage(l); setCurrentPage(1) }}
+                  />
                 </div>
               )}
             </div>

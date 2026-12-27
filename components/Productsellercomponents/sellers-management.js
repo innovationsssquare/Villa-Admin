@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SortableTableHead, TablePaginationBar } from "@/components/ui/data-table-controls";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@heroui/react";
 import {
@@ -51,10 +52,12 @@ import { fetchAllCategories } from "@/lib/Redux/Slices/masterSlice";
 
 export default function SellersManagement() {
   const [selectedValue, setSelectedValue] = useState("");
-  const [sortValue, setSortValue] = useState("sort-by");
+  const [sortBy, setSortBy] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
   const [isVerified, setisVerified] = useState();
   const [Tab, setTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const router = useRouter();
@@ -63,24 +66,14 @@ export default function SellersManagement() {
   );
   const { categories } = useSelector((state) => state.master);
 
-  const filteredOwners = useMemo(() => {
-    if (!Array.isArray(data)) return [];
-    if (!searchQuery || searchQuery.trim() === "") return data;
-    const q = searchQuery.toLowerCase().trim();
-    return data.filter((owner) => {
-      const name = (owner?.name || "").toLowerCase();
-      const email = (owner?.email || "").toLowerCase();
-      const phone = (owner?.phone || owner?.phoneNumber || owner?.bankDetails?.phone || "").toLowerCase();
-      const id = (owner?._id || "").toLowerCase();
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
 
-      return (
-        name.includes(q) ||
-        email.includes(q) ||
-        phone.includes(q) ||
-        id.includes(q)
-      );
-    });
-  }, [data, searchQuery]);
+  const filteredOwners = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   const dispatch = useDispatch();
   useEffect(() => {
@@ -89,9 +82,12 @@ export default function SellersManagement() {
         isVerified,
         page: currentPage,
         limit: itemsPerPage,
+        search: debouncedSearch,
+        sortBy,
+        sortOrder,
       })
     );
-  }, [dispatch, isVerified, itemsPerPage, currentPage]);
+  }, [dispatch, isVerified, itemsPerPage, currentPage, debouncedSearch, sortBy, sortOrder]);
 
   useEffect(() => {
     dispatch(fetchAllCategories());
@@ -99,7 +95,10 @@ export default function SellersManagement() {
 
   const handletabchange = (value) => {
     setTab(value);
-    setisVerified(value === "verified" ? true : undefined);
+    setCurrentPage(1);
+    if (value === "verified") setisVerified(true);
+    else if (value === "pending") setisVerified(false);
+    else setisVerified(undefined);
   };
 
   const handlePageChange = (newPage) => {
@@ -178,81 +177,19 @@ export default function SellersManagement() {
     const visiblePages = getVisiblePages();
 
     return (
-      <div className="mt-6">
-        <Pagination>
-          <PaginationContent>
-            {/* Previous Button */}
-            <PaginationItem>
-              <PaginationPrevious
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handlePageChange(currentPageFromAPI - 1);
-                }}
-                className={
-                  currentPageFromAPI === 1
-                    ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
-              />
-            </PaginationItem>
-
-            {/* Page Numbers - Always show at least page 1 */}
-            {totalPages === 1 ? (
-              <PaginationItem>
-                <PaginationLink
-                  href="#"
-                  isActive={true}
-                  className="cursor-pointer"
-                >
-                  1
-                </PaginationLink>
-              </PaginationItem>
-            ) : (
-              visiblePages.map((pageItem, index) => (
-                <PaginationItem key={index}>
-                  {pageItem === "ellipsis" ? (
-                    <PaginationEllipsis />
-                  ) : (
-                    <PaginationLink
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handlePageChange(pageItem);
-                      }}
-                      isActive={pageItem === currentPageFromAPI}
-                      className="cursor-pointer"
-                    >
-                      {pageItem}
-                    </PaginationLink>
-                  )}
-                </PaginationItem>
-              ))
-            )}
-
-            {/* Next Button */}
-            <PaginationItem>
-              <PaginationNext
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handlePageChange(currentPageFromAPI + 1);
-                }}
-                className={
-                  currentPageFromAPI === totalPages
-                    ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-
-        {/* Pagination Info */}
-        <div className="mt-4 text-sm text-gray-500 text-center">
-          Showing page {currentPageFromAPI} of {totalPages} ({total} total
-          items)
-        </div>
+      <div className="mt-4">
+        <TablePaginationBar
+          page={currentPageFromAPI || currentPage}
+          limit={itemsPerPage}
+          total={total || 0}
+          totalPages={totalPages || 1}
+          itemLabel="owners"
+          onPageChange={(p) => handlePageChange(p)}
+          onLimitChange={(l) => {
+            setItemsPerPage(l);
+            setCurrentPage(1);
+          }}
+        />
       </div>
     );
   };
@@ -282,6 +219,7 @@ export default function SellersManagement() {
               onClick={() => {
                 setTab("verified");
                 setisVerified(true);
+                setCurrentPage(1);
               }}
               className={`rounded-lg px-3.5 py-1.5 text-xs cursor-pointer font-semibold transition-colors ${
                 Tab === "verified"
@@ -290,6 +228,21 @@ export default function SellersManagement() {
               }`}
             >
               Verified Owners
+            </TabsTrigger>
+            <TabsTrigger
+              value="pending"
+              onClick={() => {
+                setTab("pending");
+                setisVerified(false);
+                setCurrentPage(1);
+              }}
+              className={`rounded-lg px-3.5 py-1.5 text-xs cursor-pointer font-semibold transition-colors ${
+                Tab === "pending"
+                  ? "!bg-[#1E293B] !text-white dark:!bg-[#334155] dark:!text-white border border-transparent dark:border-slate-600"
+                  : "bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
+            >
+              Pending Verification
             </TabsTrigger>
             <Link
               href="/host-inquiries"
@@ -300,6 +253,28 @@ export default function SellersManagement() {
             </Link>
           </TabsList>
 
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Select
+            value={`${sortBy}:${sortOrder}`}
+            onValueChange={(val) => {
+              const [k, o] = val.split(":");
+              setSortBy(k);
+              setSortOrder(o);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className="h-8 w-44 text-xs bg-slate-50 dark:bg-[#0F172A]/80 border-slate-200 dark:border-slate-700 rounded-lg">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="createdAt:desc" className="text-xs">Newest First</SelectItem>
+              <SelectItem value="createdAt:asc" className="text-xs">Oldest First</SelectItem>
+              <SelectItem value="name:asc" className="text-xs">Name (A–Z)</SelectItem>
+              <SelectItem value="name:desc" className="text-xs">Name (Z–A)</SelectItem>
+              <SelectItem value="isVerified:desc" className="text-xs">Verified First</SelectItem>
+              <SelectItem value="updatedAt:desc" className="text-xs">Recently Updated</SelectItem>
+            </SelectContent>
+          </Select>
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <Input
@@ -321,6 +296,7 @@ export default function SellersManagement() {
                 <X className="h-3 w-3" />
               </button>
             )}
+          </div>
           </div>
         </div>
 
@@ -355,21 +331,38 @@ export default function SellersManagement() {
               <Table>
                 <TableHeader className="bg-gray-50 dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
                   <TableRow className="border-b border-gray-200 dark:border-neutral-800">
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Owner Name
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Email
-                    </TableHead>
+                    <SortableTableHead
+                      label="Owner Name"
+                      sortKey="name"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                      defaultOrder="asc"
+                      className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+                    />
+                    <SortableTableHead
+                      label="Email"
+                      sortKey="email"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                      defaultOrder="asc"
+                      className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+                    />
                     <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
                       Phone No
                     </TableHead>
                     <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
                       Total Properties
                     </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Status
-                    </TableHead>
+                    <SortableTableHead
+                      label="Status"
+                      sortKey="isVerified"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                      className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+                    />
                     <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider text-right w-14">
                       Action
                     </TableHead>
@@ -472,21 +465,38 @@ export default function SellersManagement() {
               <Table>
                 <TableHeader className="bg-gray-50 dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
                   <TableRow className="border-b border-gray-200 dark:border-neutral-800">
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Owner Name
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Email
-                    </TableHead>
+                    <SortableTableHead
+                      label="Owner Name"
+                      sortKey="name"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                      defaultOrder="asc"
+                      className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+                    />
+                    <SortableTableHead
+                      label="Email"
+                      sortKey="email"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                      defaultOrder="asc"
+                      className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+                    />
                     <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
                       Phone No
                     </TableHead>
                     <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
                       Total Properties
                     </TableHead>
-                    <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                      Status
-                    </TableHead>
+                    <SortableTableHead
+                      label="Status"
+                      sortKey="isVerified"
+                      activeSortBy={sortBy}
+                      activeSortOrder={sortOrder}
+                      onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                      className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+                    />
                     <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider text-right w-14">
                       Action
                     </TableHead>

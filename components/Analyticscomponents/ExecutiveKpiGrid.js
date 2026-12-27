@@ -64,10 +64,14 @@ export default function ExecutiveKpiGrid({ summary, bookingStatus, payoutStats, 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
       {/* 1. Gross Revenue Card */}
-      <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+      <Link
+        href="/revenue"
+        className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-400 dark:hover:border-slate-500 transition-colors group block"
+      >
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1 truncate">
             Gross Volume
+            <ArrowUpRight className="w-3 h-3 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
           </span>
           <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
             <ReceiptIndianRupee className="w-3.5 h-3.5" />
@@ -86,13 +90,17 @@ export default function ExecutiveKpiGrid({ summary, bookingStatus, payoutStats, 
             {formatCurrency(pendingRev)} due
           </span>
         </div>
-      </div>
+      </Link>
 
       {/* 2. Bookings Card */}
-      <div className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+      <Link
+        href="/booking"
+        className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700/80 p-3 shadow-2xs hover:border-slate-400 dark:hover:border-slate-500 transition-colors group block"
+      >
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+          <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1 truncate">
             Reservations
+            <ArrowUpRight className="w-3 h-3 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors shrink-0" />
           </span>
           <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-[#0F172A]/80 text-[#1E293B] dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70 shrink-0">
             <CalendarCheck className="w-3.5 h-3.5" />
@@ -115,7 +123,7 @@ export default function ExecutiveKpiGrid({ summary, bookingStatus, payoutStats, 
             </>
           )}
         </div>
-      </div>
+      </Link>
 
       {/* 3. Host Payouts Card */}
       <Link

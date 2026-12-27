@@ -46,6 +46,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SortableTableHead, TablePaginationBar } from "@/components/ui/data-table-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,29 +100,70 @@ export default function OfflineBookingsPage() {
   });
 
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [propertyTypeFilter, setPropertyTypeFilter] = useState("all");
   const [paymentStatusFilter, setPaymentStatusFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  // Server-side sorting & pagination (Bookings tab)
+  const [bookingPage, setBookingPage] = useState(1);
+  const [bookingLimit, setBookingLimit] = useState(20);
+  const [bookingSortBy, setBookingSortBy] = useState("createdAt");
+  const [bookingSortOrder, setBookingSortOrder] = useState("desc");
+  const [bookingPagination, setBookingPagination] = useState({ total: 0, page: 1, limit: 20, totalPages: 1 });
+
+  // Server-side sorting & pagination (Audience tab)
+  const [audiencePage, setAudiencePage] = useState(1);
+  const [audienceLimit, setAudienceLimit] = useState(20);
+  const [audienceSortBy, setAudienceSortBy] = useState("lastStayDate");
+  const [audienceSortOrder, setAudienceSortOrder] = useState("desc");
+  const [audiencePagination, setAudiencePagination] = useState({ total: 0, page: 1, limit: 20, totalPages: 1 });
+
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [copiedNotification, setCopiedNotification] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setBookingPage(1);
+      setAudiencePage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  useEffect(() => {
+    setBookingPage(1);
+    setAudiencePage(1);
+  }, [propertyTypeFilter, paymentStatusFilter, statusFilter]);
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [bookingsRes, audienceRes] = await Promise.all([
         GetOfflineBookingsAdmin({
+          page: bookingPage,
+          limit: bookingLimit,
+          sortBy: bookingSortBy,
+          sortOrder: bookingSortOrder,
           propertyType: propertyTypeFilter !== "all" ? propertyTypeFilter : undefined,
           paymentStatus: paymentStatusFilter !== "all" ? paymentStatusFilter : undefined,
           status: statusFilter !== "all" ? statusFilter : undefined,
-          search: search || undefined,
+          search: debouncedSearch || undefined,
         }),
-        GetOfflinePromotionalUsers(),
+        GetOfflinePromotionalUsers({
+          page: audiencePage,
+          limit: audienceLimit,
+          sortBy: audienceSortBy,
+          sortOrder: audienceSortOrder,
+          propertyType: propertyTypeFilter !== "all" ? propertyTypeFilter : undefined,
+          search: debouncedSearch || undefined,
+        }),
       ]);
 
       if (bookingsRes?.success) {
         setBookings(bookingsRes.data || []);
+        if (bookingsRes.pagination) setBookingPagination(bookingsRes.pagination);
         if (bookingsRes.stats) {
           setStats((prev) => ({
             ...prev,
@@ -132,9 +174,11 @@ export default function OfflineBookingsPage() {
 
       if (audienceRes?.success) {
         setPromotionalAudience(audienceRes.data || []);
+        if (audienceRes.pagination) setAudiencePagination(audienceRes.pagination);
         setStats((prev) => ({
           ...prev,
-          uniqueAudienceCount: audienceRes.totalCount || audienceRes.data?.length || 0,
+          uniqueAudienceCount:
+            audienceRes.pagination?.total ?? audienceRes.totalCount ?? audienceRes.data?.length ?? 0,
         }));
       }
     } catch (err) {
@@ -142,51 +186,27 @@ export default function OfflineBookingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [propertyTypeFilter, paymentStatusFilter, statusFilter, search]);
+  }, [
+    propertyTypeFilter,
+    paymentStatusFilter,
+    statusFilter,
+    debouncedSearch,
+    bookingPage,
+    bookingLimit,
+    bookingSortBy,
+    bookingSortOrder,
+    audiencePage,
+    audienceLimit,
+    audienceSortBy,
+    audienceSortOrder,
+  ]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  // Filtered lists for client-side search reactivity
-  const filteredBookings = useMemo(() => {
-    if (!search.trim()) return bookings;
-    const q = search.toLowerCase().trim();
-    return bookings.filter((b) => {
-      const guest = b.customerDetails || {};
-      const fullName = `${guest.firstName || ""} ${guest.lastName || ""}`.toLowerCase();
-      const mobile = (guest.mobile || "").toLowerCase();
-      const email = (guest.email || "").toLowerCase();
-      const city = (guest.city || "").toLowerCase();
-      const propertyName = (b.propertySnapshot?.name || "").toLowerCase();
-      const bookingId = (b._id || "").toLowerCase();
-      return (
-        fullName.includes(q) ||
-        mobile.includes(q) ||
-        email.includes(q) ||
-        city.includes(q) ||
-        propertyName.includes(q) ||
-        bookingId.includes(q)
-      );
-    });
-  }, [bookings, search]);
-
-  const filteredAudience = useMemo(() => {
-    if (!search.trim()) return promotionalAudience;
-    const q = search.toLowerCase().trim();
-    return promotionalAudience.filter((user) => {
-      const fullName = `${user.firstName || ""} ${user.lastName || ""}`.toLowerCase();
-      const mobile = (user.mobile || "").toLowerCase();
-      const email = (user.email || "").toLowerCase();
-      const city = (user.city || "").toLowerCase();
-      return (
-        fullName.includes(q) ||
-        mobile.includes(q) ||
-        email.includes(q) ||
-        city.includes(q)
-      );
-    });
-  }, [promotionalAudience, search]);
+  const filteredBookings = bookings;
+  const filteredAudience = promotionalAudience;
 
   const handleResetFilters = () => {
     setSearch("");
@@ -564,13 +584,48 @@ export default function OfflineBookingsPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-neutral-50/70 dark:bg-neutral-900/60 border-b border-neutral-200/80 dark:border-neutral-800">
-                    <TableHead className="font-semibold text-xs">Ref ID</TableHead>
+                    <SortableTableHead
+                      label="Ref ID"
+                      sortKey="createdAt"
+                      activeSortBy={bookingSortBy}
+                      activeSortOrder={bookingSortOrder}
+                      onSort={(k, o) => { setBookingSortBy(k); setBookingSortOrder(o); setBookingPage(1); }}
+                      className="font-semibold text-xs"
+                    />
                     <TableHead className="font-semibold text-xs">Guest Information (Promotion)</TableHead>
                     <TableHead className="font-semibold text-xs">Property</TableHead>
-                    <TableHead className="font-semibold text-xs">Stay Dates</TableHead>
-                    <TableHead className="font-semibold text-xs">Direct Collection</TableHead>
-                    <TableHead className="font-semibold text-xs">Payment</TableHead>
-                    <TableHead className="font-semibold text-xs">Status</TableHead>
+                    <SortableTableHead
+                      label="Stay Dates"
+                      sortKey="checkIn"
+                      activeSortBy={bookingSortBy}
+                      activeSortOrder={bookingSortOrder}
+                      onSort={(k, o) => { setBookingSortBy(k); setBookingSortOrder(o); setBookingPage(1); }}
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Direct Collection"
+                      sortKey="totalAmount"
+                      activeSortBy={bookingSortBy}
+                      activeSortOrder={bookingSortOrder}
+                      onSort={(k, o) => { setBookingSortBy(k); setBookingSortOrder(o); setBookingPage(1); }}
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Payment"
+                      sortKey="paymentStatus"
+                      activeSortBy={bookingSortBy}
+                      activeSortOrder={bookingSortOrder}
+                      onSort={(k, o) => { setBookingSortBy(k); setBookingSortOrder(o); setBookingPage(1); }}
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Status"
+                      sortKey="status"
+                      activeSortBy={bookingSortBy}
+                      activeSortOrder={bookingSortOrder}
+                      onSort={(k, o) => { setBookingSortBy(k); setBookingSortOrder(o); setBookingPage(1); }}
+                      className="font-semibold text-xs"
+                    />
                     <TableHead className="font-semibold text-xs text-right w-14">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -709,6 +764,17 @@ export default function OfflineBookingsPage() {
                 </TableBody>
               </Table>
             </div>
+            <div className="p-2.5 border-t border-neutral-200/80 dark:border-neutral-800">
+              <TablePaginationBar
+                page={bookingPagination.page || bookingPage}
+                limit={bookingPagination.limit || bookingLimit}
+                total={bookingPagination.total || 0}
+                totalPages={bookingPagination.totalPages || 1}
+                itemLabel="offline bookings"
+                onPageChange={(p) => setBookingPage(p)}
+                onLimitChange={(l) => { setBookingLimit(l); setBookingPage(1); }}
+              />
+            </div>
           </div>
         ) : (
           <div className="bg-white dark:bg-[#1E293B] rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-2xs">
@@ -737,12 +803,58 @@ export default function OfflineBookingsPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-neutral-50/40 dark:bg-neutral-900/40 border-b border-neutral-200/80 dark:border-neutral-800">
-                    <TableHead className="font-semibold text-xs">Customer Name</TableHead>
-                    <TableHead className="font-semibold text-xs">Mobile Number (WhatsApp Target)</TableHead>
-                    <TableHead className="font-semibold text-xs">Email</TableHead>
-                    <TableHead className="font-semibold text-xs">Home City</TableHead>
-                    <TableHead className="font-semibold text-xs">Offline Stays</TableHead>
-                    <TableHead className="font-semibold text-xs">Recent Visit</TableHead>
+                    <SortableTableHead
+                      label="Customer Name"
+                      sortKey="firstName"
+                      activeSortBy={audienceSortBy}
+                      activeSortOrder={audienceSortOrder}
+                      onSort={(k, o) => { setAudienceSortBy(k); setAudienceSortOrder(o); setAudiencePage(1); }}
+                      defaultOrder="asc"
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Mobile Number (WhatsApp Target)"
+                      sortKey="mobile"
+                      activeSortBy={audienceSortBy}
+                      activeSortOrder={audienceSortOrder}
+                      onSort={(k, o) => { setAudienceSortBy(k); setAudienceSortOrder(o); setAudiencePage(1); }}
+                      defaultOrder="asc"
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Email"
+                      sortKey="email"
+                      activeSortBy={audienceSortBy}
+                      activeSortOrder={audienceSortOrder}
+                      onSort={(k, o) => { setAudienceSortBy(k); setAudienceSortOrder(o); setAudiencePage(1); }}
+                      defaultOrder="asc"
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Home City"
+                      sortKey="city"
+                      activeSortBy={audienceSortBy}
+                      activeSortOrder={audienceSortOrder}
+                      onSort={(k, o) => { setAudienceSortBy(k); setAudienceSortOrder(o); setAudiencePage(1); }}
+                      defaultOrder="asc"
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Offline Stays"
+                      sortKey="totalStays"
+                      activeSortBy={audienceSortBy}
+                      activeSortOrder={audienceSortOrder}
+                      onSort={(k, o) => { setAudienceSortBy(k); setAudienceSortOrder(o); setAudiencePage(1); }}
+                      className="font-semibold text-xs"
+                    />
+                    <SortableTableHead
+                      label="Recent Visit"
+                      sortKey="lastStayDate"
+                      activeSortBy={audienceSortBy}
+                      activeSortOrder={audienceSortOrder}
+                      onSort={(k, o) => { setAudienceSortBy(k); setAudienceSortOrder(o); setAudiencePage(1); }}
+                      className="font-semibold text-xs"
+                    />
                     <TableHead className="font-semibold text-xs text-right w-14">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -865,6 +977,17 @@ export default function OfflineBookingsPage() {
                   )}
                 </TableBody>
               </Table>
+            </div>
+            <div className="p-2.5 border-t border-neutral-200/80 dark:border-neutral-800">
+              <TablePaginationBar
+                page={audiencePagination.page || audiencePage}
+                limit={audiencePagination.limit || audienceLimit}
+                total={audiencePagination.total || 0}
+                totalPages={audiencePagination.totalPages || 1}
+                itemLabel="guests"
+                onPageChange={(p) => setAudiencePage(p)}
+                onLimitChange={(l) => { setAudienceLimit(l); setAudiencePage(1); }}
+              />
             </div>
           </div>
         )}

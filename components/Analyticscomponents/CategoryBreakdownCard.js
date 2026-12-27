@@ -18,7 +18,7 @@ const categoryColors = {
   Hotels: "bg-slate-500 dark:bg-slate-300",
 };
 
-export default function CategoryBreakdownCard({ data = [], loading = false }) {
+export default function CategoryBreakdownCard({ data = [], loading = false, error = null, onRetry = null }) {
   const safeData = Array.isArray(data) ? data : [];
   const totalRevAll = safeData.reduce((acc, c) => acc + (c?.totalRevenue || 0), 0);
   const totalBookingsAll = safeData.reduce((acc, c) => acc + (c?.totalBookings || 0), 0);
@@ -92,7 +92,18 @@ export default function CategoryBreakdownCard({ data = [], loading = false }) {
           </Link>
         </div>
 
-        {safeData.length === 0 ? (
+        {error && safeData.length === 0 ? (
+          <div className="py-6 text-center space-y-2">
+            <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>
+            <button
+              type="button"
+              onClick={() => onRetry?.()}
+              className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        ) : safeData.length === 0 ? (
           <div className="py-6 text-center text-xs text-slate-400 dark:text-slate-500">
             No category distribution metrics recorded yet
           </div>

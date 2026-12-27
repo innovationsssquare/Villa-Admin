@@ -46,6 +46,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast-provider";
+import { reviewPropertyWithAi } from "@/lib/API/Ai/AiAssistant";
+import InlineAiDraftBox from "@/components/AiComponents/InlineAiDraftBox";
 
 export default function PropertyVerificationShell({
   propertyType = "property",
@@ -71,6 +73,26 @@ export default function PropertyVerificationShell({
   const [commission, setCommission] = useState(data?.commission || 15);
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
   const [rejectionRemarks, setRejectionRemarks] = useState("");
+  const [aiAuditBusy, setAiAuditBusy] = useState(false);
+  const [aiAudit, setAiAudit] = useState(null);
+  const [correctionDraft, setCorrectionDraft] = useState("");
+
+  const handleRunPropertyAudit = async () => {
+    if (!data?._id || aiAuditBusy) return;
+    setAiAuditBusy(true);
+    const res = await reviewPropertyWithAi({ propertyType, propertyId: data._id });
+    if (res?.success && res?.data) {
+      setAiAudit(res.data);
+      setCorrectionDraft(res.data.review?.correctionRequestDraft || "");
+    } else {
+      addToast({
+        title: "AI Review Unavailable",
+        description: res?.message || "Could not run property review.",
+        variant: "destructive",
+      });
+    }
+    setAiAuditBusy(false);
+  };
 
   const formatCurrency = (val) => {
     return new Intl.NumberFormat("en-IN", {
@@ -755,6 +777,67 @@ export default function PropertyVerificationShell({
                   <span>Reject Property</span>
                 </Button>
               </div>
+            </div>
+
+            {/* --- Card 1B: AI Property Review Assistant (Advisory) --- */}
+            <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1E293B] shadow-xs space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
+                  <h4 className="text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider">
+                    AI Listing Check
+                  </h4>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={aiAuditBusy}
+                  onClick={handleRunPropertyAudit}
+                  className="h-7 px-2.5 text-[11px] font-semibold cursor-pointer"
+                >
+                  {aiAuditBusy ? "Checking..." : "Audit & Summarize"}
+                </Button>
+              </div>
+              {aiAudit && (
+                <div className="space-y-2">
+                  <p className="text-slate-700 dark:text-slate-300">{aiAudit.review?.summary}</p>
+                  {aiAudit.deterministicAudit?.missingFields?.length > 0 && (
+                    <p className="text-rose-600 dark:text-rose-400">
+                      <strong>Missing Fields:</strong> {aiAudit.deterministicAudit.missingFields.join(", ")}
+                    </p>
+                  )}
+                  {aiAudit.deterministicAudit?.missingDocuments?.length > 0 && (
+                    <p className="text-amber-700 dark:text-amber-400">
+                      <strong>Documents / KYC:</strong> {aiAudit.deterministicAudit.missingDocuments.join(", ")}
+                    </p>
+                  )}
+                  {aiAudit.deterministicAudit?.warnings?.length > 0 && (
+                    <p className="text-slate-500">
+                      <strong>Notes:</strong> {aiAudit.deterministicAudit.warnings.join(" • ")}
+                    </p>
+                  )}
+                  {aiAudit.review?.inconsistencies?.length > 0 && (
+                    <p className="text-amber-700 dark:text-amber-400">
+                      <strong>Check:</strong> {aiAudit.review.inconsistencies.join(" • ")}
+                    </p>
+                  )}
+                  {correctionDraft && (
+                    <InlineAiDraftBox
+                      title="Correction Request Draft"
+                      value={correctionDraft}
+                      model={aiAudit.model}
+                      usage={aiAudit.usage}
+                      applyLabel="Use in Reject Remarks"
+                      onChange={setCorrectionDraft}
+                      onApply={(val) => {
+                        setRejectionRemarks(val);
+                        setIsRejectModalOpen(true);
+                      }}
+                    />
+                  )}
+                </div>
+              )}
             </div>
 
             {/* --- Card 2: Property Host / Owner Details --- */}

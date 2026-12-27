@@ -43,6 +43,7 @@ import {
   deleteOfferEventApi,
 } from "@/lib/API/OfferEvent/OfferEvent";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TablePaginationBar } from "@/components/ui/data-table-controls";
 
 const QUICK_TEMPLATES = [
   {
@@ -85,6 +86,11 @@ export default function AnnouncementsPage() {
 
   // Offers & Events state
   const [offerEvents, setOfferEvents] = useState([]);
+  const [offerPage, setOfferPage] = useState(1);
+  const [offerLimit, setOfferLimit] = useState(12);
+  const [offerSortBy, setOfferSortBy] = useState("createdAt");
+  const [offerSortOrder, setOfferSortOrder] = useState("desc");
+  const [offerPagination, setOfferPagination] = useState({ total: 0, page: 1, limit: 12, totalPages: 1 });
   const [loadingOffers, setLoadingOffers] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [offerFormSubmitting, setOfferFormSubmitting] = useState(false);
@@ -119,13 +125,19 @@ export default function AnnouncementsPage() {
     targetAudience: "owners",
   });
 
-  // Load Website Offers & Events
-  const loadOfferEvents = async () => {
+  // Load Website Offers & Events (server-side sorted & paginated, latest first)
+  const loadOfferEvents = async (opts = {}) => {
     try {
       setLoadingOffers(true);
-      const res = await fetchAllOfferEvents();
+      const res = await fetchAllOfferEvents({
+        page: opts.page ?? offerPage,
+        limit: opts.limit ?? offerLimit,
+        sortBy: opts.sortBy ?? offerSortBy,
+        sortOrder: opts.sortOrder ?? offerSortOrder,
+      });
       if (res && res.success && Array.isArray(res.data)) {
         setOfferEvents(res.data);
+        if (res.pagination) setOfferPagination(res.pagination);
       }
     } catch (e) {
       console.error("Failed to load offer events:", e);
@@ -151,6 +163,9 @@ export default function AnnouncementsPage() {
 
   useEffect(() => {
     loadOfferEvents();
+  }, [offerPage, offerLimit, offerSortBy, offerSortOrder]);
+
+  useEffect(() => {
     loadHistory();
   }, []);
 
@@ -426,13 +441,26 @@ export default function AnnouncementsPage() {
 
             {/* List of Offers and Events */}
             <div className="bg-white dark:bg-neutral-900/60 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-neutral-900 dark:text-white">
                   Live Offers, Events &amp; Popup Announcements
                 </h2>
-                <span className="text-xs text-neutral-400">
-                  Changes reflect in under 2 seconds on the consumer website
-                </span>
+                <select
+                  aria-label="Sort offers"
+                  value={`${offerSortBy}:${offerSortOrder}`}
+                  onChange={(e) => {
+                    const [k, o] = e.target.value.split(":");
+                    setOfferSortBy(k);
+                    setOfferSortOrder(o);
+                    setOfferPage(1);
+                  }}
+                  className="h-8 px-2.5 text-xs rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 cursor-pointer"
+                >
+                  <option value="createdAt:desc">Sort: Newest First</option>
+                  <option value="createdAt:asc">Sort: Oldest First</option>
+                  <option value="title:asc">Sort: Title (A–Z)</option>
+                  <option value="isActive:desc">Sort: Active First</option>
+                </select>
               </div>
 
               {loadingOffers ? (
@@ -574,6 +602,18 @@ export default function AnnouncementsPage() {
                     </div>
                   ))}
                 </div>
+              )}
+              {offerEvents.length > 0 && (
+                <TablePaginationBar
+                  page={offerPage}
+                  limit={offerLimit}
+                  total={offerPagination.total || offerEvents.length}
+                  totalPages={offerPagination.totalPages || 1}
+                  itemLabel="offers"
+                  pageSizeOptions={[6, 12, 24, 50]}
+                  onPageChange={(p) => setOfferPage(p)}
+                  onLimitChange={(l) => { setOfferLimit(l); setOfferPage(1); }}
+                />
               )}
             </div>
           </div>

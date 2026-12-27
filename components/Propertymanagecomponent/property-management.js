@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SortableTableHead, TablePaginationBar, sortRows } from "@/components/ui/data-table-controls";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@heroui/react";
 import {
@@ -108,7 +109,8 @@ const getPropertyPhoneLabel = (item) =>
 
 export default function SellersManagement() {
   const [selectedValue, setSelectedValue] = useState("all");
-  const [sortValue, setSortValue] = useState("sort-by");
+  const [sortBy, setSortBy] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
   const [isapproved, setisapproved] = useState("");
   const [Tab, setTab] = useState("applications");
   const [catalogCache, setCatalogCache] = useState({});
@@ -253,18 +255,28 @@ export default function SellersManagement() {
     searchQuery,
   ]);
 
+  const sortedProperties = useMemo(() => {
+    if (!isGlobalCatalogMode) return filteredProperties;
+    return sortRows(filteredProperties, sortBy, sortOrder, {
+      createdAt: (item) => item?.createdAt || "",
+      updatedAt: (item) => item?.updatedAt || "",
+      name: (item) => item?.name || item?.title || "",
+      isapproved: (item) => item?.isapproved || "",
+    });
+  }, [isGlobalCatalogMode, filteredProperties, sortBy, sortOrder]);
+
   const effectiveTotalPages = isGlobalCatalogMode
-    ? Math.max(1, Math.ceil(filteredProperties.length / itemsPerPage))
+    ? Math.max(1, Math.ceil(sortedProperties.length / itemsPerPage))
     : Number(datapagination?.totalPages || 1);
   const safeCurrentPage = isGlobalCatalogMode
     ? Math.min(currentPage, effectiveTotalPages)
     : currentPage;
 
   const visibleProperties = useMemo(() => {
-    if (!isGlobalCatalogMode) return filteredProperties;
+    if (!isGlobalCatalogMode) return sortedProperties;
     const startIdx = (safeCurrentPage - 1) * itemsPerPage;
-    return filteredProperties.slice(startIdx, startIdx + itemsPerPage);
-  }, [isGlobalCatalogMode, filteredProperties, safeCurrentPage, itemsPerPage]);
+    return sortedProperties.slice(startIdx, startIdx + itemsPerPage);
+  }, [isGlobalCatalogMode, sortedProperties, safeCurrentPage, itemsPerPage]);
 
   const effectiveLoading = isGlobalCatalogMode ? catalogLoading : loading;
   const effectiveError = isGlobalCatalogMode ? catalogError : error;
@@ -273,15 +285,17 @@ export default function SellersManagement() {
   useEffect(() => {
     if (selectedValue && selectedValue !== "all" && !hasSearchQuery) {
       dispatch(
-        fetchAllProperties({
-          id: selectedValue,
-          isapproved,
-          page: currentPage,
-          limit: itemsPerPage,
-        })
-      );
-    }
-  }, [dispatch, selectedValue, isapproved, itemsPerPage, currentPage, hasSearchQuery]);
+          fetchAllProperties({
+            id: selectedValue,
+            isapproved,
+            page: currentPage,
+            limit: itemsPerPage,
+            sortBy,
+            sortOrder,
+          })
+        );
+      }
+    }, [dispatch, selectedValue, isapproved, itemsPerPage, currentPage, hasSearchQuery, sortBy, sortOrder]);
 
   useEffect(() => {
     if (!isGlobalCatalogMode || !categories?.length) return;
@@ -306,6 +320,29 @@ export default function SellersManagement() {
       active = false;
     };
   }, [isGlobalCatalogMode, categories, isapproved, statusCacheKey, catalogCache]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const s = sp.get("status");
+        const q = sp.get("search");
+        if (s === "pending" || s === "rejected") {
+          setTab("applications");
+          setisapproved(s);
+        } else if (s === "approved") {
+          setTab("active");
+          setisapproved("approved");
+        }
+        if (q) setSearchQuery(q);
+      } catch {}
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     dispatch(fetchAllCategories());
@@ -404,81 +441,19 @@ export default function SellersManagement() {
     const visiblePages = getVisiblePages();
 
     return (
-      <div className="mt-6">
-        <Pagination>
-          <PaginationContent>
-            {/* Previous Button */}
-            <PaginationItem>
-              <PaginationPrevious
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handlePageChange(currentPageFromAPI - 1);
-                }}
-                className={
-                  currentPageFromAPI === 1
-                    ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
-              />
-            </PaginationItem>
-
-            {/* Page Numbers - Always show at least page 1 */}
-            {totalPages === 1 ? (
-              <PaginationItem>
-                <PaginationLink
-                  href="#"
-                  isActive={true}
-                  className="cursor-pointer"
-                >
-                  1
-                </PaginationLink>
-              </PaginationItem>
-            ) : (
-              visiblePages.map((pageItem, index) => (
-                <PaginationItem key={index}>
-                  {pageItem === "ellipsis" ? (
-                    <PaginationEllipsis />
-                  ) : (
-                    <PaginationLink
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handlePageChange(pageItem);
-                      }}
-                      isActive={pageItem === currentPageFromAPI}
-                      className="cursor-pointer"
-                    >
-                      {pageItem}
-                    </PaginationLink>
-                  )}
-                </PaginationItem>
-              ))
-            )}
-
-            {/* Next Button */}
-            <PaginationItem>
-              <PaginationNext
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handlePageChange(currentPageFromAPI + 1);
-                }}
-                className={
-                  currentPageFromAPI === totalPages
-                    ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-
-        {/* Pagination Info */}
-        <div className="mt-4 text-sm text-gray-500 text-center">
-          Showing page {currentPageFromAPI} of {totalPages} ({total} total
-          items)
-        </div>
+      <div className="mt-4">
+        <TablePaginationBar
+          page={currentPageFromAPI || currentPage}
+          limit={itemsPerPage}
+          total={total || 0}
+          totalPages={totalPages || 1}
+          itemLabel="properties"
+          onPageChange={(p) => handlePageChange(p)}
+          onLimitChange={(l) => {
+            setItemsPerPage(l);
+            setCurrentPage(1);
+          }}
+        />
       </div>
     );
   };
@@ -510,6 +485,27 @@ export default function SellersManagement() {
           </button>
         )}
       </div>
+      <Select
+        value={`${sortBy}:${sortOrder}`}
+        onValueChange={(val) => {
+          const [k, o] = val.split(":");
+          setSortBy(k);
+          setSortOrder(o);
+          setCurrentPage(1);
+        }}
+      >
+        <SelectTrigger className="h-9 w-40 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white rounded-xl text-xs font-medium">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800">
+          <SelectItem value="createdAt:desc" className="text-xs">Newest First</SelectItem>
+          <SelectItem value="createdAt:asc" className="text-xs">Oldest First</SelectItem>
+          <SelectItem value="name:asc" className="text-xs">Name (A–Z)</SelectItem>
+          <SelectItem value="name:desc" className="text-xs">Name (Z–A)</SelectItem>
+          <SelectItem value="isapproved:asc" className="text-xs">Status (A–Z)</SelectItem>
+          <SelectItem value="updatedAt:desc" className="text-xs">Recently Updated</SelectItem>
+        </SelectContent>
+      </Select>
       <Select value={selectedValue} onValueChange={handleSelectChange}>
         <SelectTrigger className="h-9 w-44 border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white rounded-xl text-xs font-medium focus:ring-0 focus:ring-offset-0">
           <SelectValue placeholder="All Categories" />
@@ -565,9 +561,15 @@ export default function SellersManagement() {
         <Table>
           <TableHeader className="bg-gray-50 dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
             <TableRow className="border-b border-gray-200 dark:border-neutral-800">
-              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                Property Name
-              </TableHead>
+              <SortableTableHead
+                label="Property Name"
+                sortKey="name"
+                activeSortBy={sortBy}
+                activeSortOrder={sortOrder}
+                onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                defaultOrder="asc"
+                className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+              />
               <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
                 Property Owner
               </TableHead>
@@ -583,9 +585,15 @@ export default function SellersManagement() {
               <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
                 Promotion
               </TableHead>
-              <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider">
-                Status
-              </TableHead>
+              <SortableTableHead
+                label="Status"
+                sortKey="isapproved"
+                activeSortBy={sortBy}
+                activeSortOrder={sortOrder}
+                onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                defaultOrder="asc"
+                className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider"
+              />
               <TableHead className="text-xs font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wider text-right w-16">
                 Action
               </TableHead>

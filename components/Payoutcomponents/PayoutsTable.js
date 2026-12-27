@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SortableTableHead } from "@/components/ui/data-table-controls";
 import { Eye, Send, RotateCcw, Scale, Building2, Tent, Home, Hotel, Loader2, MoreVertical } from "lucide-react";
 import {
   DropdownMenu,
@@ -49,6 +50,9 @@ const PayoutsTable = ({
   onResetFailedPayout,
   onReconcileTax,
   isLoading = false,
+  sortBy = "createdAt",
+  sortOrder = "desc",
+  onSort,
 }) => {
   const safePayouts = Array.isArray(payouts) ? payouts : [];
 
@@ -57,30 +61,70 @@ const PayoutsTable = ({
       <Table>
         <TableHeader>
           <TableRow className="bg-slate-50 dark:bg-[#0F172A]/70 hover:bg-slate-50 dark:hover:bg-[#0F172A]/70 border-b border-slate-200 dark:border-slate-700/80">
-            <TableHead className="font-semibold text-foreground">
-              Reference
-            </TableHead>
-            <TableHead className="font-semibold text-foreground">
-              Property
-            </TableHead>
+            <SortableTableHead
+              label="Reference"
+              sortKey="createdAt"
+              activeSortBy={sortBy}
+              activeSortOrder={sortOrder}
+              onSort={onSort}
+              className="font-semibold text-foreground"
+            />
+            <SortableTableHead
+              label="Property"
+              sortKey="propertyName"
+              activeSortBy={sortBy}
+              activeSortOrder={sortOrder}
+              onSort={onSort}
+              defaultOrder="asc"
+              className="font-semibold text-foreground"
+            />
             <TableHead className="font-semibold text-foreground">
               Owner
             </TableHead>
-            <TableHead className="font-semibold text-foreground">
-              Check-in/out
-            </TableHead>
-            <TableHead className="font-semibold text-foreground text-right">
-              Booking Amt
-            </TableHead>
-            <TableHead className="font-semibold text-foreground text-right">
-              Commission
-            </TableHead>
-            <TableHead className="font-semibold text-foreground text-right">
-              Net Payout
-            </TableHead>
-            <TableHead className="font-semibold text-foreground">
-              Status
-            </TableHead>
+            <SortableTableHead
+              label="Check-in/out"
+              sortKey="checkIn"
+              activeSortBy={sortBy}
+              activeSortOrder={sortOrder}
+              onSort={onSort}
+              className="font-semibold text-foreground"
+            />
+            <SortableTableHead
+              label="Booking Amt"
+              sortKey="bookingAmount"
+              activeSortBy={sortBy}
+              activeSortOrder={sortOrder}
+              onSort={onSort}
+              align="right"
+              className="font-semibold text-foreground text-right"
+            />
+            <SortableTableHead
+              label="Commission"
+              sortKey="commissionAmount"
+              activeSortBy={sortBy}
+              activeSortOrder={sortOrder}
+              onSort={onSort}
+              align="right"
+              className="font-semibold text-foreground text-right"
+            />
+            <SortableTableHead
+              label="Net Payout"
+              sortKey="netPayout"
+              activeSortBy={sortBy}
+              activeSortOrder={sortOrder}
+              onSort={onSort}
+              align="right"
+              className="font-semibold text-foreground text-right"
+            />
+            <SortableTableHead
+              label="Status"
+              sortKey="payoutStatus"
+              activeSortBy={sortBy}
+              activeSortOrder={sortOrder}
+              onSort={onSort}
+              defaultOrder="asc"
+              className="font-semibold text-foreground"
+            />
             <TableHead className="font-semibold text-foreground text-right w-14">
               Actions
             </TableHead>

@@ -10,7 +10,14 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { TrendingUp, Calendar, Layers } from "lucide-react";
+import { TrendingUp, Calendar, Layers, Sparkles, Loader2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { explainBusinessInsights } from "@/lib/API/Ai/AiAssistant";
 
 const RevenueCustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
@@ -34,8 +41,29 @@ const RevenueCustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
-export default function RevenueVelocityChart({ data = [], onPeriodChange, period = "month", loading = false }) {
+export default function RevenueVelocityChart({ data = [], onPeriodChange, period = "month", loading = false, error = null, onRetry = null }) {
   const [activeMetric, setActiveMetric] = useState("revenue"); // "revenue" | "bookings"
+  const [insightsOpen, setInsightsOpen] = useState(false);
+  const [insightsLoading, setInsightsLoading] = useState(false);
+  const [insightsError, setInsightsError] = useState(null);
+  const [insightsData, setInsightsData] = useState(null);
+
+  const handleExplainInsights = async (days = 7) => {
+    setInsightsOpen(true);
+    setInsightsLoading(true);
+    setInsightsError(null);
+    const res = await explainBusinessInsights({ days });
+    if (res?.success && res?.data) {
+      setInsightsData(res.data);
+    } else {
+      setInsightsError(
+        res?.code === "AI_NOT_CONFIGURED"
+          ? "Set GEMINI_API_KEY in villa-backend environment to enable AI insight explanations."
+          : res?.message || "Could not explain insights."
+      );
+    }
+    setInsightsLoading(false);
+  };
 
   if (loading) {
     return (
@@ -94,11 +122,21 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
-              Revenue & Velocity
+              Revenue &amp; Velocity
             </h3>
-            <span className="text-[0.625rem] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800">
-              Live
-            </span>
+            {error ? (
+              <button
+                type="button"
+                onClick={() => onRetry?.()}
+                className="text-[0.625rem] px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold border border-rose-200 dark:border-rose-800 cursor-pointer"
+              >
+                Retry
+              </button>
+            ) : (
+              <span className="text-[0.625rem] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700">
+                {period === "day" ? "Daily" : "Monthly"}
+              </span>
+            )}
           </div>
           <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
             Verified property booking volume
@@ -157,6 +195,14 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
               Daily
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => handleExplainInsights(period === "daily" ? 7 : 30)}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A]/80 hover:border-slate-400 text-[0.6875rem] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+          >
+            <Sparkles className="w-3 h-3" />
+            Explain Insights
+          </button>
         </div>
       </div>
 
@@ -243,6 +289,67 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
           </span>
         </div>
       </div>
+      <Dialog open={insightsOpen} onOpenChange={setInsightsOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] sm:max-w-lg max-h-[85vh] overflow-y-auto bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" />
+              Business Insights Explanation
+            </DialogTitle>
+          </DialogHeader>
+          {insightsLoading ? (
+            <div className="py-8 text-center text-xs text-slate-400">
+              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
+              Analyzing authoritative booking &amp; revenue metrics...
+            </div>
+          ) : insightsError ? (
+            <div className="p-3 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-700 dark:text-rose-300">
+              {insightsError}
+            </div>
+          ) : insightsData ? (
+            <div className="space-y-3 text-xs">
+              <p className="font-semibold text-slate-900 dark:text-white">
+                {insightsData.explanation?.headline}
+              </p>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#0F172A]/70 border border-slate-200 dark:border-slate-700">
+                  <p className="font-bold tabular-nums">₹{Number(insightsData.metrics?.current?.revenue || 0).toLocaleString("en-IN")}</p>
+                  <p className="text-[10px] text-slate-500">Current Rev</p>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#0F172A]/70 border border-slate-200 dark:border-slate-700">
+                  <p className="font-bold tabular-nums">{insightsData.metrics?.current?.bookings || 0}</p>
+                  <p className="text-[10px] text-slate-500">Bookings</p>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#0F172A]/70 border border-slate-200 dark:border-slate-700">
+                  <p className="font-bold tabular-nums">
+                    {insightsData.metrics?.revenuePctChange !== null && insightsData.metrics?.revenuePctChange !== undefined
+                      ? `${insightsData.metrics.revenuePctChange > 0 ? "+" : ""}${insightsData.metrics.revenuePctChange}%`
+                      : "N/A"}
+                  </p>
+                  <p className="text-[10px] text-slate-500">vs Prior Period</p>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="font-bold text-[11px] uppercase text-slate-500">Observed Changes (Facts)</p>
+                <ul className="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
+                  {(insightsData.explanation?.observedChanges || []).map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="space-y-1">
+                <p className="font-bold text-[11px] uppercase text-amber-700 dark:text-amber-400">Possible Causes to Verify (Not Proven)</p>
+                <ul className="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
+                  {(insightsData.explanation?.possibleCausesToCheck || []).map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+              <p className="text-[10px] text-slate-400">{insightsData.timePeriod} · {insightsData.explanation?.limitations}</p>
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

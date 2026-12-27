@@ -19,7 +19,12 @@ import { adminExecutePayout, adminResetFailedPayout } from "@/lib/API/Payout/Adm
 const AdminPayouts = () => {
   const dispatch = useDispatch();
   const { addToast } = useToast();
-  const [filters, setFilters] = useState({ page: 1, limit: 10 });
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 10,
+    sortBy: "createdAt",
+    sortOrder: "desc",
+  });
   const [selectedPayout, setSelectedPayout] = useState(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [payoutToReconcile, setPayoutToReconcile] = useState(null);
@@ -280,6 +285,16 @@ const AdminPayouts = () => {
           onResetFailedPayout={handleResetFailedPayout}
           onReconcileTax={handleOpenReconcileTax}
           isLoading={loading}
+          sortBy={filters.sortBy || "createdAt"}
+          sortOrder={filters.sortOrder || "desc"}
+          onSort={(nextSortBy, nextSortOrder) =>
+            setFilters((prev) => ({
+              ...prev,
+              sortBy: nextSortBy,
+              sortOrder: nextSortOrder,
+              page: 1,
+            }))
+          }
         />
 
         {/* Pagination */}

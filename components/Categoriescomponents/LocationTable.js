@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SortableTableHead, TablePaginationBar, sortRows } from "@/components/ui/data-table-controls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -71,7 +72,9 @@ const LocationTable = () => {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [sortBy, setSortBy] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingLocation, setEditingLocation] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -84,9 +87,9 @@ const LocationTable = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [searchQuery, sortBy, sortOrder]);
 
-  // Search filter
+  // Search filter + sort (latest first by default)
   const safeLocations = Array.isArray(locations) ? locations : [];
   const filteredLocations = safeLocations.filter(
     (location) =>
@@ -95,8 +98,15 @@ const LocationTable = () => {
       location?.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredLocations.length / itemsPerPage));
-  const paginatedLocations = filteredLocations.slice(
+  const sortedLocations = sortRows(filteredLocations, sortBy, sortOrder, {
+    name: (l) => l?.name || "",
+    type: (l) => l?.type || "",
+    isPopular: (l) => Boolean(l?.isPopular),
+    createdAt: (l) => l?.createdAt || "",
+  });
+
+  const totalPages = Math.max(1, Math.ceil(sortedLocations.length / itemsPerPage));
+  const paginatedLocations = sortedLocations.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -269,14 +279,35 @@ const LocationTable = () => {
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50 dark:bg-neutral-900/60 border-b border-gray-200 dark:border-neutral-800">
-                <TableHead className="font-semibold text-gray-700 dark:text-neutral-300">Name</TableHead>
-                <TableHead className="font-semibold text-gray-700 dark:text-neutral-300">Type</TableHead>
+                <SortableTableHead
+                  label="Name"
+                  sortKey="name"
+                  activeSortBy={sortBy}
+                  activeSortOrder={sortOrder}
+                  onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                  defaultOrder="asc"
+                  className="font-semibold text-gray-700 dark:text-neutral-300"
+                />
+                <SortableTableHead
+                  label="Type"
+                  sortKey="type"
+                  activeSortBy={sortBy}
+                  activeSortOrder={sortOrder}
+                  onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                  defaultOrder="asc"
+                  className="font-semibold text-gray-700 dark:text-neutral-300"
+                />
                 <TableHead className="font-semibold text-gray-700 dark:text-neutral-300 hidden md:table-cell">
                   Coordinates
                 </TableHead>
-                <TableHead className="font-semibold text-gray-700 dark:text-neutral-300 hidden lg:table-cell">
-                  Features
-                </TableHead>
+                <SortableTableHead
+                  label="Features"
+                  sortKey="isPopular"
+                  activeSortBy={sortBy}
+                  activeSortOrder={sortOrder}
+                  onSort={(k, o) => { setSortBy(k); setSortOrder(o); setCurrentPage(1); }}
+                  className="font-semibold text-gray-700 dark:text-neutral-300 hidden lg:table-cell"
+                />
                 <TableHead className="font-semibold text-gray-700 dark:text-neutral-300 text-right w-14">
                   Actions
                 </TableHead>
@@ -402,38 +433,17 @@ const LocationTable = () => {
         </div>
 
         {/* Pagination Bar */}
-        {filteredLocations.length > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-gray-200 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-900/30">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Showing <span className="font-semibold text-neutral-700 dark:text-neutral-300">{(currentPage - 1) * itemsPerPage + 1}</span> to{" "}
-              <span className="font-semibold text-neutral-700 dark:text-neutral-300">{Math.min(currentPage * itemsPerPage, filteredLocations.length)}</span> of{" "}
-              <span className="font-semibold text-neutral-700 dark:text-neutral-300">{filteredLocations.length}</span> locations
-            </p>
-            {totalPages > 1 && (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage <= 1}
-                  className="h-8 text-xs border-neutral-200 dark:border-neutral-800 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5 mr-1" /> Previous
-                </Button>
-                <span className="text-xs font-semibold px-2 text-neutral-600 dark:text-neutral-300">
-                  Page {currentPage} of {totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage >= totalPages}
-                  className="h-8 text-xs border-neutral-200 dark:border-neutral-800 cursor-pointer"
-                >
-                  Next <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                </Button>
-              </div>
-            )}
+        {sortedLocations.length > 0 && (
+          <div className="p-2.5 border-t border-gray-200 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-900/30">
+            <TablePaginationBar
+              page={currentPage}
+              limit={itemsPerPage}
+              total={sortedLocations.length}
+              totalPages={totalPages}
+              itemLabel="locations"
+              onPageChange={(p) => setCurrentPage(p)}
+              onLimitChange={(l) => { setItemsPerPage(l); setCurrentPage(1); }}
+            />
           </div>
         )}
       </Card>

@@ -13,7 +13,10 @@ import {
   X,
   Building2,
   ExternalLink,
-  Sparkles,
+  Wifi,
+  WifiOff,
+  PhoneCall,
+  LifeBuoy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,15 +29,22 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { sanitizeSafeInternalPath } from "@/lib/urlUtils";
-import { subscribeAdminEvents } from "@/lib/Socket/socketClient";
+import {
+  subscribeAdminEvents,
+  subscribeAdminConnection,
+} from "@/lib/Socket/socketClient";
+import {
+  extractNotificationId,
+  dedupeNotifications,
+} from "@/lib/operationsQueue";
 import {
   fetchAdminNotifications,
   markNotificationRead,
   markAllNotificationsRead,
+  deleteNotification,
 } from "@/lib/API/Notification/Notification";
 import { useToast } from "@/components/ui/toast-provider";
 
-// Helper for relative timestamps
 function formatRelativeTime(dateInput) {
   if (!dateInput) return "Just now";
   try {
@@ -60,8 +70,8 @@ function playNotificationChime() {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12); // A5
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
     gain.gain.setValueAtTime(0.2, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
     osc.connect(gain);
@@ -73,12 +83,13 @@ function playNotificationChime() {
 
 export default function NotificationSheet() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { addToast } = useToast();
   const [notifs, setNotifs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [connState, setConnState] = useState({ state: "disconnected", connected: false });
 
-  // 1. Fetch persisted admin notifications from backend
+  // 1. Fetch persisted admin notifications from backend and deduplicate cleanly
   const loadNotifications = useCallback(async () => {
     try {
       const res = await fetchAdminNotifications(1, 50);
@@ -88,9 +99,17 @@ export default function NotificationSheet() {
             doc.type === "new_property_added" ||
             doc.type === "property_created" ||
             doc.category === "property";
+          const persistentId = String(doc._id || doc.id);
 
           return {
-            id: doc._id || doc.id,
+            id: persistentId,
+            dedupeKey: doc.data?.propertyId
+              ? `prop-${doc.data.propertyId}`
+              : doc.data?.disputeId
+              ? `dsp-${doc.data.disputeId}`
+              : doc.data?.ticketId
+              ? `tkt-${doc.data.ticketId}`
+              : null,
             type: isProp ? "property" : doc.category || "info",
             title: doc.title,
             description: doc.message,
@@ -101,7 +120,7 @@ export default function NotificationSheet() {
             data: doc.data,
           };
         });
-        setNotifs(formatted);
+        setNotifs(dedupeNotifications([], formatted, 50));
       }
     } catch (err) {
       console.warn("Failed to load admin notifications:", err);
@@ -111,35 +130,40 @@ export default function NotificationSheet() {
   }, []);
 
   useEffect(() => {
-    loadNotifications();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadNotifications();
+    });
 
-    // Polling fallback every 20 seconds so notifications never get missed
-    const interval = setInterval(() => {
-      loadNotifications();
-    }, 20000);
-
-    // Refresh immediately on window/tab focus
-    const onFocus = () => {
-      loadNotifications();
-    };
+    const interval = setInterval(loadNotifications, 20000);
+    const onFocus = () => loadNotifications();
     window.addEventListener("focus", onFocus);
 
+    const unsubConn = subscribeAdminConnection((next) => {
+      setConnState(next);
+      if (next.connected && next.isReconnect) {
+        loadNotifications();
+      }
+    });
+
     return () => {
+      active = false;
       clearInterval(interval);
       window.removeEventListener("focus", onFocus);
+      if (typeof unsubConn === "function") unsubConn();
     };
   }, [loadNotifications]);
 
   const unreadCount = notifs.filter((n) => !n.read).length;
 
-  // 2. Real-time WebSocket subscription
+  // 2. Real-time WebSocket subscription with persistent IDs & fixed addToast
   useEffect(() => {
     const unsubscribe = subscribeAdminEvents(({ event, data }) => {
       let newNotif = null;
       const timeStr = "Just now";
+      const stableId = extractNotificationId(event, data);
 
       switch (event) {
-        // 🏡 Property added by Owner
         case "property_created":
         case "broadcast_property_created":
         case "admin_notification_new":
@@ -156,39 +180,118 @@ export default function NotificationSheet() {
             const loc = data?.location ? ` in ${data.location}` : "";
 
             newNotif = {
-              id: data?.id || data?.notificationId || `prop-${Date.now()}`,
+              id: stableId || `prop-fallback-${pName}-${ownerInfo}`,
+              dedupeKey: data?.propertyId ? `prop-${data.propertyId}` : null,
               type: "property",
-              title: data?.title || `🏡 New ${pType} Added: ${pName}`,
+              title: data?.title || `New ${pType} Added: ${pName}`,
               description:
                 data?.description ||
                 data?.message ||
                 `Owner ${ownerInfo}${loc} submitted a new ${pType} for approval.`,
               time: timeStr,
-              createdAt: new Date().toISOString(),
+              createdAt: data?.timestamp || new Date().toISOString(),
               read: false,
               actionUrl: data?.actionUrl || "/manage-property",
               data: data?.data || data,
             };
 
-            // Interactive screen toast & sound for admin
             try {
               playNotificationChime();
-              toast({
-                title: `🏡 New ${pType} Added!`,
-                description: `${pName} submitted ${ownerInfo}${loc}. Click to review.`,
+              addToast({
+                title: `New ${pType} Added`,
+                description: `${pName} submitted ${ownerInfo}${loc}.`,
                 variant: "success",
               });
             } catch {}
+          } else if (data?.title || data?.message) {
+            newNotif = {
+              id: stableId || `notif-${data?.type || "admin"}-${data?.title || ""}`,
+              type: data?.category || "info",
+              title: data?.title || "Admin Alert",
+              description: data?.message || data?.description || "",
+              time: timeStr,
+              createdAt: data?.createdAt || data?.timestamp || new Date().toISOString(),
+              read: false,
+              actionUrl: data?.actionButton?.url || data?.actionUrl || null,
+              data: data?.data || data,
+            };
           }
           break;
         }
 
+        case "new_host_inquiry":
+          newNotif = {
+            id: stableId || `inq-${data?.phone || "lead"}`,
+            type: "inquiry",
+            title: `New Host Inquiry: ${data?.fullName || "Prospective Host"}`,
+            description: `${data?.propertyType || "Property"} in ${data?.location || "Lonavala"}${data?.bedrooms ? ` (${data.bedrooms} BHK)` : ""}`,
+            time: timeStr,
+            createdAt: data?.createdAt || new Date().toISOString(),
+            read: false,
+            actionUrl: "/host-inquiries",
+          };
+          break;
+
+        case "admin_new_support_ticket":
+          newNotif = {
+            id: stableId || `tkt-${data?.ticketId || data?.id || "new"}`,
+            dedupeKey: data?.ticketId ? `tkt-${data.ticketId}` : null,
+            type: "support",
+            title: `Support Ticket: ${data?.ticketId || "New"}`,
+            description: `${data?.subject || "New ticket"} from ${data?.senderName || data?.source || "User"} [${data?.priority || "medium"}]`,
+            time: timeStr,
+            createdAt: data?.createdAt || new Date().toISOString(),
+            read: false,
+            actionUrl: "/support",
+          };
+          break;
+
+        case "admin_ticket_replied":
+          newNotif = {
+            id: stableId || `tkt-reply-${data?.ticketId || "x"}`,
+            type: "message",
+            title: `Ticket Reply: ${data?.ticketId || ""}`,
+            description: String(data?.message || "New reply received").slice(0, 140),
+            time: timeStr,
+            createdAt: new Date().toISOString(),
+            read: false,
+            actionUrl: "/support",
+          };
+          break;
+
         case "admin_new_dispute":
           newNotif = {
-            id: `dsp-${Date.now()}`,
+            id: stableId || `dsp-${data?.disputeId || "new"}`,
+            dedupeKey: data?.disputeId ? `dsp-${data.disputeId}` : null,
             type: "alert",
-            title: `⚠️ Dispute: ${data.disputeId || "New Case"}`,
-            description: `${data.title || "Complaint filed"} by ${data.raisedByName || "User"}. Amount: ₹${Number(data.disputedAmount || 0).toLocaleString()} [${data.priority || "NORMAL"}]`,
+            title: `Dispute: ${data?.disputeId || "New Case"}`,
+            description: `${data?.title || "Complaint filed"} by ${data?.raisedByName || "User"}. Amount: ₹${Number(data?.disputedAmount || 0).toLocaleString("en-IN")} [${data?.priority || "NORMAL"}]`,
+            time: timeStr,
+            createdAt: data?.createdAt || new Date().toISOString(),
+            read: false,
+            actionUrl: "/disputes",
+          };
+          break;
+
+        case "admin_dispute_status_changed":
+          newNotif = {
+            id: stableId || `dsp-st-${data?.disputeId || "x"}-${data?.status || ""}`,
+            type: "alert",
+            title: `Dispute Updated: ${data?.disputeId || ""}`,
+            description: `Status changed to ${data?.status || "updated"} [${data?.priority || "NORMAL"}]`,
+            time: timeStr,
+            createdAt: new Date().toISOString(),
+            read: false,
+            actionUrl: "/disputes",
+          };
+          break;
+
+        case "admin_dispute_note_added":
+          newNotif = {
+            id: stableId || `dsp-note-${data?.disputeId || "x"}`,
+            type: "message",
+            title: `Owner Dispute Response: ${data?.disputeId || ""}`,
+            description: String(data?.note || "Owner posted a response").slice(0, 140),
             time: timeStr,
             createdAt: new Date().toISOString(),
             read: false,
@@ -198,10 +301,10 @@ export default function NotificationSheet() {
 
         case "admin_dispute_resolved":
           newNotif = {
-            id: `res-${Date.now()}`,
+            id: stableId || `dsp-res-${data?.disputeId || "x"}`,
             type: "success",
-            title: `✅ Dispute Resolved: ${data.disputeId}`,
-            description: `Action: ${data.action}. ${data.summary || ""}`,
+            title: `Dispute Resolved: ${data?.disputeId || ""}`,
+            description: `Action: ${data?.action || "resolved"}. ${data?.summary || ""}`,
             time: timeStr,
             createdAt: new Date().toISOString(),
             read: false,
@@ -209,12 +312,12 @@ export default function NotificationSheet() {
           };
           break;
 
-        case "admin_payout_executed":
+        case "admin_dispute_payout_hold":
           newNotif = {
-            id: `pay-${Date.now()}`,
-            type: "wallet",
-            title: `💸 Payout Sent: ₹${Number(data.amount || 0).toLocaleString()}`,
-            description: `Disbursed to ${data.ownerName || "Host"} via ${data.mode || "IMPS"}. Ref: ${data.utr || data.payoutId}`,
+            id: stableId || `hold-${data?.payoutId || "x"}`,
+            type: "alert",
+            title: "Payout Held (Dispute)",
+            description: `Payout ${String(data?.payoutId || "").slice(-6)} placed on hold for dispute ${data?.disputeId || ""}.`,
             time: timeStr,
             createdAt: new Date().toISOString(),
             read: false,
@@ -222,16 +325,65 @@ export default function NotificationSheet() {
           };
           break;
 
-        case "new_booking":
+        case "admin_payout_executed":
           newNotif = {
-            id: `bk-${Date.now()}`,
+            id: stableId || `pay-${data?.payoutId || "x"}`,
+            type: "wallet",
+            title: `Payout Sent: ₹${Number(data?.amount || 0).toLocaleString("en-IN")}`,
+            description: `Disbursed to ${data?.ownerName || "Host"} via ${data?.mode || "IMPS"}. Ref: ${data?.utr || data?.payoutId || ""}`,
+            time: timeStr,
+            createdAt: new Date().toISOString(),
+            read: false,
+            actionUrl: "/payouts",
+          };
+          break;
+
+        case "admin_settlement_run":
+          if (data?.summary?.payoutsMarkedEligible || data?.summary?.payoutsHeldInDispute) {
+            newNotif = {
+              id: stableId || `settle-${data?.timestamp || "run"}`,
+              type: "wallet",
+              title: "Settlement Cycle Complete",
+              description: `${data.summary.payoutsMarkedEligible || 0} eligible • ${data.summary.payoutsHeldInDispute || 0} held in dispute.`,
+              time: timeStr,
+              createdAt: data?.timestamp || new Date().toISOString(),
+              read: false,
+              actionUrl: "/payouts",
+            };
+          }
+          break;
+
+        case "new_booking":
+        case "booking_cancelled":
+          newNotif = {
+            id: stableId || `bk-${event}-${data?.propertyName || ""}`,
             type: "package",
-            title: `🎉 New Booking Received`,
-            description: `${data.propertyName || "Property"} booked for ₹${Number(data.totalAmount || 0).toLocaleString()}`,
+            title: event === "booking_cancelled" ? "Booking Cancelled" : "New Booking Received",
+            description: `${data?.propertyName || "Property"} — ₹${Number(data?.totalAmount || 0).toLocaleString("en-IN")}`,
             time: timeStr,
             createdAt: new Date().toISOString(),
             read: false,
             actionUrl: "/booking",
+          };
+          break;
+
+        case "automation_reminder_new":
+        case "daily_briefing_ready":
+          newNotif = {
+            id: stableId || `auto-${data?.ruleKey || event}`,
+            type: "automation",
+            title:
+              event === "daily_briefing_ready"
+                ? `Daily Briefing Ready (${data?.briefing?.dateKey || "Today"})`
+                : `Automation: ${data?.ruleName || "Reminder"}`,
+            description:
+              event === "daily_briefing_ready"
+                ? `${data?.briefing?.counts?.checkInsToday ?? 0} check-ins • ${data?.briefing?.counts?.overdueCount ?? 0} overdue tasks`
+                : `${data?.createdCount || 0} new • ${data?.escalatedCount || 0} escalated`,
+            time: timeStr,
+            createdAt: data?.timestamp || new Date().toISOString(),
+            read: false,
+            actionUrl: event === "daily_briefing_ready" ? "/operations" : "/automation",
           };
           break;
 
@@ -240,27 +392,36 @@ export default function NotificationSheet() {
       }
 
       if (newNotif) {
-        setNotifs((prev) => {
-          // Avoid duplicate by id
-          const filtered = prev.filter((p) => p.id !== newNotif.id);
-          return [newNotif, ...filtered.slice(0, 49)];
-        });
+        setNotifs((prev) => dedupeNotifications(prev, newNotif, 50));
       }
     });
 
     return () => {
       if (typeof unsubscribe === "function") unsubscribe();
     };
-  }, [toast]);
+  }, [addToast]);
 
   const handleMarkAsRead = async (id, e) => {
     if (e) e.stopPropagation();
     setNotifs((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
-    try {
-      await markNotificationRead(id);
-    } catch {}
+    // Only call backend for Mongo ObjectIds
+    if (/^[a-f0-9]{24}$/i.test(String(id))) {
+      try {
+        await markNotificationRead(id);
+      } catch {}
+    }
+  };
+
+  const handleDismiss = async (id, e) => {
+    if (e) e.stopPropagation();
+    setNotifs((prev) => prev.filter((n) => n.id !== id));
+    if (/^[a-f0-9]{24}$/i.test(String(id))) {
+      try {
+        await deleteNotification(id);
+      } catch {}
+    }
   };
 
   const handleMarkAllAsRead = async () => {
@@ -283,18 +444,22 @@ export default function NotificationSheet() {
     switch (type) {
       case "property":
         return <Building2 className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />;
+      case "inquiry":
+        return <PhoneCall className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />;
+      case "support":
+        return <LifeBuoy className="h-4 w-4 text-blue-600 dark:text-blue-400" />;
       case "message":
         return <MessageSquare className="h-4 w-4" />;
       case "alert":
         return <ShieldAlert className="h-4 w-4 text-rose-500" />;
       case "wallet":
         return <Wallet className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />;
-      case "info":
-        return <Info className="h-4 w-4 text-blue-500" />;
       case "success":
         return <Check className="h-4 w-4 text-emerald-500" />;
       case "package":
         return <Package className="h-4 w-4 text-amber-500" />;
+      case "automation":
+        return <Bell className="h-4 w-4 text-[#1E293B] dark:text-slate-200" />;
       default:
         return <Info className="h-4 w-4 text-blue-500" />;
     }
@@ -312,6 +477,7 @@ export default function NotificationSheet() {
         <Button
           variant="outline"
           size="icon"
+          aria-label="Open notifications"
           className="relative h-7 w-7 cursor-pointer rounded-md border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A]/80 hover:border-slate-300 dark:hover:border-slate-600"
         >
           <Bell className="h-3.5 w-3.5 text-slate-700 dark:text-slate-300" />
@@ -327,9 +493,25 @@ export default function NotificationSheet() {
           <div className="flex items-center justify-between">
             <SheetTitle className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <span>Notifications</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#1E293B] dark:text-slate-100 font-medium border border-slate-200 dark:border-slate-700 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#1E293B] dark:text-slate-200" />
-                Live
+              <span
+                className={cn(
+                  "text-xs px-2 py-0.5 rounded-full font-medium border flex items-center gap-1",
+                  connState.connected
+                    ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700"
+                )}
+              >
+                {connState.connected ? (
+                  <>
+                    <Wifi className="w-3 h-3" />
+                    Connected
+                  </>
+                ) : (
+                  <>
+                    <WifiOff className="w-3 h-3" />
+                    Polling
+                  </>
+                )}
               </span>
             </SheetTitle>
             {unreadCount > 0 && (
@@ -395,17 +577,30 @@ export default function NotificationSheet() {
                       >
                         {notification.title}
                       </p>
-                      {!notification.read && (
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        {!notification.read && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Mark as read"
+                            className="h-6 w-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-emerald-600 shrink-0"
+                            onClick={(e) => handleMarkAsRead(notification.id, e)}
+                          >
+                            <Check className="h-3 w-3" />
+                            <span className="sr-only">Mark as read</span>
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-[#1E293B] dark:hover:text-white shrink-0"
-                          onClick={(e) => handleMarkAsRead(notification.id, e)}
+                          title="Dismiss"
+                          className="h-6 w-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-600 shrink-0"
+                          onClick={(e) => handleDismiss(notification.id, e)}
                         >
                           <X className="h-3 w-3" />
-                          <span className="sr-only">Mark as read</span>
+                          <span className="sr-only">Dismiss</span>
                         </Button>
-                      )}
+                      </div>
                     </div>
                     <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                       {notification.description}

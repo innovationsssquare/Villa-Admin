@@ -1,8 +1,20 @@
-import { ChevronRight, ShieldCheck, KeyRound, Building2, WalletCards, List, Megaphone, Sparkles } from "lucide-react";
+import { ChevronRight, ShieldCheck, KeyRound, Building2, WalletCards, List, Megaphone, Sparkles, Workflow, Bot } from "lucide-react";
 import Link from "next/link";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 const ADMIN_CONSOLE_LINKS = [
+  {
+    href: "/agent",
+    label: "Supervised AI Agent & Approvals",
+    description: "Run multi-step workflows, review Approval Inbox, and configure AI limits",
+    icon: Bot,
+  },
+  {
+    href: "/automation",
+    label: "Workflow Automation & Reminders",
+    description: "Configure SLA deadlines, reminders, dry-run previews & daily briefing schedule",
+    icon: Workflow,
+  },
   {
     href: "/property-owner",
     label: "Host KYC & Verification Settings",

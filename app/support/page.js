@@ -26,7 +26,11 @@ import {
   X,
   FileText,
   MoreVertical,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
 } from "lucide-react";
+import { TablePaginationBar } from "@/components/ui/data-table-controls";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,6 +45,9 @@ import {
   updateSupportTicketStatus,
   postTicketReply,
 } from "@/lib/API/Support/AdminSupport";
+import { assistSupportTicket } from "@/lib/API/Ai/AiAssistant";
+import InlineAiDraftBox from "@/components/AiComponents/InlineAiDraftBox";
+import { subscribeAdminEvents } from "@/lib/Socket/socketClient";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
@@ -64,15 +71,41 @@ export default function SupportHelpdeskPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [overdueOnly, setOverdueOnly] = useState(false);
   const [search, setSearch] = useState("");
+  const [urlBootstrapped, setUrlBootstrapped] = useState(false);
 
-  // Pagination
+  // Pagination & Sorting
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [sortBy, setSortBy] = useState("createdAt");
+  const [sortOrder, setSortOrder] = useState("desc");
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const s = sp.get("status");
+        const p = sp.get("priority");
+        const q = sp.get("search");
+        const ov = sp.get("overdue");
+        if (s) setStatusFilter(s);
+        if (p) setPriorityFilter(p);
+        if (q) setSearch(q);
+        if (ov === "true") setOverdueOnly(true);
+      } catch {}
+      setUrlBootstrapped(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [sourceTab, statusFilter, priorityFilter, categoryFilter, search]);
+  }, [sourceTab, statusFilter, priorityFilter, categoryFilter, overdueOnly, search]);
 
   // Modal / Drawer state
   const [selectedTicket, setSelectedTicket] = useState(null);
@@ -81,22 +114,33 @@ export default function SupportHelpdeskPage() {
   const [submittingReply, setSubmittingReply] = useState(false);
   const [resolutionNotes, setResolutionNotes] = useState("");
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiDraft, setAiDraft] = useState(null);
+  const [aiTriage, setAiTriage] = useState(null);
 
+  const [totalTicketsCount, setTotalTicketsCount] = useState(0);
   const { addToast } = useToast();
 
-  const loadTickets = async () => {
+  const loadTickets = async (targetPage = currentPage) => {
     try {
       setLoading(true);
       const res = await getAllSupportTickets({
+        page: targetPage,
+        limit: itemsPerPage,
         source: sourceTab,
         status: statusFilter,
         priority: priorityFilter,
         category: categoryFilter,
+        overdue: overdueOnly,
         search,
+        sortBy,
+        sortOrder,
       });
 
       if (res?.status === "success") {
-        setTickets(res.data || []);
+        const rows = res.data || [];
+        setTickets(rows);
+        setTotalTicketsCount(res.totalCount ?? res.stats?.total ?? rows.length);
         if (res.stats) setStats(res.stats);
       }
     } catch (err) {
@@ -107,13 +151,27 @@ export default function SupportHelpdeskPage() {
   };
 
   useEffect(() => {
-    loadTickets();
-  }, [sourceTab, statusFilter, priorityFilter, categoryFilter, search]);
+    if (!urlBootstrapped) return;
+    loadTickets(currentPage);
+  }, [urlBootstrapped, sourceTab, statusFilter, priorityFilter, categoryFilter, overdueOnly, search, currentPage, itemsPerPage, sortBy, sortOrder]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeAdminEvents(({ event }) => {
+      if (event === "admin_new_support_ticket" || event === "admin_ticket_replied") {
+        loadTickets(currentPage);
+      }
+    });
+    return () => {
+      if (typeof unsubscribe === "function") unsubscribe();
+    };
+  }, [currentPage, sourceTab, statusFilter, priorityFilter, categoryFilter, search]);
 
   const openTicketDrawer = async (ticket) => {
     setSelectedTicket(ticket);
     setReplyMessage("");
     setResolutionNotes(ticket.resolutionNotes || "");
+    setAiDraft(null);
+    setAiTriage(null);
     setIsModalOpen(true);
 
     // Fetch freshest details
@@ -166,6 +224,26 @@ export default function SupportHelpdeskPage() {
     } finally {
       setSubmittingReply(false);
     }
+  };
+
+  const handleTicketAi = async (action, label) => {
+    if (!selectedTicket?._id || aiBusy) return;
+    setAiBusy(true);
+    const res = await assistSupportTicket(selectedTicket._id, { action });
+    if (res?.success && res?.data) {
+      if (action === "triage" && res.data.triage) {
+        setAiTriage(res.data.triage);
+      } else if (res.data.draft) {
+        setAiDraft({ title: label, text: res.data.draft, model: res.data.model, usage: res.data.usage });
+      }
+    } else {
+      addToast({
+        title: "AI Assistant Unavailable",
+        description: res?.message || "Configure GEMINI_API_KEY in villa-backend.",
+        variant: "destructive",
+      });
+    }
+    setAiBusy(false);
   };
 
   const handleUpdateStatus = async (newStatus) => {
@@ -285,11 +363,8 @@ export default function SupportHelpdeskPage() {
     );
   };
 
-  const totalPages = Math.max(1, Math.ceil(tickets.length / itemsPerPage));
-  const paginatedTickets = tickets.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const totalPages = Math.max(1, Math.ceil(totalTicketsCount / itemsPerPage));
+  const paginatedTickets = tickets;
 
   return (
     <ScrollArea className="bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100">
@@ -494,6 +569,18 @@ export default function SupportHelpdeskPage() {
                 <option value="technical" className="dark:bg-neutral-900">Technical Glitch</option>
                 <option value="general" className="dark:bg-neutral-900">General Inquiry</option>
               </select>
+
+              <button
+                type="button"
+                onClick={() => setOverdueOnly((v) => !v)}
+                className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                  overdueOnly
+                    ? "bg-rose-600 text-white border-rose-600"
+                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                }`}
+              >
+                {overdueOnly ? "Overdue >24h ×" : "Overdue >24h"}
+              </button>
             </div>
           </div>
 
@@ -524,13 +611,33 @@ export default function SupportHelpdeskPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-[#0F172A]/80 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[0.6875rem]">
                 <tr>
-                  <th className="py-2 px-3">Ticket ID</th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("ticketId"); setSortOrder(sortBy === "ticketId" && sortOrder === "asc" ? "desc" : "asc"); setCurrentPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Ticket ID {sortBy === "ticketId" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
                   <th className="py-2 px-3">Origin / Channel</th>
                   <th className="py-2 px-3">Sender Details</th>
-                  <th className="py-2 px-3">Subject & Category</th>
-                  <th className="py-2 px-3">Priority</th>
-                  <th className="py-2 px-3">Status</th>
-                  <th className="py-2 px-3">Created</th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("subject"); setSortOrder(sortBy === "subject" && sortOrder === "asc" ? "desc" : "asc"); setCurrentPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Subject &amp; Category {sortBy === "subject" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("priority"); setSortOrder(sortBy === "priority" && sortOrder === "desc" ? "asc" : "desc"); setCurrentPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Priority {sortBy === "priority" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("status"); setSortOrder(sortBy === "status" && sortOrder === "asc" ? "desc" : "asc"); setCurrentPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Status {sortBy === "status" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
+                  <th className="py-2 px-3">
+                    <button type="button" onClick={() => { setSortBy("createdAt"); setSortOrder(sortBy === "createdAt" && sortOrder === "desc" ? "asc" : "desc"); setCurrentPage(1); }} className="inline-flex items-center gap-1 uppercase cursor-pointer hover:text-slate-900 dark:hover:text-white">
+                      Created {sortBy === "createdAt" ? (sortOrder === "asc" ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
+                    </button>
+                  </th>
                   <th className="py-2 px-3 text-right w-14">Action</th>
                 </tr>
               </thead>
@@ -677,41 +784,16 @@ export default function SupportHelpdeskPage() {
           </div>
 
           {/* Table Summary & Pagination Footer */}
-          <div className="p-3.5 px-5 bg-neutral-50/60 dark:bg-neutral-900/40 border-t border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500 dark:text-neutral-400">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-neutral-700 dark:text-neutral-300">
-                {tickets.length === 0
-                  ? "0 tickets"
-                  : `Showing ${(currentPage - 1) * itemsPerPage + 1} to ${Math.min(currentPage * itemsPerPage, tickets.length)} of ${tickets.length} ${tickets.length === 1 ? "ticket" : "tickets"}`}
-              </span>
-              <span>•</span>
-              <span className="hidden sm:inline">Channel: {sourceTab === "all" ? "All Channels" : sourceTab === "owner_app" ? "Owner App (Host)" : "Villa Web (Guest)"}</span>
-            </div>
-            {totalPages > 1 && (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage <= 1}
-                  className="h-8 text-xs border-neutral-200 dark:border-neutral-800 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5 mr-1" /> Previous
-                </Button>
-                <span className="text-xs font-semibold px-2 text-neutral-600 dark:text-neutral-300">
-                  Page {currentPage} of {totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage >= totalPages}
-                  className="h-8 text-xs border-neutral-200 dark:border-neutral-800 cursor-pointer"
-                >
-                  Next <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                </Button>
-              </div>
-            )}
+          <div className="p-2.5 bg-neutral-50/60 dark:bg-neutral-900/40 border-t border-neutral-200 dark:border-neutral-800">
+            <TablePaginationBar
+              page={currentPage}
+              limit={itemsPerPage}
+              total={totalTicketsCount}
+              totalPages={totalPages}
+              itemLabel="tickets"
+              onPageChange={(p) => setCurrentPage(p)}
+              onLimitChange={(l) => { setItemsPerPage(l); setCurrentPage(1); }}
+            />
           </div>
         </div>
 
@@ -864,6 +946,53 @@ export default function SupportHelpdeskPage() {
                         className="text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 h-8 rounded-lg focus-visible:ring-1 focus-visible:ring-[#1E293B] dark:focus-visible:ring-slate-400 focus-visible:border-[#1E293B] dark:focus-visible:border-slate-400"
                       />
                     </div>
+                  </div>
+
+                  {/* Advisory AI Support Actions (never auto-updates status/priority or sends replies) */}
+                  <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0F172A]/60 space-y-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        ["summarize", "Summarize Thread"],
+                        ["triage", "Suggest Category & Priority"],
+                        ["draft_reply", "Draft Reply"],
+                      ].map(([act, lbl]) => (
+                        <button
+                          key={act}
+                          type="button"
+                          disabled={aiBusy}
+                          onClick={() => handleTicketAi(act, lbl)}
+                          className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] hover:border-slate-400 text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          {aiBusy ? "Working..." : lbl}
+                        </button>
+                      ))}
+                    </div>
+                    {aiTriage && (
+                      <div className="p-2.5 rounded-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 space-y-1 text-[11px]">
+                        <p><strong>Issue:</strong> {aiTriage.reportedIssue}</p>
+                        <p>
+                          <strong>Suggested (Advisory):</strong>{" "}
+                          Category <span className="capitalize font-semibold">{aiTriage.suggestedCategory}</span> ·{" "}
+                          Priority <span className="uppercase font-semibold">{aiTriage.suggestedPriority}</span> — {aiTriage.priorityExplanation}
+                        </p>
+                        {aiTriage.missingInformation?.length > 0 && (
+                          <p><strong>Missing:</strong> {aiTriage.missingInformation.join(", ")}</p>
+                        )}
+                        <p><strong>Next step:</strong> {aiTriage.nextStep}</p>
+                      </div>
+                    )}
+                    {aiDraft && (
+                      <InlineAiDraftBox
+                        title={aiDraft.title}
+                        value={aiDraft.text}
+                        model={aiDraft.model}
+                        usage={aiDraft.usage}
+                        applyLabel="Insert into Reply Box"
+                        onChange={(val) => setAiDraft((p) => (p ? { ...p, text: val } : p))}
+                        onApply={(val) => setReplyMessage(val)}
+                        onClose={() => setAiDraft(null)}
+                      />
+                    )}
                   </div>
 
                   {/* Conversation Thread */}

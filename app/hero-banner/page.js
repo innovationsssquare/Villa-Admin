@@ -31,6 +31,7 @@ import {
 } from "@/lib/API/HeroBanner/HeroBanner";
 import Image from "next/image";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TablePaginationBar } from "@/components/ui/data-table-controls";
 
 const THEME_PRESETS = [
   {
@@ -69,6 +70,11 @@ const THEME_PRESETS = [
 
 export default function HeroBannerPage() {
   const [banners, setBanners] = useState([]);
+  const [bannerPage, setBannerPage] = useState(1);
+  const [bannerLimit, setBannerLimit] = useState(9);
+  const [bannerSortBy, setBannerSortBy] = useState("createdAt");
+  const [bannerSortOrder, setBannerSortOrder] = useState("desc");
+  const [bannerPagination, setBannerPagination] = useState({ total: 0, page: 1, limit: 9, totalPages: 1 });
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -94,9 +100,15 @@ export default function HeroBannerPage() {
     try {
       setLoading(true);
       setErrorMsg("");
-      const res = await fetchAllHeroBanners();
+      const res = await fetchAllHeroBanners({
+        page: bannerPage,
+        limit: bannerLimit,
+        sortBy: bannerSortBy,
+        sortOrder: bannerSortOrder,
+      });
       if (res && res.success && Array.isArray(res.data)) {
         setBanners(res.data);
+        if (res.pagination) setBannerPagination(res.pagination);
       } else {
         setBanners([]);
       }
@@ -110,7 +122,7 @@ export default function HeroBannerPage() {
 
   useEffect(() => {
     loadBanners();
-  }, []);
+  }, [bannerPage, bannerLimit, bannerSortBy, bannerSortOrder]);
 
   const showToastMsg = (title, message) => {
     setToast({ title, message });
@@ -316,14 +328,28 @@ export default function HeroBannerPage() {
 
         {/* Active & Configured Banners List */}
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <h2 className="text-lg font-bold text-neutral-900 dark:text-white flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#1E293B] dark:text-slate-200" />
-              <span>Configured Hero Campaigns ({banners.length})</span>
+              <span>Configured Hero Campaigns ({bannerPagination.total || banners.length})</span>
             </h2>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              Active banners display in real-time on website &amp; mobile app
-            </span>
+            <select
+              aria-label="Sort hero banners"
+              value={`${bannerSortBy}:${bannerSortOrder}`}
+              onChange={(e) => {
+                const [k, o] = e.target.value.split(":");
+                setBannerSortBy(k);
+                setBannerSortOrder(o);
+                setBannerPage(1);
+              }}
+              className="h-8 px-2.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] text-slate-800 dark:text-slate-200 cursor-pointer"
+            >
+              <option value="createdAt:desc">Sort: Newest First</option>
+              <option value="createdAt:asc">Sort: Oldest First</option>
+              <option value="order:asc">Sort: Display Order</option>
+              <option value="title:asc">Sort: Title (A–Z)</option>
+              <option value="isActive:desc">Sort: Active First</option>
+            </select>
           </div>
 
           {loading ? (
@@ -457,6 +483,20 @@ export default function HeroBannerPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+          {banners.length > 0 && (
+            <div className="mt-4">
+              <TablePaginationBar
+                page={bannerPage}
+                limit={bannerLimit}
+                total={bannerPagination.total || banners.length}
+                totalPages={bannerPagination.totalPages || 1}
+                itemLabel="banners"
+                pageSizeOptions={[6, 9, 18, 36]}
+                onPageChange={(p) => setBannerPage(p)}
+                onLimitChange={(l) => { setBannerLimit(l); setBannerPage(1); }}
+              />
             </div>
           )}
         </div>
