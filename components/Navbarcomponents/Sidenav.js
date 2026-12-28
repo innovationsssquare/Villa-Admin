@@ -30,6 +30,7 @@ import {
   ClipboardList,
   Workflow,
   Bot,
+  MessageCircle,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -43,6 +44,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { logoutAdminSession } from "@/lib/authClient";
 import { getOperationsOverview } from "@/lib/API/Analytics/Analytics";
+import { getWhatsAppSummary } from "@/lib/API/WhatsApp/WhatsApp";
 import { subscribeAdminEvents } from "@/lib/Socket/socketClient";
 
 const SIDEBAR_PIN_KEY = "villa_admin_sidebar_pinned";
@@ -97,6 +99,7 @@ export const ADMIN_NAV_GROUPS = [
     key: "support",
     label: "Support",
     items: [
+      { label: "WhatsApp Inbox", icon: MessageCircle, path: "/whatsapp", countKey: "whatsappUnread" },
       { label: "Support & Helpdesk", icon: LifeBuoy, path: "/support", countKey: "openTickets" },
       { label: "Disputes", icon: Scale, path: "/disputes", countKey: "openDisputes" },
     ],
@@ -121,9 +124,12 @@ function usePendingNavCounts() {
     let active = true;
     const load = async () => {
       try {
-        const res = await getOperationsOverview();
-        if (!active || !res?.success || !res?.data?.queueCounts) return;
-        const c = res.data.queueCounts;
+        const [opsRes, waRes] = await Promise.all([
+          getOperationsOverview().catch(() => null),
+          getWhatsAppSummary().catch(() => null),
+        ]);
+        if (!active) return;
+        const c = opsRes?.success && opsRes?.data?.queueCounts ? opsRes.data.queueCounts : {};
         const totalOps =
           Number(c.hostInquiries || 0) +
           Number(c.propertyApprovals || 0) +
@@ -132,7 +138,16 @@ function usePendingNavCounts() {
           Number(c.openDisputes || 0) +
           Number(c.openTickets || 0) +
           Number(c.payoutReviews || 0);
-        setCounts({ ...c, totalOps });
+        const whatsappUnread =
+          waRes?.success && waRes?.data
+            ? Number(waRes.data.unreadConversations || 0)
+            : 0;
+        setCounts((prev) => ({
+          ...prev,
+          ...(opsRes?.success && opsRes?.data?.queueCounts ? c : {}),
+          ...(opsRes?.success && opsRes?.data?.queueCounts ? { totalOps } : {}),
+          ...(waRes?.success ? { whatsappUnread } : {}),
+        }));
       } catch {}
     };
 
