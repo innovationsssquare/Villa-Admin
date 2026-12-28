@@ -456,7 +456,11 @@ export default function WhatsAppInboxPage() {
       const convo = res.data.conversation;
       setNewChatOpen(false);
       onReset?.();
-      setConversations((prev) => [convo, ...prev.filter((c) => c._id !== convo._id)]);
+      if (statusTab !== "all" && statusTab !== convo.status) {
+        setStatusTab("all");
+      } else {
+        setConversations((prev) => [convo, ...prev.filter((c) => c._id !== convo._id)]);
+      }
       openConversation(convo._id);
       if (!convo.windowMeta?.isOpen) {
         setTemplateOpen(true);
@@ -476,7 +480,16 @@ export default function WhatsAppInboxPage() {
     const res = await updateWhatsAppConversation(activeId, patch);
     if (res?.success && res?.data) {
       setActiveConvo(res.data);
-      setConversations((prev) => prev.map((c) => (c._id === activeId ? res.data : c)));
+      setConversations((prev) => {
+        if (
+          statusTab !== "all" &&
+          statusTab !== "unread" &&
+          res.data.status !== statusTab
+        ) {
+          return prev.filter((c) => c._id !== activeId);
+        }
+        return prev.map((c) => (c._id === activeId ? res.data : c));
+      });
       getWhatsAppSummary().then((s) => s?.success && s?.data && setSummary(s.data));
     } else {
       addToast({
