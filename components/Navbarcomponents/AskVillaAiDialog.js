@@ -117,7 +117,7 @@ export default function AskVillaAiDialog() {
       } else {
         setChatError(
           res?.code === "AI_NOT_CONFIGURED"
-            ? "Gemini is not configured on the backend yet. Set GEMINI_API_KEY in villa-backend environment variables."
+            ? "Villa AI is currently unavailable. Please try again later."
             : res?.message || "Could not get a response from Villa AI."
         );
       }
@@ -155,7 +155,7 @@ export default function AskVillaAiDialog() {
       } else {
         setNlError(
           res?.code === "AI_NOT_CONFIGURED"
-            ? "Gemini is not configured on the backend yet. Set GEMINI_API_KEY in villa-backend environment variables."
+            ? "Villa AI is currently unavailable. Please try again later."
             : res?.message || "Natural language search failed."
         );
       }

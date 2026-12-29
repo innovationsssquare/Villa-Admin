@@ -400,8 +400,8 @@ export default function AutomationPage() {
               <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">Email Digest</p>
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-0.5">
                 {scheduler.emailDigestStatus === "configured"
-                  ? "SMTP Configured"
-                  : "Not configured (In-App only)"}
+                  ? "Enabled"
+                  : "In-App only"}
               </p>
             </div>
           </div>
@@ -862,18 +862,18 @@ export default function AutomationPage() {
               </h2>
               <div className="space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
                 <p>
-                  <strong>Runner:</strong> Backend <code>node-cron</code> every 15 minutes (<code>Asia/Kolkata</code>), protected by Redis <code>withDistributedLock</code> so multiple ECS workers never duplicate work.
+                  <strong>Schedule:</strong> Runs automatically every 15 minutes (<code>Asia/Kolkata</code>) with duplicate-run protection enabled.
                 </p>
                 <p>
-                  <strong>Retries &amp; Recovery:</strong> Bounded exponential backoff retries (up to 2 retries per rule) with persistent <code>AutomationRun</code> logs and automatic recovery when reminders complete.
+                  <strong>Retries &amp; Recovery:</strong> Automatically retries failed checks up to 2 times and records run history.
                 </p>
                 <p>
                   <strong>Email Digest:</strong>{" "}
                   {prefs.emailDigestStatus === "configured" ? (
-                    <span className="font-semibold text-emerald-600">SMTP configured</span>
+                    <span className="font-semibold text-emerald-600">Enabled</span>
                   ) : (
                     <span className="font-semibold text-amber-700 dark:text-amber-400">
-                      Not configured — no active email delivery transport exists in backend env vars (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_DIGEST_EMAILS`). Daily briefing runs in-app.
+                      In-app delivery only — email digest is currently disabled.
                     </span>
                   )}
                 </p>

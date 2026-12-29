@@ -27,7 +27,6 @@ vi.mock("@/lib/API/HostInquiry/HostInquiry", () => ({
 }));
 
 vi.mock("@/lib/API/WhatsApp/WhatsApp", () => ({
-  getWhatsAppConfigStatus: vi.fn(),
   getWhatsAppSummary: vi.fn(),
   listWhatsAppConversations: vi.fn(),
   getWhatsAppConversationDetail: vi.fn(),
@@ -45,10 +44,10 @@ vi.mock("@/lib/API/WhatsApp/WhatsApp", () => ({
 }));
 
 import {
-  getWhatsAppConfigStatus,
   getWhatsAppSummary,
   listWhatsAppConversations,
   getWhatsAppConversationDetail,
+  startWhatsAppConversation,
   listWhatsAppMessages,
   markWhatsAppConversationRead,
   sendWhatsAppReply,
@@ -57,6 +56,7 @@ import {
   convertWhatsAppToHostInquiry,
   getWhatsAppTemplatesAndQuickReplies,
 } from "@/lib/API/WhatsApp/WhatsApp";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import WhatsAppInboxPage from "@/app/whatsapp/page";
 
 const OPEN_CONVO = {
@@ -96,17 +96,6 @@ describe("WhatsApp Business Inbox", () => {
     toastMock.mockReset();
     capturedSocketListener = null;
 
-    getWhatsAppConfigStatus.mockResolvedValue({
-      success: true,
-      data: {
-        cloudApiConfigured: true,
-        wabaConfigured: true,
-        webhookVerifyTokenConfigured: false,
-        appSecretConfigured: false,
-        readyForLiveInbox: false,
-        displayNumber: "+91 75881 66017",
-      },
-    });
     getWhatsAppSummary.mockResolvedValue({
       success: true,
       data: { unreadConversations: 1, totalConversations: 2 },
@@ -167,7 +156,6 @@ describe("WhatsApp Business Inbox", () => {
     });
 
     render(<WhatsAppInboxPage />);
-    expect(await screen.findByText("Setup Webhook")).toBeInTheDocument();
     expect(await screen.findByText("Aarav Guest")).toBeInTheDocument();
 
     // Open active conversation
@@ -315,14 +303,41 @@ describe("WhatsApp Business Inbox", () => {
     });
   });
 
-  it("opens Setup Webhook dialog showing callback URL and missing env vars", async () => {
-    const user = userEvent.setup();
+  it("does not expose developer setup webhook controls or env var names in the inbox", async () => {
     render(<WhatsAppInboxPage />);
+    expect(await screen.findByText("Aarav Guest")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Setup Webhook|Webhook Ready/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/META_WHATSAPP_/i)).not.toBeInTheDocument();
+  });
 
-    await user.click(await screen.findByRole("button", { name: /Setup Webhook/i }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/META_WHATSAPP_WEBHOOK_VERIFY_TOKEN/i)).toBeInTheDocument();
-    expect(within(dialog).getByText(/META_WHATSAPP_APP_SECRET/i)).toBeInTheDocument();
-    expect(within(dialog).getByDisplayValue(/\/WhatsApp\/webhook$/i)).toBeInTheDocument();
+  it("builds safe internal /whatsapp deep-links and auto-opens phone queries", async () => {
+    expect(buildWhatsAppInboxHref({ phone: "9876543210", name: "Riya", draft: "Hello" })).toBe(
+      "/whatsapp?phone=919876543210&name=Riya&draft=Hello"
+    );
+    expect(buildWhatsAppInboxHref({ phone: "123" })).toBeNull();
+
+    window.history.replaceState({}, "", "/whatsapp?phone=919876543210&name=Aarav&draft=Hi%20Aarav");
+    startWhatsAppConversation.mockResolvedValueOnce({
+      success: true,
+      data: { conversation: OPEN_CONVO },
+    });
+    getWhatsAppConversationDetail.mockResolvedValueOnce({
+      success: true,
+      data: { conversation: OPEN_CONVO, context: { recentBookings: [] } },
+    });
+    listWhatsAppMessages.mockResolvedValueOnce({
+      success: true,
+      data: [],
+      hasMore: false,
+    });
+
+    render(<WhatsAppInboxPage />);
+    await waitFor(() => {
+      expect(startWhatsAppConversation).toHaveBeenCalledWith({
+        phone: "919876543210",
+        name: "Aarav",
+      });
+      expect(screen.getByDisplayValue("Hi Aarav")).toBeInTheDocument();
+    });
   });
 });

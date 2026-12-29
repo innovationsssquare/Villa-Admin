@@ -2,10 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  CheckCircle2,
-  AlertTriangle,
-  Copy,
-  Check,
   Loader2,
   Send,
   UserPlus,
@@ -20,113 +16,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { BaseUrl } from "@/lib/API/Baseurl";
-
-export function SetupStatusDialog({ open, onOpenChange, configStatus }) {
-  const [copied, setCopied] = useState(false);
-
-  const webhookUrl = useMemo(() => {
-    const cleanBase = String(BaseUrl || "https://api.thevillacamp.in/api/v1").replace(/\/+$/, "");
-    return `${cleanBase}/WhatsApp/webhook`;
-  }, []);
-
-  const copyWebhook = async () => {
-    try {
-      await navigator.clipboard?.writeText(webhookUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {}
-  };
-
-  const checks = [
-    {
-      label: "WhatsApp Cloud API Credentials",
-      ok: Boolean(configStatus?.cloudApiConfigured),
-      detail: "META_WHATSAPP_PHONE_NUMBER_ID & META_WHATSAPP_ACCESS_TOKEN",
-    },
-    {
-      label: "WhatsApp Business Account ID (Templates)",
-      ok: Boolean(configStatus?.wabaConfigured),
-      detail: "META_WHATSAPP_WABA_ID",
-    },
-    {
-      label: "Webhook Verify Token",
-      ok: Boolean(configStatus?.webhookVerifyTokenConfigured),
-      detail: "META_WHATSAPP_WEBHOOK_VERIFY_TOKEN",
-    },
-    {
-      label: "Webhook Signature Verification (App Secret)",
-      ok: Boolean(configStatus?.appSecretConfigured),
-      detail: "META_WHATSAPP_APP_SECRET",
-    },
-  ];
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100">
-        <DialogHeader>
-          <DialogTitle className="text-base font-bold">
-            WhatsApp Cloud API Setup Status
-          </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
-            Configure this webhook once in Meta Developer Dashboard to receive live chats and read receipts for {configStatus?.displayNumber || "+91 75881 66017"}.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-3 text-xs">
-          <div className="space-y-1.5">
-            {checks.map((c) => (
-              <div
-                key={c.label}
-                className="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0F172A]/60"
-              >
-                {c.ok ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                )}
-                <div className="min-w-0">
-                  <p className="font-semibold text-slate-900 dark:text-white">{c.label}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono break-all">
-                    {c.detail}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="space-y-1">
-            <p className="font-semibold text-slate-700 dark:text-slate-200">
-              Meta Webhook Callback URL
-            </p>
-            <div className="flex items-center gap-1.5">
-              <Input
-                readOnly
-                value={webhookUrl}
-                className="h-8 text-xs font-mono bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-slate-700"
-              />
-              <button
-                type="button"
-                onClick={copyWebhook}
-                className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0F172A] hover:bg-slate-100 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? "Copied" : "Copy"}
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Subscribe to field <code className="px-1 rounded bg-slate-100 dark:bg-slate-800">messages</code> (and optionally <code className="px-1 rounded bg-slate-100 dark:bg-slate-800">smb_message_echoes</code> if using Coexistence).
-            </p>
-          </div>
-
-          <div className="p-2.5 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 text-[11px] text-sky-900 dark:text-sky-200 leading-relaxed">
-            <strong>Why the phone app won&apos;t log in:</strong> A number registered directly on WhatsApp Cloud API is API-only. Use this dashboard inbox to read and reply to every customer message. Free-form replies are allowed within 24 hours of a guest&apos;s message; outside 24 hours, send an approved template.
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 export function NewChatDialog({ open, onOpenChange, onStart, busy }) {
   const [phone, setPhone] = useState("");
@@ -257,7 +146,7 @@ export function TemplateSenderDialog({ open, onOpenChange, templates = [], onSen
 
         {templates.length === 0 ? (
           <p className="text-xs text-slate-500 py-4">
-            No approved templates were returned yet. Verify <code className="font-mono">META_WHATSAPP_WABA_ID</code> and template permissions in Meta Business Manager.
+            No approved templates are available yet. Please check back later or contact an administrator.
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3 text-xs">

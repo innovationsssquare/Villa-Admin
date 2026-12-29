@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import mongoose from "mongoose";
 import connectDB from "@/lib/dbConnect";
 import { verifyAdminAccessToken } from "@/lib/authServer";
@@ -70,15 +71,6 @@ function maskPhone(raw) {
 }
 
 function buildWhatsAppChatUrl(rawPhone, name, role) {
-  if (!rawPhone) return null;
-  let digits = String(rawPhone).replace(/\D/g, "");
-  if (digits.length === 10) {
-    digits = `91${digits}`;
-  } else if (digits.length === 11 && digits.startsWith("0")) {
-    digits = `91${digits.slice(1)}`;
-  }
-  if (digits.length < 10 || digits.length > 15) return null;
-
   const cleanName = String(name || "").trim();
   const hasPersonalName =
     cleanName &&
@@ -91,7 +83,11 @@ function buildWhatsAppChatUrl(rawPhone, name, role) {
       ? `Hi${hasPersonalName ? ` ${cleanName}` : ""}, this is The Villa Camp Host Support team checking in regarding your host account.`
       : `Hi${hasPersonalName ? ` ${cleanName}` : ""}, this is The Villa Camp team reaching out regarding your inquiry/stay search. How can we assist you?`;
 
-  return `https://wa.me/${digits}?text=${encodeURIComponent(greeting)}`;
+  return buildWhatsAppInboxHref({
+    phone: rawPhone,
+    name: hasPersonalName ? cleanName : "",
+    draft: greeting,
+  });
 }
 
 function resolveUserDisplay(u) {

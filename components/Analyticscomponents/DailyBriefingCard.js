@@ -140,8 +140,8 @@ export default function DailyBriefingCard({
           Last scheduled digest: {new Date(briefing.lastGeneratedAt).toLocaleString("en-IN")} •{" "}
           Email digest:{" "}
           {briefing.emailDigestStatus === "configured"
-            ? "SMTP configured"
-            : "In-app only (SMTP not configured)"}
+            ? "Enabled"
+            : "In-app only"}
         </p>
       )}
     </section>

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import {
   MessageSquare,
   Search,
@@ -367,7 +369,7 @@ export default function HostInquiriesPage() {
     } else {
       addToast({
         title: "AI Draft Unavailable",
-        description: res?.message || "Configure GEMINI_API_KEY in villa-backend.",
+        description: res?.message || "AI assistant is currently unavailable.",
         variant: "destructive",
       });
     }
@@ -967,17 +969,19 @@ export default function HostInquiriesPage() {
                                 </DropdownMenuItem>
                                 {cleanPhone && (
                                   <DropdownMenuItem asChild className="cursor-pointer">
-                                    <a
-                                      href={`https://wa.me/${cleanPhone.startsWith("91") ? cleanPhone : "91" + cleanPhone}?text=${encodeURIComponent(
-                                        `Hello ${item.fullName}, thank you for your hosting inquiry for ${item.propertyType} on ThevillaCamp. How can we assist you with onboarding?`
-                                      )}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
+                                    <Link
+                                      href={
+                                        buildWhatsAppInboxHref({
+                                          phone: cleanPhone,
+                                          name: item.fullName,
+                                          draft: `Hello ${item.fullName}, thank you for your hosting inquiry for ${item.propertyType} on ThevillaCamp. How can we assist you with onboarding?`,
+                                        }) || "/whatsapp"
+                                      }
                                       className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400"
                                     >
                                       <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
-                                      <span>Chat on WhatsApp</span>
-                                    </a>
+                                      <span>Chat in WhatsApp Inbox</span>
+                                    </Link>
                                   </DropdownMenuItem>
                                 )}
                                 {item.phone && (

@@ -129,7 +129,7 @@ describe("Automation reminders, Gemini assistant, drafts & AI Agent workflows", 
 
     render(<DailyAiBriefingCard />);
     expect(await screen.findByText(/Deterministic summary: 2 urgent tickets/i)).toBeInTheDocument();
-    expect(screen.getByText("Deterministic Summary (Set GEMINI_API_KEY)")).toBeInTheDocument();
+    expect(screen.getByText("Standard Summary")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Regenerate/i }));
     await waitFor(() => {
@@ -201,7 +201,7 @@ describe("Automation reminders, Gemini assistant, drafts & AI Agent workflows", 
     });
     await user.type(screen.getByPlaceholderText(/Ask Villa AI/i), "Check payouts");
     await user.click(screen.getByRole("button", { name: /^Ask$/i }));
-    expect(await screen.findByText(/Gemini is not configured on the backend yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Villa AI is currently unavailable/i)).toBeInTheDocument();
 
     // 3. Stop aborts an in-flight request
     let capturedSignal = null;

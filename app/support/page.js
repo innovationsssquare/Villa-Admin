@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import {
   LifeBuoy,
   Search,
@@ -239,7 +241,7 @@ export default function SupportHelpdeskPage() {
     } else {
       addToast({
         title: "AI Assistant Unavailable",
-        description: res?.message || "Configure GEMINI_API_KEY in villa-backend.",
+        description: res?.message || "AI assistant is currently unavailable.",
         variant: "destructive",
       });
     }
@@ -859,13 +861,34 @@ export default function SupportHelpdeskPage() {
                         </a>
                       )}
                       {(selectedTicket.owner?.phone || selectedTicket.guestDetails?.phone) && (
-                        <a
-                          href={`tel:${selectedTicket.owner?.phone || selectedTicket.guestDetails?.phone}`}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1E293B] dark:hover:border-slate-400 text-slate-700 dark:text-slate-200 hover:text-[#1E293B] dark:hover:text-white font-semibold text-[11px] flex items-center gap-1 transition-all"
-                        >
-                          <Phone className="w-3 h-3" />
-                          Call
-                        </a>
+                        <>
+                          <Link
+                            href={
+                              buildWhatsAppInboxHref({
+                                phone:
+                                  selectedTicket.owner?.phone ||
+                                  selectedTicket.guestDetails?.phone,
+                                name:
+                                  selectedTicket.owner?.name ||
+                                  selectedTicket.user?.name ||
+                                  selectedTicket.guestDetails?.name ||
+                                  "",
+                                draft: `Hi, regarding your support ticket #${selectedTicket.ticketId} on The Villa Camp:`,
+                              }) || "/whatsapp"
+                            }
+                            className="px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] flex items-center gap-1 transition-all"
+                          >
+                            <MessageSquare className="w-3 h-3" />
+                            WhatsApp
+                          </Link>
+                          <a
+                            href={`tel:${selectedTicket.owner?.phone || selectedTicket.guestDetails?.phone}`}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#1E293B] dark:hover:border-slate-400 text-slate-700 dark:text-slate-200 hover:text-[#1E293B] dark:hover:text-white font-semibold text-[11px] flex items-center gap-1 transition-all"
+                          >
+                            <Phone className="w-3 h-3" />
+                            Call
+                          </a>
+                        </>
                       )}
                     </div>
                   </div>

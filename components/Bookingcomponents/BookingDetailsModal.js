@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +31,7 @@ import {
   ShieldAlert,
   Loader2,
   HelpCircle,
+  MessageCircle,
 } from "lucide-react";
 import {
   AdminApproveCancellation,
@@ -534,7 +537,26 @@ export function BookingDetailsModal({ booking, open, onClose, onRefresh }) {
                   <InfoRow
                     icon={Phone}
                     label="Mobile"
-                    value={activeBooking?.customerDetails?.mobile || "-"}
+                    value={
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span>{activeBooking?.customerDetails?.mobile || "-"}</span>
+                        {activeBooking?.customerDetails?.mobile && (
+                          <Link
+                            href={
+                              buildWhatsAppInboxHref({
+                                phone: activeBooking.customerDetails.mobile,
+                                name: customerName,
+                                draft: `Hi${customerName && customerName !== "Guest" ? ` ${customerName}` : ""}, regarding your booking ${activeBooking?.bookingReference || ""} on The Villa Camp:`,
+                              }) || "/whatsapp"
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
+                          >
+                            <MessageCircle className="w-3 h-3" />
+                            WhatsApp Inbox
+                          </Link>
+                        )}
+                      </div>
+                    }
                   />
                   {activeBooking?.customerDetails?.city && (
                     <InfoRow

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import {
   Scale,
   Search,
@@ -219,7 +221,7 @@ export default function DisputesPage() {
     } else {
       addToast({
         title: "Case Summary Unavailable",
-        description: res?.message || "Configure GEMINI_API_KEY in villa-backend.",
+        description: res?.message || "AI assistant is currently unavailable.",
         variant: "destructive",
       });
     }
@@ -750,6 +752,21 @@ export default function DisputesPage() {
                     <span className="text-xs font-bold text-neutral-900 dark:text-white block mt-1 capitalize truncate">
                       {selectedDispute.raisedByName} ({selectedDispute.raisedBy})
                     </span>
+                    {selectedDispute.raisedByPhone && (
+                      <Link
+                        href={
+                          buildWhatsAppInboxHref({
+                            phone: selectedDispute.raisedByPhone,
+                            name: selectedDispute.raisedByName || "",
+                            draft: `Hi${selectedDispute.raisedByName ? ` ${selectedDispute.raisedByName}` : ""}, regarding dispute ${selectedDispute.disputeId || ""} on The Villa Camp:`,
+                          }) || "/whatsapp"
+                        }
+                        className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                      >
+                        <MessageSquare className="w-3 h-3" />
+                        Chat in WhatsApp Inbox
+                      </Link>
+                    )}
                   </div>
 
                   <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800">

@@ -2,7 +2,11 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
+import { buildGoogleMapsUrl } from "@/lib/coordinates";
+import PropertyMapPreview from "./PropertyMapPreview";
 import {
   ChevronLeft,
   MapPin,
@@ -218,9 +222,12 @@ export default function PropertyVerificationShell({
     [data.location?.city, data.location?.state].filter(Boolean).join(", ") ||
     "Location on file";
 
-  const mapLink = sanitizeExternalHttpUrl(
-    data.location?.maplink || data.address?.maplink
-  );
+  const mapLink =
+    sanitizeExternalHttpUrl(data.location?.maplink || data.address?.maplink) ||
+    buildGoogleMapsUrl(
+      data.coordinates || data.location?.coordinates,
+      locationStr !== "Location on file" ? locationStr : data.name
+    );
 
   return (
     <ScrollArea className="w-full bg-[#F8FAFC] dark:bg-[#0F172A] h-[calc(100vh-44px)] pb-4 text-slate-900 dark:text-slate-100 transition-colors">
@@ -516,6 +523,14 @@ export default function PropertyVerificationShell({
                 </div>
               </div>
             )}
+
+            {/* --- Location Pin & Coordinates Verification --- */}
+            <PropertyMapPreview
+              coordinates={data.coordinates}
+              location={typeof data.location === "object" ? data.location : null}
+              propertyName={data.name || propertyType}
+              addressLabel={locationStr}
+            />
 
             {/* --- Rules, Policies & Food Options --- */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -894,18 +909,22 @@ export default function PropertyVerificationShell({
                   </div>
                 )}
 
-                {/* Quick WhatsApp Link for instant host clarification */}
+                {/* Quick WhatsApp Inbox Link for instant host clarification */}
                 {ownerPhone && (
                   <div className="pt-2">
-                    <a
-                      href={`https://wa.me/91${ownerPhone.replace(/\D/g, "")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      href={
+                        buildWhatsAppInboxHref({
+                          phone: ownerPhone,
+                          name: ownerName || "",
+                          draft: `Hi${ownerName ? ` ${ownerName}` : ""}, this is The Villa Camp verification team reaching out regarding your property listing.`,
+                        }) || "/whatsapp"
+                      }
                       className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-xs transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5 fill-current" />
-                      <span>Contact Host via WhatsApp</span>
-                    </a>
+                      <span>Message Host in WhatsApp Inbox</span>
+                    </Link>
                   </div>
                 )}
 

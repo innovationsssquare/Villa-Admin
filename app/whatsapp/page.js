@@ -19,7 +19,6 @@ import {
   RefreshCw,
   Search,
   Send,
-  Settings2,
   Sparkles,
   Tag,
   UserPlus,
@@ -32,7 +31,6 @@ import { useToast } from "@/components/ui/toast-provider";
 import { subscribeAdminEvents } from "@/lib/Socket/socketClient";
 import { getAdminStaffList } from "@/lib/API/HostInquiry/HostInquiry";
 import {
-  getWhatsAppConfigStatus,
   getWhatsAppSummary,
   listWhatsAppConversations,
   getWhatsAppConversationDetail,
@@ -49,7 +47,6 @@ import {
 } from "@/lib/API/WhatsApp/WhatsApp";
 import WhatsAppMediaViewer from "@/components/WhatsApp/WhatsAppMediaViewer";
 import {
-  SetupStatusDialog,
   NewChatDialog,
   TemplateSenderDialog,
   ConvertInquiryDialog,
@@ -116,8 +113,8 @@ export default function WhatsAppInboxPage() {
   const fileInputRef = useRef(null);
   const messagesEndRef = useRef(null);
   const activeIdRef = useRef(null);
+  const deepLinkHandledRef = useRef(false);
 
-  const [configStatus, setConfigStatus] = useState(null);
   const [summary, setSummary] = useState({
     totalConversations: 0,
     openCount: 0,
@@ -159,7 +156,6 @@ export default function WhatsAppInboxPage() {
   const [noteInput, setNoteInput] = useState("");
   const [labelInput, setLabelInput] = useState("");
 
-  const [setupOpen, setSetupOpen] = useState(false);
   const [newChatOpen, setNewChatOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
@@ -178,13 +174,11 @@ export default function WhatsAppInboxPage() {
   }, [searchInput]);
 
   const loadBootstrap = useCallback(async () => {
-    const [cfgRes, sumRes, tplRes, staffRes] = await Promise.all([
-      getWhatsAppConfigStatus(),
+    const [sumRes, tplRes, staffRes] = await Promise.all([
       getWhatsAppSummary(),
       getWhatsAppTemplatesAndQuickReplies(),
       getAdminStaffList().catch(() => null),
     ]);
-    if (cfgRes?.success && cfgRes?.data) setConfigStatus(cfgRes.data);
     if (sumRes?.success && sumRes?.data) setSummary(sumRes.data);
     if (tplRes?.success && tplRes?.data) {
       setTemplates(Array.isArray(tplRes.data.templates) ? tplRes.data.templates : []);
@@ -271,6 +265,43 @@ export default function WhatsAppInboxPage() {
       active = false;
     };
   }, [loadConversations]);
+
+  // Deep-link auto-open from Host Inquiries, Activity, Support, Disputes, Bookings, etc.
+  useEffect(() => {
+    if (deepLinkHandledRef.current || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const phoneParam = params.get("phone") || "";
+    if (!phoneParam.trim()) return;
+    deepLinkHandledRef.current = true;
+
+    const nameParam = params.get("name") || "";
+    const draftParam = params.get("draft") || "";
+
+    Promise.resolve().then(async () => {
+      const res = await startWhatsAppConversation({
+        phone: phoneParam.trim(),
+        name: nameParam.trim(),
+      });
+      if (res?.success && res?.data?.conversation) {
+        const convo = res.data.conversation;
+        setConversations((prev) => [convo, ...prev.filter((c) => c._id !== convo._id)]);
+        await openConversation(convo._id);
+        if (draftParam.trim() && convo.windowMeta?.isOpen) {
+          setReplyText(draftParam.trim());
+        } else if (!convo.windowMeta?.isOpen) {
+          setTemplateOpen(true);
+        }
+      } else {
+        addToast({
+          title: "Could Not Open Chat",
+          description: res?.message || "Invalid phone number in link.",
+          variant: "destructive",
+        });
+      }
+      // Clean URL so refresh doesn't re-trigger modal popups
+      window.history.replaceState({}, "", window.location.pathname);
+    });
+  }, [openConversation, addToast]);
 
   // Real-time Socket.IO subscription
   useEffect(() => {
@@ -359,8 +390,8 @@ export default function WhatsAppInboxPage() {
       }
       if (res.mocked) {
         addToast({
-          title: "Sent (Dev Mock)",
-          description: "Meta credentials missing locally; recorded in inbox.",
+          title: "Saved Locally",
+          description: "Message saved in the inbox preview (not sent externally).",
           variant: "default",
         });
       }
@@ -435,7 +466,7 @@ export default function WhatsAppInboxPage() {
         ]);
       }
       addToast({
-        title: res.mocked ? "Template Logged (Dev Mock)" : "Template Sent",
+        title: res.mocked ? "Template Saved Locally" : "Template Sent",
         description: payload.templateName,
         variant: "success",
       });
@@ -555,7 +586,6 @@ export default function WhatsAppInboxPage() {
   };
 
   const windowOpen = Boolean(activeConvo?.windowMeta?.isOpen);
-  const setupReady = Boolean(configStatus?.readyForLiveInbox);
 
   const visibleLinkedLabel = useMemo(() => {
     const k = activeConvo?.linkedEntity?.kind;
@@ -582,25 +612,13 @@ export default function WhatsAppInboxPage() {
                 {summary.unreadConversations || 0} unread
               </span>
               <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[0.6875rem] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
-                {configStatus?.displayNumber || "+91 75881 66017"}
+                +91 75881 66017
               </span>
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setSetupOpen(true)}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-              setupReady
-                ? "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300"
-                : "bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-950/50 dark:border-amber-700 dark:text-amber-300"
-            }`}
-          >
-            <Settings2 className="w-3.5 h-3.5" />
-            <span>{setupReady ? "Webhook Ready" : "Setup Webhook"}</span>
-          </button>
           <button
             type="button"
             onClick={() => setNewChatOpen(true)}
@@ -699,9 +717,7 @@ export default function WhatsAppInboxPage() {
                 <MessageCircle className="w-7 h-7 mx-auto opacity-40" />
                 <p className="font-semibold">No WhatsApp chats yet</p>
                 <p className="text-[11px]">
-                  {setupReady
-                    ? "Incoming guest and host messages will appear here live."
-                    : "Click Setup Webhook to link Meta Cloud API messages to this inbox."}
+                  Incoming guest and host messages will appear here live.
                 </p>
               </div>
             ) : (
@@ -806,7 +822,7 @@ export default function WhatsAppInboxPage() {
                 Select a conversation to reply
               </p>
               <p className="text-xs max-w-sm">
-                Messages sent to {configStatus?.displayNumber || "+91 75881 66017"} route straight here with customer context, bookings, and approved Meta templates.
+                Messages sent to +91 75881 66017 route straight here with customer context, bookings, and approved Meta templates.
               </p>
             </div>
           ) : (
@@ -1242,11 +1258,6 @@ export default function WhatsAppInboxPage() {
         )}
       </div>
 
-      <SetupStatusDialog
-        open={setupOpen}
-        onOpenChange={setSetupOpen}
-        configStatus={configStatus}
-      />
       <NewChatDialog
         open={newChatOpen}
         onOpenChange={setNewChatOpen}

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import Link from "next/link";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import { escapeCsvCell } from "@/lib/urlUtils";
 import {
   CalendarDays,
@@ -946,15 +948,19 @@ export default function OfflineBookingsPage() {
                                   </DropdownMenuLabel>
                                   <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
                                   <DropdownMenuItem asChild className="cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800">
-                                    <a
-                                      href={`https://wa.me/${formattedPhone}?text=Hello%20${encodeURIComponent(user.firstName || "Guest")},%20we%20have%20an%20exclusive%20seasonal%20discount%20for%20your%20next%20stay!`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
+                                    <Link
+                                      href={
+                                        buildWhatsAppInboxHref({
+                                          phone: formattedPhone,
+                                          name: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
+                                          draft: `Hello ${user.firstName || "Guest"}, we have an exclusive seasonal discount for your next stay!`,
+                                        }) || "/whatsapp"
+                                      }
                                       className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400"
                                     >
                                       <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                      <span>Send WhatsApp Promo</span>
-                                    </a>
+                                      <span>Open in WhatsApp Inbox</span>
+                                    </Link>
                                   </DropdownMenuItem>
                                   <DropdownMenuItem asChild className="cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800">
                                     <a
@@ -1072,19 +1078,21 @@ export default function OfflineBookingsPage() {
                 <div className="flex items-center gap-2 pt-2">
                   {selectedBooking.customerDetails?.mobile && (
                     <Button
+                      asChild
                       className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
-                      onClick={() => {
-                        const clean = (selectedBooking.customerDetails?.mobile || "").replace(/\D/g, "");
-                        const target = clean.startsWith("91") ? clean : `91${clean}`;
-                        window.open(
-                          `https://wa.me/${target}?text=Hello%20${encodeURIComponent(selectedBooking.customerDetails?.firstName || "Guest")},%20we%20are%20reaching%20out%20regarding%20your%20stay!`,
-                          "_blank",
-                          "noopener,noreferrer"
-                        );
-                      }}
                     >
-                      <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
-                      WhatsApp Guest
+                      <Link
+                        href={
+                          buildWhatsAppInboxHref({
+                            phone: selectedBooking.customerDetails.mobile,
+                            name: `${selectedBooking.customerDetails?.firstName || ""} ${selectedBooking.customerDetails?.lastName || ""}`.trim(),
+                            draft: `Hello ${selectedBooking.customerDetails?.firstName || "Guest"}, we are reaching out regarding your stay!`,
+                          }) || "/whatsapp"
+                        }
+                      >
+                        <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
+                        WhatsApp Inbox
+                      </Link>
                     </Button>
                   )}
                   <Button

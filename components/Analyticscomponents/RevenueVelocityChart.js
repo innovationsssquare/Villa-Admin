@@ -58,7 +58,7 @@ export default function RevenueVelocityChart({ data = [], onPeriodChange, period
     } else {
       setInsightsError(
         res?.code === "AI_NOT_CONFIGURED"
-          ? "Set GEMINI_API_KEY in villa-backend environment to enable AI insight explanations."
+          ? "AI insight explanations are currently unavailable."
           : res?.message || "Could not explain insights."
       );
     }

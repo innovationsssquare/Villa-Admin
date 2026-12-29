@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { parseCoordinates } from "@/lib/coordinates";
 import {
   fetchLocations,
   createLocation,
@@ -298,7 +299,7 @@ const LocationTable = () => {
                   className="font-semibold text-gray-700 dark:text-neutral-300"
                 />
                 <TableHead className="font-semibold text-gray-700 dark:text-neutral-300 hidden md:table-cell">
-                  Coordinates
+                  Coordinates (Lat, Lng) &amp; Border
                 </TableHead>
                 <SortableTableHead
                   label="Features"
@@ -334,12 +335,17 @@ const LocationTable = () => {
                 </TableRow>
               ) : (
                 paginatedLocations.map((location) => {
-                  const lng = Number(location?.coordinates?.[0]);
-                  const lat = Number(location?.coordinates?.[1]);
-                  const coordsText =
-                    Number.isFinite(lng) && Number.isFinite(lat)
-                      ? `${lng.toFixed(4)}, ${lat.toFixed(4)}`
-                      : "—";
+                  const parsedCoords = parseCoordinates(location?.coordinates);
+                  const coordsText = parsedCoords
+                    ? `${parsedCoords.lat.toFixed(4)}, ${parsedCoords.lng.toFixed(4)}`
+                    : "—";
+                  const borderBadge = location?.boundary
+                    ? location.boundarySource === "osm_nominatim"
+                      ? { label: "Dotted Border (OSM)", cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800" }
+                      : { label: "Custom Border", cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800" }
+                    : location?.radiusKm
+                      ? { label: `${location.radiusKm} km radius`, cls: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800" }
+                      : { label: "No Border", cls: "bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700" };
 
                   return (
                     <TableRow
@@ -366,7 +372,12 @@ const LocationTable = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="hidden md:table-cell font-mono text-xs text-gray-600 dark:text-neutral-400">
-                        {coordsText}
+                        <div className="space-y-1">
+                          <div>{coordsText}</div>
+                          <Badge variant="outline" className={`text-[10px] font-sans font-medium ${borderBadge.cls}`}>
+                            {borderBadge.label}
+                          </Badge>
+                        </div>
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
                         <div className="flex flex-wrap gap-1">

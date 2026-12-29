@@ -45,7 +45,7 @@ export default function DailyAiBriefingCard() {
             </span>
           ) : data ? (
             <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-              {data.aiStatus === "not_configured" ? "Deterministic Summary (Set GEMINI_API_KEY)" : "Fallback Summary"}
+              {data.aiStatus === "not_configured" ? "Standard Summary" : "Fallback Summary"}
             </span>
           ) : null}
         </div>

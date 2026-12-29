@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { buildWhatsAppInboxHref } from "@/lib/whatsappLink";
 import {
   AlertCircle,
   Calendar as CalendarIcon,
@@ -1315,15 +1317,18 @@ export default function PropertyAvailabilityCalendar({
                           {bk.guestPhone}
                         </a>
                         {waDigits && (
-                          <a
-                            href={`https://wa.me/${waDigits}`}
-                            target="_blank"
-                            rel="noreferrer"
+                          <Link
+                            href={
+                              buildWhatsAppInboxHref({
+                                phone: waDigits,
+                                name: bk.guestName || "",
+                              }) || "/whatsapp"
+                            }
                             className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline ml-auto"
                           >
                             <MessageCircle className="w-3 h-3" />
-                            WhatsApp
-                          </a>
+                            WhatsApp Inbox
+                          </Link>
                         )}
                       </div>
                     )}

@@ -707,15 +707,13 @@ export default function UserOwnerActivityPage() {
                             <DropdownMenuSeparator className="bg-slate-200 dark:bg-slate-700" />
                             {item.whatsappUrl ? (
                               <DropdownMenuItem asChild className="cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800">
-                                <a
+                                <Link
                                   href={item.whatsappUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
                                   className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400"
                                 >
                                   <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                  <span>Chat on WhatsApp</span>
-                                </a>
+                                  <span>Chat in WhatsApp Inbox</span>
+                                </Link>
                               </DropdownMenuItem>
                             ) : null}
                             {item.role === "owner" ? (
