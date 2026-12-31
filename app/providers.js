@@ -6,9 +6,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { HeroUIProvider } from "@heroui/react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { usePathname } from "next/navigation";
+import ServerStatusGuard from "@/components/System/ServerStatusGuard";
 
 export function NextuiProviderWrapper({ children }) {
   const pathname = usePathname();
+  const hideShell = pathname === "/Signin" || pathname === "/server-issue";
 
   return (
     <HeroUIProvider>
@@ -17,8 +19,9 @@ export function NextuiProviderWrapper({ children }) {
         defaultTheme="light"
         enableSystem={false}
       >
+        <ServerStatusGuard />
         <section className="bg-background text-foreground transition-colors duration-300">
-          {pathname !== "/Signin" ? (
+          {!hideShell ? (
             <main className="grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] w-full h-screen overflow-hidden bg-[#F8FAFC] dark:bg-[#0F172A] text-foreground">
               <Sidenav />
 
