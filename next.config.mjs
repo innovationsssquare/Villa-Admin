@@ -29,7 +29,22 @@ const nextConfig = {
       },
     ],
   },
+  poweredByHeader: false,
   async headers() {
+    const cspReportOnly = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'none'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://accounts.google.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://images.unsplash.com https://avatars.githubusercontent.com https://maps.googleapis.com https://maps.gstatic.com https://*.ggpht.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "media-src 'self' data: blob: https://res.cloudinary.com",
+      "connect-src 'self' https://api.thevillacamp.in wss://api.thevillacamp.in https://maps.googleapis.com https://maps.gstatic.com https://nominatim.openstreetmap.org https://accounts.google.com https://res.cloudinary.com",
+      "frame-src 'self' https://accounts.google.com https://www.google.com",
+    ].join("; ");
+
     return [
       {
         source: '/:path*',
@@ -41,6 +56,7 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           // Keep Google Sign-In popup communication working
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          { key: 'Content-Security-Policy-Report-Only', value: cspReportOnly },
         ],
       },
     ];
