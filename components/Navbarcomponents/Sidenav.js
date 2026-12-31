@@ -31,6 +31,7 @@ import {
   Workflow,
   Bot,
   MessageCircle,
+  ServerCog,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -67,6 +68,7 @@ export const ADMIN_NAV_GROUPS = [
       { label: "AI Agent Workspace", icon: Bot, path: "/agent" },
       { label: "Automation", icon: Workflow, path: "/automation" },
       { label: "User & Owner Activity", icon: Activity, path: "/activity" },
+      { label: "System Health & Logs", icon: ServerCog, path: "/observability" },
     ],
   },
   {
