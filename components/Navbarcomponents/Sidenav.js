@@ -32,6 +32,7 @@ import {
   Bot,
   MessageCircle,
   ServerCog,
+  Smartphone,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -69,6 +70,7 @@ export const ADMIN_NAV_GROUPS = [
       { label: "Automation", icon: Workflow, path: "/automation" },
       { label: "User & Owner Activity", icon: Activity, path: "/activity" },
       { label: "System Health & Logs", icon: ServerCog, path: "/observability" },
+      { label: "App Versions", icon: Smartphone, path: "/app-versions" },
     ],
   },
   {
