@@ -44,6 +44,14 @@ import {
   deleteNotification,
 } from "@/lib/API/Notification/Notification";
 import { useToast } from "@/components/ui/toast-provider";
+import {
+  enableAdminWebPush,
+  disableAdminWebPush,
+  getPushPermissionState,
+  getStoredWebPushToken,
+  isWebPushConfigured,
+  subscribeForegroundAdminPush,
+} from "@/lib/webPush";
 
 function formatRelativeTime(dateInput) {
   if (!dateInput) return "Just now";
@@ -88,6 +96,8 @@ export default function NotificationSheet() {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [connState, setConnState] = useState({ state: "disconnected", connected: false });
+  const [pushState, setPushState] = useState("idle");
+  const [pushBusy, setPushBusy] = useState(false);
 
   // 1. Fetch persisted admin notifications from backend and deduplicate cleanly
   const loadNotifications = useCallback(async () => {
@@ -128,6 +138,70 @@ export default function NotificationSheet() {
       setLoading(false);
     }
   }, []);
+
+  const syncPushUiState = useCallback(() => {
+    const perm = getPushPermissionState();
+    if (perm === "unsupported") {
+      setPushState("unsupported");
+    } else if (!isWebPushConfigured()) {
+      setPushState("unconfigured");
+    } else if (perm === "denied") {
+      setPushState("denied");
+    } else if (perm === "granted" && getStoredWebPushToken()) {
+      setPushState("enabled");
+    } else {
+      setPushState("disabled");
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) syncPushUiState();
+    });
+    let unsubFcm = () => {};
+    if (isWebPushConfigured()) {
+      subscribeForegroundAdminPush((payload) => {
+        if (!active) return;
+        loadNotifications();
+        const title = payload?.notification?.title || payload?.data?.title || "Admin Alert";
+        const body = payload?.notification?.body || payload?.data?.body || "";
+        addToast({ title, description: body, variant: "info" });
+      })
+        .then((fn) => {
+          if (typeof fn === "function") unsubFcm = fn;
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+      unsubFcm();
+    };
+  }, [syncPushUiState, loadNotifications, addToast]);
+
+  const handleToggleBrowserPush = async () => {
+    setPushBusy(true);
+    try {
+      if (pushState === "enabled") {
+        await disableAdminWebPush();
+        setPushState("disabled");
+        addToast({ title: "Browser alerts turned off", description: "You will still receive in-app alerts.", variant: "info" });
+      } else {
+        const res = await enableAdminWebPush();
+        if (res.ok) {
+          setPushState("enabled");
+          addToast({ title: "Browser alerts enabled", description: "You will receive desktop push notifications.", variant: "success" });
+        } else {
+          syncPushUiState();
+          addToast({ title: "Could not enable alerts", description: res.message, variant: "destructive" });
+        }
+      }
+    } catch (err) {
+      addToast({ title: "Could not update browser alerts", description: err?.message || "Unexpected error", variant: "destructive" });
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -525,6 +599,36 @@ export default function NotificationSheet() {
               </Button>
             )}
           </div>
+          {pushState !== "unsupported" && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 px-3 py-2">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                  Browser Push Alerts
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {pushState === "enabled"
+                    ? "Enabled on this browser"
+                    : pushState === "denied"
+                    ? "Blocked in browser settings"
+                    : pushState === "unconfigured"
+                    ? "Add NEXT_PUBLIC_FIREBASE_VAPID_KEY to enable"
+                    : "Get alerts even when this tab is closed"}
+                </p>
+              </div>
+              {pushState === "enabled" || pushState === "disabled" ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={pushState === "enabled" ? "outline" : "default"}
+                  disabled={pushBusy}
+                  onClick={handleToggleBrowserPush}
+                  className="h-7 px-2.5 text-[11px] shrink-0"
+                >
+                  {pushBusy ? "..." : pushState === "enabled" ? "Disable" : "Enable"}
+                </Button>
+              ) : null}
+            </div>
+          )}
         </SheetHeader>
         <ScrollArea className="mt-4 h-[calc(90vh-80px)] p-2">
           <div className="flex flex-col gap-3 pr-2">
