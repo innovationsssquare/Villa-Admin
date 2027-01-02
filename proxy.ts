@@ -46,9 +46,10 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - Asset & Loginasset folders
+     * - firebase-messaging-sw.js (FCM background push service worker)
      * - favicon.ico and metadata files
      * - static image formats (.svg, .png, .jpg, .jpeg, .gif, .webp, .ico)
      */
-    "/((?!api|cron|_next/static|_next/image|Asset|Loginasset|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!api|cron|_next/static|_next/image|Asset|Loginasset|firebase-messaging-sw\\.js$|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

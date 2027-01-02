@@ -36,12 +36,13 @@ const nextConfig = {
       "base-uri 'self'",
       "object-src 'none'",
       "frame-ancestors 'none'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://accounts.google.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://accounts.google.com https://www.gstatic.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://images.unsplash.com https://avatars.githubusercontent.com https://maps.googleapis.com https://maps.gstatic.com https://*.ggpht.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "media-src 'self' data: blob: https://res.cloudinary.com",
-      "connect-src 'self' https://api.thevillacamp.in wss://api.thevillacamp.in https://maps.googleapis.com https://maps.gstatic.com https://nominatim.openstreetmap.org https://accounts.google.com https://res.cloudinary.com",
+      "connect-src 'self' https://api.thevillacamp.in wss://api.thevillacamp.in https://maps.googleapis.com https://maps.gstatic.com https://nominatim.openstreetmap.org https://accounts.google.com https://res.cloudinary.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com",
+      "worker-src 'self'",
       "frame-src 'self' https://accounts.google.com https://www.google.com",
     ].join("; ");
 
